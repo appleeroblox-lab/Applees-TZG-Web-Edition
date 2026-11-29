@@ -12,12 +12,13 @@ export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(req.method!=='POST')return reply({error:'Use POST.'},405);
  if(!url||!service||!anon)return reply({error:'Account service is not configured.'},503);
- const call=async(path,body,{admin=false,token,method='POST'}={})=>{const key=admin?service:anon;const r=await fetcher(url+path,{method,headers:{apikey:key,Authorization:'Bearer '+(token||key),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(12000)});const data=await r.json().catch(()=>({}));if(!r.ok){const error=Error(data.msg||data.message||data.error_description||data.error||'Account service unavailable.');error.status=r.status;error.code=data.code||data.error_code;throw error}return data};
+ const call=async(path,body,{admin=false,token,method='POST'}={})=>{const key=admin?service:anon;const r=await fetcher(url+path,{method,headers:{apikey:key,Authorization:'Bearer '+(token||key),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(12000)});const data=await r.json().catch(()=>({}));if(!r.ok){const error=Error(data.msg||data.message||data.error_description||data.error||'Account service unavailable.');error.status=r.status;error.path=path;error.code=data.code||data.error_code;throw error}return data};
  const rpc=(name,args)=>call('/rest/v1/rpc/'+name,args,{admin:true});
+ let action;
  try{
   const raw=await req.text();if(raw.length>50000)return reply({error:'Request is too large.'},413);
   let input;try{input=JSON.parse(raw)}catch{return reply({error:'Invalid request.'},400)}
-  const action=input?.action;if(!['signup','login','recover','email_start','email_remove'].includes(action))return reply({error:'Invalid action.'},400);
+  action=input?.action;if(!['signup','login','recover','email_start','email_remove'].includes(action))return reply({error:'Invalid action.'},400);
   const ip=req.headers.get('cf-connecting-ip')||req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()||'unknown';
   const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join('');
   if(!await rpc('tzg_auth_rate',{p_key:action+':'+await digest(ip),p_limit:action==='signup'?5:action==='login'?30:5,p_seconds:action==='login'?60:3600}))return reply({error:'Too many attempts. Please try again later.'},429);
@@ -60,7 +61,7 @@ export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
    try{const link=await call('/auth/v1/admin/generate_link',{type:'email_change_current',email:user.email,new_email:email},{admin:true});if(!link.hashed_token)throw Error('Email verification setup failed.');await call('/auth/v1/verify',{token_hash:link.hashed_token,type:'email_change'});}catch(e){if(!String(e.message).includes('Enable secure email change'))throw e;}
   }
   return reply({ok:true});
- }catch(e){const invalid=(e.status&&e.status<500)||/username|birthday|image|password/i.test(e.message);return reply({error:invalid?String(e.message).slice(0,180):'Account service is unavailable. Please retry.'},invalid?400:503);}
+ }catch(e){if(e.status>=500&&(e.path?.startsWith('/auth/v1/recover?')||action==='email_start'&&e.path?.startsWith('/auth/v1/user?')))return reply({error:'Email delivery unavailable. Please try again later.'},503);const invalid=(e.status&&e.status<500)||/username|birthday|image|password/i.test(e.message);return reply({error:invalid?String(e.message).slice(0,180):'Account service is unavailable. Please retry.'},invalid?400:503);}
  };
 }
 if(typeof Deno!=='undefined')Deno.serve(createHandler());

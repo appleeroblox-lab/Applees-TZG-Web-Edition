@@ -179,3 +179,10 @@ body.referenceHUD #gameTop :is(#chatToggle,#dailyRewardsOpen){height:var(--title
 
 body.referenceHUD #flightGauge{width:min(210px,calc(100vw - 40px))!important}
 #boostCooldownOverlay{inset:auto 0 0!important}
+
+.accountEmailCodes{display:grid;gap:8px}
+.accountEmailCodes[hidden],.accountEmailCode[hidden]{display:none!important}
+.accountEmailCodes p{margin:0}
+.accountEmailCode{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.accountEmailCode label{display:grid;gap:4px;overflow-wrap:anywhere}
+.accountEmailCode input{box-sizing:border-box;width:100%;min-width:0}

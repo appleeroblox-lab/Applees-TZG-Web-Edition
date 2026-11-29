@@ -14,8 +14,8 @@ const requests=[];
 const google={id:'google-player',email:'test@example.test',email_confirmed_at:'2026-11-13T00:00:00Z',identities:[{provider:'google'}],app_metadata:{provider:'google'},user_metadata:{full_name:'Test Explorer'}};
 const client={
  rpc:async(name,args)=>{requests.push({name,args});if(name==='tzg_google_profile_status')return {data:{complete}};if(name==='tzg_username_available')return {data:available};return {data:{}}},
- functions:{invoke:async(name,request)=>{requests.push(request.body);if(invokeError&&request.body.action!=='signup')return {error:{message:'Edge request failed',context:{json:async()=>({error:invokeError})}}};if(request.body.action==='signup')return {data:{session:{user:{id:'new-player',email:'placeholder@accounts.tzg.invalid',email_confirmed_at:google.email_confirmed_at}}}};return {data:{ok:true}}}},
- auth:{signInWithPassword:async args=>{requests.push(args);return {error:loginError}},setSession:async session=>({data:{user:session.user}}),getUser:async()=>({data:{user:google}}),resetPasswordForEmail:async(email,options)=>{recoveryCalls++;requests.push({email,options});await new Promise(resolve=>releaseReset=resolve);return {}}}
+ functions:{invoke:async(name,request)=>{requests.push(request.body);if(invokeError&&request.body.action!=='signup')return {error:{message:'Edge request failed',context:{json:async()=>({error:invokeError})}}};if(request.body.action==='recover'){recoveryCalls++;await new Promise(resolve=>releaseReset=resolve)}if(request.body.action==='recover_verify')return {data:{session:{access_token:'access-test',refresh_token:'refresh-test'}}};if(request.body.action==='signup')return {data:{session:{user:{id:'new-player',email:'placeholder@accounts.tzg.invalid',email_confirmed_at:google.email_confirmed_at}}}};return {data:{ok:true}}}},
+ auth:{signInWithPassword:async args=>{requests.push(args);return {error:loginError}},setSession:async session=>({data:{user:session.user}}),getUser:async()=>({data:{user:google}}),updateUser:async update=>{requests.push(update);return {}}}
 };
 const flow=new AccountAuthFlow({root,client:()=>client,onSuccess:()=>finished++}),$=id=>document.getElementById(id);acceptRules(document);
 // Resolve display using the actual shipped styles, including !important,
@@ -36,9 +36,32 @@ await flow.resumeGoogle(google);assert.equal($('signupVerifiedEmail').value,goog
 available=false;$('accountUsername').value='taken_name';await flow.submit();assert.match($('accountStatus').textContent,/Username already taken/);assert.equal($('accountUsernameCheck').dataset.state,'error');assert.notEqual(display($('accountUsernameCheck'),844,390),'none');
 available=true;await flow.submit();assert.equal(flow.step,'birthday');for(const id of ['signupProfile','signupPasswordFields','signupEmail','accountEmailRow'])hiddenAtEverySize(id);
 flow.showBirthdayConfirmation('2000-01-01',26);$('birthdayConfirmation').querySelector('.birthdayContinue').click();await new Promise(resolve=>setImmediate(resolve));assert.equal(finished,1);assert(!requests.some(r=>r.action==='signup'||r.action==='email_start'),'Google completion never creates a password account or asks for another email');
-flow.setMode('login');$('accountEmail').value=google.email;const reset=flow.forgot();assert($('accountForgot').disabled);assert.match($('accountStatus').textContent,/Requesting/);await flow.forgot();assert.equal(recoveryCalls,1,'duplicate reset clicks do not send extra requests');releaseReset();await reset;assert(!$('accountForgot').disabled);assert.match($('accountStatus').textContent,/inbox.*reset link/);assert.equal(requests.at(-1).options.redirectTo,'https://game.test/index.html');
-$('accountEmail').value='test_player';await flow.forgot();assert.equal(requests.at(-1).action,'recover');assert.equal(recoveryCalls,1,'username recovery uses the account service');
-invokeError='Too many attempts. Please try again later.';await flow.forgot();assert.equal($('accountStatus').dataset.kind,'error');assert.match($('accountStatus').textContent,/Too many attempts/);invokeError=null;
+flow.setMode('login');
+$('accountEmail').value=google.email;
+const reset=flow.forgot();
+assert($('accountForgot').disabled);
+await flow.forgot();
+assert.equal(recoveryCalls,1,'duplicate reset clicks send only one request');
+releaseReset();await reset;
+assert.equal(flow.mode,'recovery-code');
+assert($('recoveryCodeResend').disabled,'resend has a 60-second cooldown');
+assert.equal(requests.at(-1).identifier,google.email);
+assert.equal(requests.at(-1).redirect_to,'https://game.test/index.html');
+$('recoveryCode').value='123456';
+await flow.verifyRecoveryCode();
+assert.equal(flow.mode,'recovery');
+assert.deepEqual(requests.at(-1),{action:'recover_verify',identifier:google.email,code:'123456'});
+$('accountPassword').value=$('accountConfirm').value='new-test-password';
+await flow.submit();
+assert.deepEqual(requests.at(-1),{password:'new-test-password'});
+flow.setMode('login');
+$('accountEmail').value='test_player';
+invokeError='Too many attempts. Please try again later.';
+await flow.forgot();
+assert.equal(requests.at(-1).identifier,'test_player');
+assert.equal($('accountStatus').dataset.kind,'error');
+assert.match($('accountStatus').textContent,/Too many attempts/);
+invokeError=null;
 flow.setMode('signup');flow.step='email';flow.birthDate='2000-01-01';$('accountName').value='New player';$('accountUsername').value='new_player';$('accountPassword').value=$('accountConfirm').value='test-only-password';$('signupRecoveryEmail').value='used@example.test';invokeError='A user with this email address has already been registered';await flow.create(false);assert(flow.created,'a duplicate recovery email does not lose the created account');assert.match($('accountStatus').textContent,/email is already registered/);assert.equal($('accountStatus').dataset.kind,'error');
 assert.equal(verifiedEmail({...google,email_confirmed_at:null}),'');assert.equal(verifiedEmail({...google,email:'placeholder@accounts.tzg.invalid'}),'');assert.match(authMessage({code:'email_exists',message:'Conflict'}),/already registered/);
 for(const node of root.querySelectorAll('input'))clearTimeout(node._errorTimer);clearTimeout(flow.checkTimer);

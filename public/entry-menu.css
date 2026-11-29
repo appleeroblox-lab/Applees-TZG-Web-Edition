@@ -126,7 +126,7 @@ body.referenceHUD #accountGate[data-entry=welcome]>.accountCard{max-height:76px!
 #accountGate[data-mode=recovery-code] .accountCard h1{
  margin-inline:30px!important;
 }
-#recoveryCodePanel{display:grid;gap:8px}
+#recoveryCodePanel{display:grid;gap:4px}
 #recoveryCodePanel p{margin:0;line-height:1.35}
 #recoveryCodePanel label{
  position:absolute;
@@ -135,7 +135,7 @@ body.referenceHUD #accountGate[data-entry=welcome]>.accountCard{max-height:76px!
  overflow:hidden;
  clip-path:inset(50%);
 }
-.recoveryCodeEntry{position:relative}
+.recoveryCodeEntry{position:relative;margin-block:3px}
 .recoveryCodeDigits{
  display:grid;
  grid-template-columns:repeat(6,minmax(0,1fr));
@@ -157,10 +157,18 @@ body.referenceHUD #accountGate[data-entry=welcome]>.accountCard{max-height:76px!
  height:100%;
  opacity:0;
 }
-#accountGate #recoveryCodeResend{
+#accountGate .accountCard #recoveryCodeVerify{
+ min-height:42px;
+ width:100%;
+ margin:0;
+}
+#accountGate .accountCard :is(#recoveryCodeResend,#recoveryCodeBack){
  justify-self:center;
  width:auto;
+ min-height:28px;
+ margin:0;
+ padding:2px 12px;
  border:0;
  background:transparent;
- text-decoration:underline;
 }
+#accountGate .accountCard #recoveryCodeResend{text-decoration:underline}

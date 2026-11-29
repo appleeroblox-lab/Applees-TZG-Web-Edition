@@ -3,6 +3,7 @@
 export const INTERNAL_DOMAIN='accounts.tzg.invalid';
 export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
  const url=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY'),anon=env('SUPABASE_ANON_KEY');
+ const emailFormat=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  const internal=email=>typeof email==='string'&&email.endsWith('@'+INTERNAL_DOMAIN);
  return async req=>{
  const origin=req.headers.get('origin'),allowed=[...new Set(['https://appleeroblox-lab.github.io','https://applees-tzg-web-edition.space',...(env('TZG_ALLOWED_ORIGINS')||'').split(',').map(s=>s.trim()).filter(Boolean)])];
@@ -18,10 +19,10 @@ export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
  try{
   const raw=await req.text();if(raw.length>50000)return reply({error:'Request is too large.'},413);
   let input;try{input=JSON.parse(raw)}catch{return reply({error:'Invalid request.'},400)}
-  action=input?.action;if(!['signup','login','recover','recover_verify','email_start','email_remove'].includes(action))return reply({error:'Invalid action.'},400);
+  action=input?.action;if(!['signup','login','recover','recover_verify','email_start','email_verify','email_remove'].includes(action))return reply({error:'Invalid action.'},400);
   const ip=req.headers.get('cf-connecting-ip')||req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()||'unknown';
   const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(!await rpc('tzg_auth_rate',{p_key:action+':'+await digest(ip),p_limit:action==='recover_verify'?20:action==='login'?30:5,p_seconds:action==='login'?60:3600}))return reply({error:'Too many attempts. Please try again later.'},429);
+  if(!await rpc('tzg_auth_rate',{p_key:action+':'+await digest(ip),p_limit:['recover_verify','email_verify'].includes(action)?20:action==='login'?30:5,p_seconds:action==='login'?60:3600}))return reply({error:'Too many attempts. Please try again later.'},429);
   const identifier=String(input.identifier||'').trim().toLowerCase(),password=String(input.password||'');
   const signIn=(email,secret)=>call('/auth/v1/token?grant_type=password',{email,password:secret});
   const redirect=String(input.redirect_to||'https://appleeroblox-lab.github.io/Applees-TZG-Web-Edition/index.html');
@@ -44,13 +45,14 @@ export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
    const invalidCode={error:'This code is invalid or has expired. Enter the latest code or request a new one.'};
    if(action==='recover_verify'&&!/^\d{6}$/.test(code))return reply(invalidCode,400);
    const match=await rpc('tzg_auth_lookup',{p_identifier:identifier});
+   const recoveryEmail=typeof match?.email==='string'&&emailFormat.test(match.email)&&!internal(match.email)&&match.email_confirmed===true?match.email:null;
    if(action==='recover_verify'){
     // Count attempts against the resolved account so aliases cannot reset the limit.
     const key=await digest(match?.user_id?'user:'+match.user_id:'identifier:'+identifier);
     if(!await rpc('tzg_auth_rate',{p_key:'recover-code:'+key,p_limit:10,p_seconds:600}))return reply({error:'Too many attempts. Please try again later.'},429);
-    if(!match?.email||internal(match.email)||!match.email_confirmed)return reply(invalidCode,400);
+    if(!recoveryEmail)return reply(invalidCode,400);
     try{
-     const session=await call('/auth/v1/verify',{email:match.email,token:code,type:'recovery'});
+     const session=await call('/auth/v1/verify',{email:recoveryEmail,token:code,type:'recovery'});
      return reply({session:{access_token:session.access_token,refresh_token:session.refresh_token}});
     }catch(error){
      if(error.status===400||error.status===403||error.status===422)return reply(invalidCode,400);
@@ -58,23 +60,38 @@ export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
     }
    }
 
-   if(action==='recover'){if(match?.email&&!internal(match.email)&&match.email_confirmed)await call('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{email:match.email});return reply({ok:true})}
+   if(action==='recover'){if(recoveryEmail)await call('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{email:recoveryEmail});return reply({ok:true})}
    // Always make a password attempt to keep missing usernames from becoming a timing oracle.
    try{return reply({session:await signIn(match?.email||'missing@'+INTERNAL_DOMAIN,password)})}catch{return reply({error:'Incorrect email, username or password.'},400)}
   }
   const token=(req.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');if(!token)return reply({error:'Sign in again.'},401);
   const user=await call('/auth/v1/user',undefined,{token,method:'GET'});if(!user?.id||user.is_anonymous)return reply({error:'Sign in again.'},401);
+  if(action==='email_verify'){
+   const pending=String(user.new_email||'').toLowerCase(),code=String(input.code||'');
+   const current=input.inbox==='current',address=current?user.email:pending;
+   const invalidCode={error:'This code is invalid or has expired. Use the latest code for this inbox.'};
+   if(!pending||!address||internal(address)||!/^\d{6}$/.test(code)||!['current','new'].includes(input.inbox))return reply(invalidCode,400);
+   if(!await rpc('tzg_auth_rate',{p_key:'email-change-code:'+await digest(user.id),p_limit:10,p_seconds:600}))return reply({error:'Too many attempts. Please try again later.'},429);
+   let result;
+   try{result=await call('/auth/v1/verify',{email:address,token:code,type:'email_change'});}
+   catch(error){if([400,403,422].includes(error.status))return reply(invalidCode,400);throw error;}
+   if(result.user?.id===user.id&&result.user?.email?.toLowerCase()===pending&&result.access_token&&result.refresh_token){
+    return reply({verified:true,session:{access_token:result.access_token,refresh_token:result.refresh_token}});
+   }
+   if(result.msg||result.message)return reply({verified:false});
+   return reply(invalidCode,400);
+  }
   // Reauthenticate removal and every change of a real recovery address.
   if(action==='email_remove'||!internal(user.email)){if(!password)return reply({error:'Enter your current password.'},400);try{const proof=await signIn(user.email,password);await call('/auth/v1/logout?scope=local',undefined,{token:proof.access_token}).catch(()=>{})}catch{return reply({error:'Current password is incorrect.'},400)}}
   if(action==='email_remove'){
    if(internal(user.email))return reply({ok:true});const email=crypto.randomUUID()+'@'+INTERNAL_DOMAIN;
    await call('/auth/v1/admin/users/'+user.id,{email,email_confirm:true},{admin:true});return reply({ok:true,session:await signIn(email,password)});
   }
-  const email=String(input.email||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||internal(email))return reply({error:'Enter a valid email address.'},400);
+  const email=String(input.email||'').trim().toLowerCase();if(!emailFormat.test(email)||email.length>254||internal(email))return reply({error:'Enter a valid email address.'},400);
   await call('/auth/v1/user?redirect_to='+encodeURIComponent(redirect),{email},{token,method:'PUT'});
   if(internal(user.email)){
    // The placeholder inbox belongs to this service, never to another player.
-   // Approve only that side of secure email change; the real inbox must still verify its link.
+   // Approve only that side of secure email change; the real inbox must still confirm the email change.
    try{const link=await call('/auth/v1/admin/generate_link',{type:'email_change_current',email:user.email,new_email:email},{admin:true});if(!link.hashed_token)throw Error('Email verification setup failed.');await call('/auth/v1/verify',{token_hash:link.hashed_token,type:'email_change'});}catch(e){if(!String(e.message).includes('Enable secure email change'))throw e;}
   }
   return reply({ok:true});

@@ -18,10 +18,10 @@ export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
  try{
   const raw=await req.text();if(raw.length>50000)return reply({error:'Request is too large.'},413);
   let input;try{input=JSON.parse(raw)}catch{return reply({error:'Invalid request.'},400)}
-  action=input?.action;if(!['signup','login','recover','email_start','email_remove'].includes(action))return reply({error:'Invalid action.'},400);
+  action=input?.action;if(!['signup','login','recover','recover_verify','email_start','email_remove'].includes(action))return reply({error:'Invalid action.'},400);
   const ip=req.headers.get('cf-connecting-ip')||req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()||'unknown';
   const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))).map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(!await rpc('tzg_auth_rate',{p_key:action+':'+await digest(ip),p_limit:action==='signup'?5:action==='login'?30:5,p_seconds:action==='login'?60:3600}))return reply({error:'Too many attempts. Please try again later.'},429);
+  if(!await rpc('tzg_auth_rate',{p_key:action+':'+await digest(ip),p_limit:action==='recover_verify'?20:action==='login'?30:5,p_seconds:action==='login'?60:3600}))return reply({error:'Too many attempts. Please try again later.'},429);
   const identifier=String(input.identifier||'').trim().toLowerCase(),password=String(input.password||'');
   const signIn=(email,secret)=>call('/auth/v1/token?grant_type=password',{email,password:secret});
   const redirect=String(input.redirect_to||'https://appleeroblox-lab.github.io/Applees-TZG-Web-Edition/index.html');
@@ -37,10 +37,27 @@ export function createHandler({env=name=>Deno.env.get(name),fetcher=fetch}={}){
    try{created=await call('/auth/v1/admin/users',{email,password,email_confirm:true,user_metadata:{username,display_name:name},app_metadata:{tzg_optional_email:true}},{admin:true});await rpc('tzg_auth_register',{p_user:created.id,p_date:birth,p_avatar:avatar});}catch(e){if(created?.id)await call('/auth/v1/admin/users/'+created.id,undefined,{admin:true,method:'DELETE'}).catch(()=>{});throw e}
    return reply({session:await signIn(email,password)});
   }
-  if(action==='login'||action==='recover'){
+  if(['login','recover','recover_verify'].includes(action)){
    if(identifier.length<3||identifier.length>254)return reply({error:'Incorrect email, username or password.'},400);
    if(action==='login'&&!await rpc('tzg_auth_rate',{p_key:'identifier:'+await digest(identifier),p_limit:50,p_seconds:3600}))return reply({error:'Too many attempts. Please try again later.'},429);
+   const code=String(input.code||'');
+   const invalidCode={error:'This code is invalid or has expired. Enter the latest code or request a new one.'};
+   if(action==='recover_verify'&&!/^\d{6}$/.test(code))return reply(invalidCode,400);
    const match=await rpc('tzg_auth_lookup',{p_identifier:identifier});
+   if(action==='recover_verify'){
+    // Count attempts against the resolved account so aliases cannot reset the limit.
+    const key=await digest(match?.user_id?'user:'+match.user_id:'identifier:'+identifier);
+    if(!await rpc('tzg_auth_rate',{p_key:'recover-code:'+key,p_limit:10,p_seconds:600}))return reply({error:'Too many attempts. Please try again later.'},429);
+    if(!match?.email||internal(match.email)||!match.email_confirmed)return reply(invalidCode,400);
+    try{
+     const session=await call('/auth/v1/verify',{email:match.email,token:code,type:'recovery'});
+     return reply({session:{access_token:session.access_token,refresh_token:session.refresh_token}});
+    }catch(error){
+     if(error.status===400||error.status===403||error.status===422)return reply(invalidCode,400);
+     throw error;
+    }
+   }
+
    if(action==='recover'){if(match?.email&&!internal(match.email)&&match.email_confirmed)await call('/auth/v1/recover?redirect_to='+encodeURIComponent(redirect),{email:match.email});return reply({ok:true})}
    // Always make a password attempt to keep missing usernames from becoming a timing oracle.
    try{return reply({session:await signIn(match?.email||'missing@'+INTERNAL_DOMAIN,password)})}catch{return reply({error:'Incorrect email, username or password.'},400)}

@@ -76,10 +76,7 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
    entry.className = 'inboxEntry';
    const label = document.createElement('strong');
    label.textContent = row.title;
-   const date = document.createElement('time');
-   date.dateTime = row.received_at;
-   date.textContent = dateFormat.format(new Date(row.received_at));
-   entry.append(label, date);
+   entry.append(label);
    if (!row.read_at) {
     entry.classList.add('inboxUnread');
     entry.setAttribute('aria-label', row.title + ', unread');

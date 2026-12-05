@@ -119,20 +119,27 @@ assert.deepEqual(new Date(secondInbox.find(row => row.id === seed[0]).read_at), 
 assert.ok(secondInbox.find(row => row.id === targeted).claimed_at);
 await assert.rejects(claim(targeted, secondWallet.revision), /already claimed/);
 
+const welcomeReward = await claim(seed[0], secondWallet.revision);
+await claim(seed[1], welcomeReward.revision);
 await db.exec('reset role');
+// Simulate a message already cleaned up before the retention migration.
+await db.query('delete from tzg_private.inbox_reads where user_id = $1 and announcement_id = $2', [player, seed[1]]);
+await db.query('insert into tzg_private.inbox_expired (user_id, announcement_id) values ($1, $2)', [player, seed[1]]);
 await db.query(`update tzg_private.inbox_reads set read_at = now() - interval '8 days'
  where user_id = $1 and announcement_id in ($2,$3)`, [player, seed[0], plain]);
 await db.query("update tzg_private.inbox_claims set claimed_at = now() - interval '8 days' where user_id = $1", [player]);
 await login(player);
 const expiredBeforeCleanup = await list();
-assert.ok(expiredBeforeCleanup.some(row => row.id === seed[0] && row.read_at && !row.claimed_at));
+for (const id of seed.slice(0, 2)) {
+ assert.ok(expiredBeforeCleanup.some(row => row.id === id && row.read_at && row.claimed_at));
+}
 assert.ok(expiredBeforeCleanup.some(row => row.id === seed[2] && !row.read_at));
 assert.ok(!expiredBeforeCleanup.some(row => [targeted, plain].includes(row.id)));
 
 await db.exec('reset role');
 await db.exec('select tzg_private.inbox_cleanup(); select tzg_private.inbox_cleanup()');
-assert.equal((await db.query('select count(*)::int total from tzg_private.inbox_claims')).rows[0].total, 1);
-assert.equal((await db.query('select count(*)::int total from tzg_private.inbox_expired')).rows[0].total, 2);
+assert.equal((await db.query('select count(*)::int total from tzg_private.inbox_claims')).rows[0].total, 3);
+assert.equal((await db.query('select count(*)::int total from tzg_private.inbox_expired')).rows[0].total, 3);
 assert.equal((await db.query('select count(*)::int total from tzg_private.inbox_reads')).rows[0].total, 1);
 
 await login(player);

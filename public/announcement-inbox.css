@@ -67,11 +67,13 @@ body.referenceHUD #gameTop nav #announcementInboxBtn[hidden],
  display: block;
  width: 100%;
  margin-bottom: 5px;
- padding: 6px;
+ padding: 3px 6px;
+ line-height: 1.2;
  text-align: left;
  white-space: normal;
  overflow-wrap: anywhere;
- font: inherit;
+ font-family: inherit;
+ font-size: inherit;
  background: #19668e;
  border: 1px solid #72b9db;
  border-radius: 8px;
@@ -89,7 +91,7 @@ body.referenceHUD #gameTop nav #announcementInboxBtn[hidden],
  border-radius: 50%;
  background: #f04558;
 }
-.inboxEntry time, .inboxDetail time { display: block; font-size: .85em; color: #bbe8ff; }
+.inboxDetail time { display: block; font-size: .85em; color: #bbe8ff; }
 .inboxDetail { background: #144e77; }
 .inboxDetail h3 { margin: 0 0 5px; padding: 6px; background: #206b9c; border-radius: 7px; overflow-wrap: anywhere; }
 .inboxDetail h4 { margin: 8px 0 4px; }
@@ -101,6 +103,7 @@ body.referenceHUD #gameTop nav #announcementInboxBtn[hidden],
 #announcementInboxDialog .inboxClaim:disabled { opacity: .7; }
 .inboxFooter { flex: none; padding: 4px 8px 6px; border-top: 1px solid #8bccde; font-size: 11px; }
 .inboxFooter p { margin: 0; }
+.inboxFooter .inboxRetentionNote { font-size: 10px; line-height: 1.2; }
 .inboxFooter [role=status]:not(:empty) { margin-bottom: 3px; color: #fff1a8; }
 
 #debugAnnouncementManagement { margin-block: 10px; }

@@ -883,8 +883,8 @@
     "paint-geometry.js"
   ],
   "fileVersions": {
-    "announcement-inbox.css": 310,
-    "announcement-inbox.js": 310,
+    "announcement-inbox.css": 311,
+    "announcement-inbox.js": 311,
     "debug-announcements.js": 310,
     "icons/inbox.svg": 310,
     "multiplayer.css": 308,
@@ -923,7 +923,7 @@
     "flight.js": 199,
     "forestry.js": 182,
     "friends-ui.js": 223,
-    "game.js": 310,
+    "game.js": 311,
     "gif-gallery.js": 96,
     "ground-weather.js": 288,
     "identity-ui.js": 91,
@@ -1061,7 +1061,7 @@
     "player-journey.js": 265,
     "journey.css": 231,
     "menu-sizes.js": 144,
-    "responsive-ui.css": 310,
+    "responsive-ui.css": 311,
     "black-hole-effects.js": 110,
     "speed-control.js": 168,
     "textures.js": 196,

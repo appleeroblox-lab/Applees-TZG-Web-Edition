@@ -1,4 +1,4 @@
-import {installAnnouncementInbox} from './announcement-inbox.js?v=310';
+import {installAnnouncementInbox} from './announcement-inbox.js?v=311';
 import {multiplayerPaint} from './multiplayer-network.js';
 import {installMultiplayer} from './multiplayer.js?v=309';
 import {gameLifecycle} from './game-lifecycle.js?v=290';

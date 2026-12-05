@@ -13,7 +13,7 @@ const links = [...document.querySelectorAll('link[rel=stylesheet]')].map(link =>
 const fixture = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">${links}</head>
 <body class="referenceHUD">
 <button id="outside" style="position:fixed;bottom:3px;left:3px;z-index:1">Outside control</button>
-${html('gameTop')}${html('settingsDialog')}${html('accountDialog')}${html('announcementInboxDialog')}
+${html('gameTop')}${html('settingsDialog')}<section id="friendsPanel" hidden></section>${html('announcementInboxDialog')}
 <script type="module">
 import {installAnnouncementInbox} from '/announcement-inbox.js';
 import {installSettingsAppearance} from '/settings-appearance.js';
@@ -150,23 +150,26 @@ try {
  assert.equal(await page.evaluate(() => fixture.claims()), 1);
  await clickOutside();
 
+ assert.equal(await dialog.locator('.inboxEntry time').count(), 0);
+ assert.equal(await dialog.locator('.inboxDetail time').count(), 1);
+
  for (const [width, height, scale] of [
   [1280,800,.95], [1024,768,1.2], [900,525,1.2], [740,390,.95], [390,740,.65]
  ]) {
   await page.setViewportSize({width, height});
   await page.evaluate(scale => {
-   document.body.style.setProperty('--account-menu-scale',scale);
-   document.querySelector('#accountDialog').show();
+   document.body.style.setProperty('--party-menu-scale',scale);
+   document.querySelector('#friendsPanel').hidden = false;
   }, scale);
   const dimensions = await dialog.evaluate(node => {
-   const account = document.querySelector('#accountDialog');
+   const friends = document.querySelector('#friendsPanel');
    const box = node.getBoundingClientRect();
-   return {account:[account.offsetWidth,account.offsetHeight], inbox:[node.offsetWidth,node.offsetHeight],
+   return {friends:[friends.offsetWidth,friends.offsetHeight], inbox:[node.offsetWidth,node.offsetHeight],
     center:[box.x + box.width / 2, box.y + box.height / 2]};
   });
-  assert.deepEqual(dimensions.inbox, dimensions.account);
+  assert.deepEqual(dimensions.inbox, dimensions.friends);
   assert.deepEqual(dimensions.center, [width / 2,height / 2]);
-  await page.evaluate(() => document.querySelector('#accountDialog').close());
+  await page.evaluate(() => document.querySelector('#friendsPanel').hidden = true);
  }
 
  await dialog.getByRole('button', {name:'Close announcement inbox'}).click();

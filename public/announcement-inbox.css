@@ -1,0 +1,109 @@
+body.referenceHUD #gameTop nav #announcementInboxBtn[hidden],
+#homeExperiment .homeQuick :is(#announcementInboxBtn, .announcementInboxControl)[hidden],
+.inboxBadge[hidden] {
+ display: none !important;
+}
+.announcementInboxControl { position: relative; }
+.announcementInboxControl .inboxBadge {
+ position: absolute;
+ inset: -7px -5px auto auto;
+ min-width: 15px;
+ padding: 1px 3px;
+ border: 1px solid #fff;
+ border-radius: 12px;
+ background: #bb2343;
+ color: white;
+ font: 11px/1.2 "Fredoka One", sans-serif;
+ pointer-events: none;
+}
+#announcementInboxDialog {
+ position: fixed;
+ inset: 50% auto auto 50%;
+ transform: translate(-50%, -50%);
+ margin: 0;
+ z-index: 186;
+ pointer-events: none;
+ box-sizing: border-box;
+ max-width: none;
+ width: min(480px, calc(100vw - 24px));
+ height: min(440px, calc(100dvh - 24px));
+ font: 14px/1.35 "Fredoka One", sans-serif;
+ color: #effaff;
+ overflow: hidden;
+ padding: 0;
+ border: 2px solid var(--preview-frame, #79dcff);
+ border-radius: 16px;
+ box-shadow: none;
+ background: linear-gradient(145deg, #16658e, #145a7e);
+}
+#announcementInboxDialog[open] { display: flex; flex-direction: column; }
+#announcementInboxDialog::backdrop { background: transparent; pointer-events: none; }
+#announcementInboxDialog :is(.dialogHead button, .inboxColumns, .inboxFooter) { pointer-events: auto; }
+#announcementInboxDialog > .dialogHead {
+ flex: none;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ padding: 7px 11px;
+ margin: 0;
+ border-bottom: 1px solid #8bccde;
+ background: #145a7e;
+}
+#announcementInboxDialog .dialogHead h2 { margin: 0; font: inherit; font-size: clamp(15px, 2.5vw, 20px); }
+#announcementInboxDialog .dialogHead button { padding: 0; width: 28px; min-height: 28px; border-radius: 6px; }
+.inboxColumns { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 7px; padding: 7px; }
+#announcementInboxDialog .inboxList { display: block; }
+.inboxList, .inboxDetail {
+ overflow: auto;
+ overscroll-behavior: contain;
+ touch-action: pan-y;
+ border: 1px solid #8bccde;
+ border-radius: 10px;
+ padding: 7px;
+ background: #0f436e;
+}
+.inboxEntry {
+ position: relative;
+ display: block;
+ width: 100%;
+ margin-bottom: 5px;
+ padding: 6px;
+ text-align: left;
+ white-space: normal;
+ overflow-wrap: anywhere;
+ font: inherit;
+ background: #19668e;
+ border: 1px solid #72b9db;
+ border-radius: 8px;
+}
+.inboxEntry[aria-pressed=true] { border-color: #b7f1ff; background: #1f78a8; }
+.inboxUnread { padding-right: 17px; }
+.inboxUnread::after {
+ content: "";
+ position: absolute;
+ right: 5px;
+ top: 6px;
+ width: 8px;
+ height: 8px;
+ border: 1px solid white;
+ border-radius: 50%;
+ background: #f04558;
+}
+.inboxEntry time, .inboxDetail time { display: block; font-size: .85em; color: #bbe8ff; }
+.inboxDetail { background: #144e77; }
+.inboxDetail h3 { margin: 0 0 5px; padding: 6px; background: #206b9c; border-radius: 7px; overflow-wrap: anywhere; }
+.inboxDetail h4 { margin: 8px 0 4px; }
+.inboxDescription { margin: 6px 0; line-height: 1.25; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inboxRewards { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.inboxRewards span { display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; background: #0d395c; padding: 3px 6px; }
+.inboxRewards img { width: 21px; height: 21px; object-fit: contain; }
+#announcementInboxDialog .inboxClaim { background: #15743b; border: 1px solid #83e4a5; }
+#announcementInboxDialog .inboxClaim:disabled { opacity: .7; }
+.inboxFooter { flex: none; padding: 4px 8px 6px; border-top: 1px solid #8bccde; font-size: 11px; }
+.inboxFooter p { margin: 0; }
+.inboxFooter [role=status]:not(:empty) { margin-bottom: 3px; color: #fff1a8; }
+
+#debugAnnouncementManagement { margin-block: 10px; }
+#debugAnnouncementManagement textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; }
+#debugAnnouncementManagement [hidden] { display: none !important; }
+#debugAnnouncementManagement form[aria-busy=true] { pointer-events: none; }

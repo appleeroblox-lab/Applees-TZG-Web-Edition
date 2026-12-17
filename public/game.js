@@ -137,7 +137,7 @@ const effects=new PostEffects(renderer);let globalShadow=!touch;try{const saved=
 const ambient=new T.AmbientLight(0xdce8fa,.62);scene.add(ambient);const sunlight=new T.DirectionalLight(0xf5f8ff,2.8);scene.add(sunlight);
 const spaceNeon=new NeonLights(scene),surfaceNeon=new NeonLights(surfaceView.scene);
 const globalShadows=new GlobalShadows(renderer,[scene,surfaceView.scene],[sunlight,surfaceView.sun]);
-const shipRig=makeShip(),ship=shipRig.ship;surface.shipRig=shipRig;scene.userData.shipRig=shipRig;scene.add(ship);const shipFlightFX=new ShipFlightEffects(shipRig,scene);const warpShipMotion=new WarpShipMotion(ship);scene.userData.warpShipTrails=warpShipMotion.trails;let shipTrails=true;const stars=makeStars();const starDetail=installStarDetail(stars);scene.add(stars);stars.visible=false;
+const shipRig=makeShip(),ship=shipRig.ship;surface.shipRig=shipRig;scene.userData.shipRig=shipRig;scene.add(ship);const shipFlightFX=new ShipFlightEffects(shipRig,scene);const warpShipMotion=new WarpShipMotion(ship);scene.userData.warpShipTrails=warpShipMotion.trails;let shipTrails=true;const stars=makeStars(graphicsPolicy('Ultra Extreme+').stars);const starDetail=installStarDetail(stars);scene.add(stars);stars.visible=false;
 for(const b of bodies){b.mesh=makeWorld(b,b.type==='STAR'?starVisualRadius(b,bodies):b.r);scene.add(b.mesh)}
 const asteroidBelts=new AsteroidBelts(scene,bodies,AU);flight.asteroidField=asteroidBelts;
 const terrain=new TerrainManager(bodies);let fpsAverage=60,adaptiveResolution=false,frameBudgetClock=0,lastTextureSystem='';
@@ -170,7 +170,7 @@ function scenePixelRatio(){
  if(homeExperiment?.active&&touch)return ratio*.78;
  return surface.active?surfaceResolutionRatio(innerWidth,innerHeight,ratio,touch):ratio;
 }
-function applyGraphics(){const policy=graphicsPolicy(graphics);globalShadows.set(globalShadow,graphics,touch);renderer.quality=graphics;surfaceView.quality=graphics;surfaceView.mobile=touch;const maxAnisotropy=renderer.capabilities?.getMaxAnisotropy?.()||4;textureCache.anisotropy=Math.min(maxAnisotropy,policy.anisotropy,touch?4:16);for(const map of textureCache.cache.values()){map.anisotropy=textureCache.anisotropy;map.needsUpdate=true;}applyGraphicsDetail(bodies,graphics,touch,maxAnisotropy);$('graphicsDescription').textContent=policy.description;document.body.dataset.graphics=graphics.toLowerCase();const ratio=scenePixelRatio();if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);starDetail.starDetail.value=touch?Math.min(.12,policy.planetDetail*.05):policy.planetDetail*.06;stars.material.size=graphics==='Low'?4:graphics==='Medium'?6:8;stars.geometry.setDrawRange(0,policy.stars);textureCache.max=({Low:2,Medium:4,High:6,Ultra:8,'Ultra+':12}[graphics]||4);$('quality').value=graphics;$('graphicsPreset').value=graphics;$('graphicsSlider').value=GRAPHICS_MODES.indexOf(graphics);$('graphicsValue').textContent=graphics}
+function applyGraphics(){const policy=graphicsPolicy(graphics);globalShadows.set(globalShadow,graphics,touch);renderer.quality=graphics;surfaceView.quality=graphics;surfaceView.mobile=touch;const maxAnisotropy=renderer.capabilities?.getMaxAnisotropy?.()||4;textureCache.anisotropy=Math.min(maxAnisotropy,policy.anisotropy,touch?4:16);for(const map of textureCache.cache.values()){if(map.anisotropy!==textureCache.anisotropy){map.anisotropy=textureCache.anisotropy;map.needsUpdate=true;}}applyGraphicsDetail(bodies,graphics,touch,maxAnisotropy);$('graphicsDescription').textContent=policy.description;document.body.dataset.graphics=graphics.toLowerCase();const ratio=scenePixelRatio();if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);starDetail.starDetail.value=touch?Math.min(.12,policy.planetDetail*.05):policy.planetDetail*.06;stars.material.size=graphics==='Low'?4:graphics==='Medium'?6:8;stars.geometry.setDrawRange(0,policy.stars);textureCache.max=({Low:2,Medium:4,High:6,Ultra:8,'Ultra+':12}[graphics]||(policy.extreme?12:4));$('quality').value=graphics;$('graphicsPreset').value=graphics;$('graphicsSlider').value=GRAPHICS_MODES.indexOf(graphics);$('graphicsValue').textContent=graphics}
 
 function save(silent=true){if(experimental?.isolated||proto?.loading||proto?.transit||proto?.engaged&&!proto?.past)return;if(cloudAccounts&&(!flightRestored||flightOwner!==playerAccount?.loadedId)&&!globalThis.__tzgGuest)return;if(restoringDevicePreferences)return;if(globalThis.__tzgGuest){devicePreferences?.save();return;}if(cloudAccounts&&!playerAccount?.loadedId){devicePreferences?.save();return;}devicePreferences?.save();groundWeather.persist();try{localStorage.setItem('zero-gravity-earth-environment',JSON.stringify(surfaceView.environment.serialize()));writeFlightSave(localStorage,cloudAccounts?playerAccount.loadedId:null,{version:6,temporal:flight.system===PROTO_SYSTEM?{version:1,owner:playerAccount?.loadedId||'local',velocity:flight.vel.toArray(),cruiseSpeed:flight.cruiseSpeed}:null,maxSpeedC:flight.maxSpeedC,surface:surface.serialize(),labelFilters,planetLabelsMode,pos:flight.pos.toArray(),q:flight.q.toArray(),system:flight.system,target:target.id,gear:flight.gear,assist:flight.assist,visited:[...visited],sensitivity:flight.sensitivity,rotationSpeed:flight.rotationSpeed,graphics,explorer:{enabled:explorer.enabled,exponent:explorer.exponent,fov:explorer.fov,exposure:explorer.exposure,adaptive:explorer.adaptive,labels:explorer.labels,paths:explorer.paths,timeScale:explorer.timeScale},parked:flight.landed?.id});persistEconomy();if(!silent)toast(cloudAccounts?'Flight settings saved · '+($('accountCloudStatus').textContent):'Flight saved on this device')}catch{if(!silent)toast('Your browser could not save the flight')}}
 function resetAccountFlight(){
@@ -229,6 +229,25 @@ function sampleRenderBudget(frameSeconds){
  if(frameSeconds<=0||frameSeconds>.25||document.hidden||webglLost||window.__tzgFilePickerOpen){frameBudgetClock=0;return}
  fpsAverage+=(Math.min(120,1/frameSeconds)-fpsAverage)*Math.min(1,frameSeconds*4);
  if(!adaptiveResolution||compatibility||(!started&&!homeExperiment?.active)){frameBudgetClock=0;return}
+ // Respect the Adaptive Graphics switch. Require sustained headroom before recovering.
+ if(graphicsPolicy(graphics).extreme){
+  const ratio=renderer.getPixelRatio();
+  if(fpsAverage<(touch?32:42)){
+   frameBudgetClock=Math.max(0,frameBudgetClock)+frameSeconds;
+   if(frameBudgetClock>=1.25){
+    frameBudgetClock=0;
+    if(ratio>.45)renderer.setPixelRatio(Math.max(.45,ratio*.88));
+   }
+  }else if(fpsAverage>55){
+   frameBudgetClock=Math.min(0,frameBudgetClock)-frameSeconds;
+   if(frameBudgetClock<=-5){
+    frameBudgetClock=0;
+    const next=Math.min(scenePixelRatio(),ratio*1.06);
+    if(next>ratio+.01)renderer.setPixelRatio(next);
+   }
+  }else frameBudgetClock=0;
+  return;
+ }
  const threshold=touch?29:25;
  if(fpsAverage>=threshold){frameBudgetClock=0;return}
  frameBudgetClock+=frameSeconds;
@@ -649,7 +668,7 @@ for(const system of [...new Set(bodies.map(b=>b.system))])if(![...$('systemFilte
 $('atlasFit').onclick=()=>systemAtlas.fit(true);$('atlasFocus').onclick=()=>systemAtlas.focus(selected);$('atlasPan').onclick=()=>{systemAtlas.pan=!systemAtlas.pan;$('atlasPan').setAttribute('aria-pressed',String(systemAtlas.pan))};$('atlasZoomIn').onclick=()=>{systemAtlas.zoom(-180);drawAtlas()};$('atlasZoomOut').onclick=()=>{systemAtlas.zoom(180);drawAtlas()};
 $('freeSpeed').oninput=e=>{explorer.exponent=+e.target.value;syncExplorer()};
 $('graphicsPreset').onchange=e=>{if(!GRAPHICS_MODES.includes(e.target.value))return;graphics=e.target.value;applyGraphics();save()};
-$('graphicsSlider').oninput=e=>{graphics=GRAPHICS_MODES[clamp(Math.round(+e.target.value),0,4)];applyGraphics();save()};
+$('graphicsSlider').oninput=e=>{graphics=GRAPHICS_MODES[clamp(Math.round(+e.target.value),0,GRAPHICS_MODES.length-1)];applyGraphics();save()};
 $('resumeGame').onclick=()=>{paused=false;closeDialog($('settingsDialog'));clock.getDelta()};$('settingsHomePage').onclick=async()=>{closeDialog($('settingsDialog'),true);if(multiplayer?.entered)return multiplayer.returnHome();if(!homeExperiment||homeExperiment.active||homeExperiment.busy)return;closeGameMenus();paused=true;try{await homeExperiment.open()}finally{paused=false}};const leaveStatus=$('leaveStatus');
 installLeaveGame($('leaveGame'),{
  save,

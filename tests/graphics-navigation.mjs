@@ -7,7 +7,12 @@ import {pickSpaceBody,labelProjection} from '../public/body-labels.js';
 import {applyAtmosphericFog,AIRLESS_FOG_COLOR} from '../public/atmosphere-effects.js';
 import {sceneryBudget} from '../public/surface-streaming.js';
 import {parseDebugCommand} from '../public/debug-commands.js';
-const policies=['High','Ultra','Ultra+'].map(graphicsPolicy);assert.equal(GRAPHICS_MODES.length,5);
+const policies=['High','Ultra','Ultra+'].map(graphicsPolicy);assert.equal(GRAPHICS_MODES.length,7);
+assert.deepEqual(GRAPHICS_MODES.slice(5),['Ultra Extreme','Ultra Extreme+']);
+for(const field of ['stars','clouds','grass','mobileGrass','planetDetail','pixels','mobilePixels']){
+ const [base,a,b]=GRAPHICS_MODES.slice(4).map(name=>graphicsPolicy(name)[field]);
+ assert(base<a&&a<b,field);
+}
 for(let i=1;i<policies.length;i++)for(const field of ['clouds','sceneryDistance','stars','grass','mobileGrass','shadowSize','mobileShadowSize','sharpness'])assert(policies[i][field]>policies[i-1][field],field+' increases with Ultra tiers');
 assert.equal(graphicsPolicy('Ultra+').scenery,graphicsPolicy('Ultra+').mobileScenery,'Ultra+ tree counts match mobile');assert.deepEqual(sceneryBudget('Ultra+',false),sceneryBudget('Ultra+',true),'Ultra+ visible scenery budget matches across devices');
 for(const mobile of [false,true]){let last=0;for(const quality of ['High','Ultra','Ultra+']){const ratio=resolutionRatio(1280,720,3,quality,mobile);assert(ratio>last);last=ratio;assert(sceneryBudget(quality,mobile).count>0)}}

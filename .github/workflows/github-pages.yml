@@ -64,13 +64,30 @@ jobs:
             throw Error('Check the Discord release webhook configuration.');
           }
           url.searchParams.set('wait', 'true');
+          // Use the newest public Release: block in this push, never raw commit messages.
+          const {readFileSync} = await import('node:fs');
+          const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+          const messages = [event.head_commit, ...(event.commits || []).reverse()];
+          const release = messages.map(c => c?.message || '').find(m => /^Release: /m.test(m)) || '';
+          const lines = release.split(/\r?\n/);
+          const subtitle = lines.find(l => l.startsWith('Release: '))?.slice(9, 129) || 'Game Update';
+          const changes = lines.filter(l => l.startsWith('- ')).slice(0, 10).map(l => l.slice(0, 240));
+          if (!changes.length) changes.push('- The latest game build is now live.');
+          const note = lines.find(l => l.startsWith('Note: '))?.slice(6, 306) || 'Reload the game to get the latest update.';
           const response = await fetch(url, {
             method: 'POST',
             redirect: 'error',
             signal: AbortSignal.timeout(10000),
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
-              content: '🚀 **The Zero Gravity Web Edition** has been updated!\nPlay now → https://applees-tzg-web-edition.space/\n\n@everyone',
+              content: '**@everyone**',
+              embeds: [{
+                color: 0x168BFF,
+                title: 'The Zero Gravity Web Edition',
+                url: 'https://applees-tzg-web-edition.space/',
+                description: ['**' + subtitle + '**', '', ...changes, '', '*Note: ' + note + '*',
+                  '', '[Play now](https://applees-tzg-web-edition.space/)'].join('\n')
+              }],
               allowed_mentions: {parse: ['everyone']}
             })
           });

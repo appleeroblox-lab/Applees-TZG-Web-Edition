@@ -70,8 +70,8 @@ jobs:
             signal: AbortSignal.timeout(10000),
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
-              content: '🚀 **The Zero Gravity Web Edition** has been updated!\nPlay now → https://applees-tzg-web-edition.space/',
-              allowed_mentions: {parse: []}
+              content: '🚀 **The Zero Gravity Web Edition** has been updated!\nPlay now → https://applees-tzg-web-edition.space/\n\n@everyone',
+              allowed_mentions: {parse: ['everyone']}
             })
           });
           if (!response.ok) throw Error('Discord returned HTTP ' + response.status);

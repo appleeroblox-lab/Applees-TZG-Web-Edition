@@ -1,4 +1,5 @@
-v0.0.318
+v0.0.319
+- Delete Message confirmation now appears above Global Chat and Party & Friends.
 - The emoji picker now opens above Global Chat, Party & Friends and Edit Message.
 - Daily Rewards shows Claimed Today after collection and reopens at 00:00 UTC.
 - Opening or switching party chats no longer flashes Working…

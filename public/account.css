@@ -287,3 +287,6 @@ body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileActions button{
 body.referenceHUD > #messageEditor[role="dialog"]{z-index:610!important}
 
 body.referenceHUD > .emojiPicker[role="dialog"]{z-index:620!important}
+
+/* Default chat confirmations, excluding custom game dialogs. */
+body.referenceHUD > .chatActionBackdrop:has(> .chatActionDialog[aria-modal="true"]:not(.customizationPurchase,.customizationConfirm,.customizationUnlock,.systemUnlockDialog)){z-index:630!important}

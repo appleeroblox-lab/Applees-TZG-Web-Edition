@@ -1,5 +1,5 @@
 {
-  "version": 318,
+  "version": 319,
   "files": [
     "multiplayer.css",
     "multiplayer-network.js",
@@ -1038,9 +1038,9 @@
     "vendor/html2canvas.LICENSE": 102,
     "game-screenshot.js": 200,
     "vendor/html2canvas.min.js": 102,
-    "update-logs.js": 318,
+    "update-logs.js": 319,
     "legacy-ui.js": 102,
-    "update-history.json": 318,
+    "update-history.json": 319,
     "update-logs.css": 103,
     "mobile-notifications.js": 246,
     "free-camera.js": 105,
@@ -1106,7 +1106,7 @@
     "experimental/chunks.js": 157,
     "experimental/coordinates.js": 157,
     "account-auth-flow.js": 243,
-    "account.css": 318,
+    "account.css": 319,
     "account-birthday.js": 187,
     "neon-lights.js": 262,
     "system-unlocks.js": 168,
@@ -1190,12 +1190,12 @@
     "home-world.js": 264,
     "panel-drag.js": 269,
     "paint-gradient.js": 263,
-    "runtime-versions.js": 318,
-    "NewUpdateFile.txt": 318,
+    "runtime-versions.js": 319,
+    "NewUpdateFile.txt": 319,
     "paint-geometry.js": 258,
     "textures/ixion.webp": 286,
     "textures/varuna.webp": 286
   },
-  "publicReleaseVersion": 318,
-  "clientVersion": "v0.0.318"
+  "publicReleaseVersion": 319,
+  "clientVersion": "v0.0.319"
 }

@@ -26,3 +26,82 @@ body.referenceHUD #achievementsBtn,#achievementsBtn{display:grid!important;place
 body.referenceHUD #achievementsBtn .uiIcon,#achievementsBtn .uiIcon{display:block!important;position:static!important;inset:auto!important;margin:0!important;transform:none!important;width:60%!important;height:60%!important;object-fit:contain;filter:brightness(0) invert(1)!important;}
 #achievementsMenu .achievementClose{display:grid;place-items:center;padding:0;line-height:1;}
 @media(max-height:500px),(max-width:700px),(pointer:coarse){body.referenceHUD #achievementsMenu,#achievementsMenu{width:min(460px,calc(100dvw - 40px));height:min(430px,calc(100dvh - 48px));max-width:calc(100dvw - var(--achievement-safe-left) - var(--achievement-safe-right) - 32px);max-height:calc(100dvh - var(--achievement-safe-top) - var(--achievement-safe-bottom) - 40px);padding:10px;gap:5px;}#achievementsMenu[open]{gap:5px}.achievementCard{grid-template-columns:28px minmax(0,1fr) 76px;gap:6px;padding:6px}.achievementMeta{gap:3px 8px;margin:3px 0}.achievementCard progress{width:100%}.achievementCount{display:block;margin:2px 0 0}.achievementStatus{line-height:1.25}.achievementHead h2{font-size:16px}}
+
+/* Match the Party/Friends viewport limits, including on the home screen. */
+body.referenceHUD #achievementsMenu[open]{
+ width:min(calc(500px * var(--party-menu-scale,.85)),calc(100vw - 24px))!important;
+ height:min(calc(410px * var(--party-menu-scale,.85)),calc(100dvh - 70px))!important;
+ max-width:none!important;max-height:none!important;inset:0!important;margin:auto!important;
+ display:flex;flex-direction:column;gap:5px;padding:7px!important;overflow:hidden;
+ border:2px solid #caf2ff!important;border-radius:15px!important;color:white;
+ font:11px/1.22 "Fredoka One",sans-serif!important;
+ background:linear-gradient(165deg,#259beaf7,#075892f7 34%,#063856f5)!important;
+ box-shadow:0 5px 12px #001b3e42!important;backdrop-filter:none!important;z-index:801;
+ container-type:inline-size;
+}
+#achievementsMenu::backdrop{background:transparent!important;backdrop-filter:none!important}
+#achievementsMenu *{box-sizing:border-box}
+#achievementsMenu .achievementHead{display:flex;align-items:center;justify-content:space-between;min-height:0;flex:none}
+#achievementsMenu h2{font:18px/1.1 "Fredoka One",sans-serif!important;margin:0;display:flex;align-items:center;gap:7px}
+#achievementsMenu h2:before{content:'';background:#ffda51;mask:url(icons/achievement.svg) center/contain no-repeat;width:21px;height:21px}
+body.referenceHUD #achievementsMenu :is(button,input,select){
+ min-width:0!important;min-height:0!important;height:27px!important;padding:2px 6px!important;
+ font:inherit!important;line-height:1.15!important;color:white!important;
+ background:linear-gradient(#14659c,#0b4674)!important;border:1px solid #91dfff!important;border-radius:7px!important;
+ box-shadow:none!important;white-space:normal;overflow-wrap:anywhere
+}
+body.referenceHUD #achievementsMenu button.achievementClose{position:static!important;width:25px!important;height:25px!important;font-size:17px!important;padding:0!important}
+#achievementsMenu .awardStats{display:grid;grid-template-columns:1.15fr 1fr;gap:5px}
+#achievementsMenu .awardStats>*{padding:5px 7px;background:#002f57a8;border:1px solid #8bdcffac;border-radius:8px;display:grid;align-content:center;gap:3px;font-size:10px}
+#achievementsMenu .achievementSummary{font-size:11px;margin:0}
+#achievementsMenu .awardTotal span:first-child{color:#a9e6ff}
+.awardMeter{background:#052d50;border-radius:5px;height:6px;overflow:hidden}
+.awardMeter i{display:block;background:#4ddfff;height:100%;width:0;transition:width .32s ease}
+#achievementsMenu .awardLayout{display:grid;grid-template-columns:23% minmax(0,1fr);gap:6px;min-height:0;flex:1}
+#achievementsMenu .awardMain{display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;min-height:0;min-width:0}
+#achievementsMenu .awardSide,#achievementsMenu .achievementList{display:flex;flex-direction:column;gap:5px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:0}
+body.referenceHUD #achievementsMenu .awardSide button{flex:none;display:flex;align-items:center;justify-content:space-between;font-size:10px!important;gap:2px;height:auto!important;min-height:32px!important;padding:4px!important}
+#achievementsMenu .awardSide span{color:#b9eeff}
+body.referenceHUD #achievementsMenu button[aria-pressed=true],body.referenceHUD #achievementsMenu .awardAction button{background:linear-gradient(#21adff,#0970d5)!important;border-color:white!important}
+#achievementsMenu .achievementTools{display:grid;grid-template-columns:minmax(0,1fr) 35%;gap:4px}
+body.referenceHUD #achievementsMenu .achievementTools :is(input,select){background:#08375edb!important;width:100%!important;font-size:10px!important}
+#achievementsMenu input::placeholder{color:#c6e9ff}
+#achievementsMenu option{background:#074571}
+#achievementsMenu .achievementCard{display:grid;grid-template-columns:28px minmax(0,1fr) 60px;align-items:center;flex:none;gap:6px;padding:6px;border:1px solid #73c6f3;border-radius:10px;background:#062e4ecc;box-shadow:none;overflow-wrap:anywhere;content-visibility:visible}
+#achievementsMenu .achievementIcon{width:28px;height:32px;color:#fff;border-color:#82cefa;background:#125381}
+#achievementsMenu .achievementInfo{display:grid;gap:2px;min-width:0}
+#achievementsMenu .achievementName{font:12px/1.15 "Fredoka One",sans-serif}
+#achievementsMenu .achievementRequirement{font:10px/1.2 "Fredoka One",sans-serif;color:#d4ecff}
+#achievementsMenu .achievementMeta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin:1px 0;font-size:9px}
+#achievementsMenu .achievementRarity{background:var(--rarity);color:#052542;border:0;padding:2px 4px;border-radius:5px;font:inherit}
+.awardCoin{display:inline-flex;align-items:center;gap:2px}
+.awardCoin img{width:13px;height:13px}
+#achievementsMenu .achievementCard progress{width:100%;height:4px;accent-color:#52e4ff}
+.awardAction{display:grid;gap:4px;text-align:center}
+#achievementsMenu .achievementCount{font-size:9px;margin:0;color:#e5f9ff;white-space:normal}
+body.referenceHUD #achievementsMenu .awardAction button{font-size:10px!important;padding:1px!important}
+body.referenceHUD #achievementsMenu .awardAction button.done{opacity:1;background:#108554!important}
+body.referenceHUD #achievementsMenu .awardAction button[aria-pressed=true]{background:#154468!important}
+#achievementsMenu .awardNotice:not([hidden]){display:flex;align-items:center;justify-content:space-between;max-height:34px;overflow:auto}
+#achievementsMenu .achievementStatus{margin:0;font-size:10px}
+.awardHud:not([hidden]){position:fixed;top:19%;right:2%;max-width:29vw;max-height:18vh;overflow:auto;z-index:12;border:1px solid #b4e8ff;border-radius:8px;background:#073759dd;color:white;font:11px/1.5 "Fredoka One",sans-serif;padding:4px 7px;touch-action:pan-y}
+body.homeExperimentOpen .awardHud,body:has(dialog[open],#friendsPanel:not([hidden])) .awardHud{display:none!important}
+@container (max-width:375px){
+ #achievementsMenu .achievementCard{grid-template-columns:minmax(0,1fr) 54px;gap:4px}
+ #achievementsMenu .achievementIcon{grid-column:2;grid-row:1;align-self:start;justify-self:center;width:19px;height:19px}
+ #achievementsMenu .awardAction{grid-column:2;grid-row:1;align-self:end;margin-top:21px}
+ #achievementsMenu .achievementInfo{grid-column:1;grid-row:1}
+ body.referenceHUD #achievementsMenu .awardSide button{flex-direction:column;font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){.awardMeter i{transition:none}}
+#achievementsMenu .achievementRarity{color:#06233c!important}
+#achievementsMenu .achievementCard{margin:0;border:1px solid #7ec9ec!important;box-shadow:none!important}
+#achievementsMenu .achievementCard progress::-webkit-progress-value{background:#43dafa}
+#achievementsMenu .achievementCard progress::-webkit-progress-bar{background:#031f37}
+#achievementsMenu .achievementIcon::before{background:#c6edff}
+#achievementsMenu .achievementList::-webkit-scrollbar{display:block;width:4px}
+#achievementsMenu .achievementList::-webkit-scrollbar-thumb{background:#83cdf3;border-radius:3px}
+body.referenceHUD #achievementsMenu .awardSide button span{display:inline!important;font-size:10px!important;visibility:visible!important;color:#fff!important}
+#achievementsMenu .achievementCard progress{appearance:none;background:#031f37;border:0;border-radius:4px;overflow:hidden}
+#achievementsMenu .achievementCard{border-color:var(--rarity)!important}
+#achievementsMenu .achievementRarity{background:#041320;color:var(--rarity)!important}

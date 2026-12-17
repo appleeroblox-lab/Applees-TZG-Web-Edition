@@ -34,8 +34,9 @@ body.referenceHUD #settingsDialog[data-appearance] label{display:flex;align-item
 #settingsDialog[data-appearance] #creatorLinks{border:0;display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:5px 0}
 #settingsDialog[data-appearance] #creatorLinks legend{display:none}
 #settingsDialog[data-appearance] #creatorLinks a{flex:1;min-width:140px;text-align:center;padding:12px;text-decoration:none}
-#settingsDialog[data-appearance] .settingsQualityChoices{display:flex;gap:8px;margin:7px 0}
-#settingsDialog[data-appearance] .settingsQualityChoices button{flex:1;padding:10px}
+#settingsDialog[data-appearance] .settingsQualityChoices{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0}
+#settingsDialog[data-appearance] .settingsQualityChoices button{flex:1 1 calc(20% - 8px);min-width:0;white-space:normal;overflow-wrap:anywhere;padding:10px 4px}
+#settingsDialog[data-appearance] .settingsQualityChoices button:nth-child(n+6){flex-basis:calc(50% - 8px)}
 #settingsDialog[data-appearance] .settingsKeyRow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #168ac82b;padding:6px;font-size:16px;min-height:40px}
 #settingsDialog[data-appearance] kbd{font:inherit;color:#e6f7ff;border:1px solid #24b9e9;border-radius:5px;background:#084b7c;text-align:center;width:32%;padding:6px}
 body.referenceHUD #settingsDialog[data-appearance] .settingsFooter{display:flex;align-items:center;gap:12px;flex:none;padding:12px 20px;margin:0;background:#02243d;border-top:1px solid #1cb4e65c}

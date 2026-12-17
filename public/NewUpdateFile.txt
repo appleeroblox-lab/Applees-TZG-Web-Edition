@@ -1,3 +1,4 @@
-v0.0.309
-- Centered the Multiplayer lobby horizontally and vertically on desktop and mobile.
-- Narrowed the lobby on mobile, restored player avatars, and added profile and friend-request feedback to Settings → Players.
+v0.0.317
+- Daily Rewards shows Claimed Today after collection and reopens at 00:00 UTC.
+- Opening or switching party chats no longer flashes Working…
+- Edit Message now opens above Party & Friends and Global Chat.

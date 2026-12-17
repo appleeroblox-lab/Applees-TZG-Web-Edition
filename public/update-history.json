@@ -1,8 +1,12 @@
 {
-  "currentVersion": "v0.0.309",
+  "currentVersion": "v0.0.317",
   "legacyMapping": "Legacy source N is displayed as v0.0.N.",
   "historyNote": "The earliest separately documented release is v0.0.3. Original creation notes and separate entries for v0.0.1–v0.0.2, v0.0.9–v0.0.13 and v0.0.18–v0.0.22 are not recoverable from this repository. The first Git import on 25 October 2026 already contained earlier development. Historical features may be replaced by later updates.",
   "entries": [
+    {"legacyVersion":317,"version":"v0.0.317","date":"2026-12-17","title":"Daily Rewards and chat fixes","changes":["Daily Rewards shows Claimed Today after collection and reopens at 00:00 UTC.","Opening or switching party chats no longer flashes Working…","Edit Message now opens above Party & Friends and Global Chat."],"source":{"kind":"release notes"}},
+    {"legacyVersion":316,"version":"v0.0.316","date":"2026-12-17","title":"Daily Rewards and Party & Friends","changes":["Check your seven-day reward cycle and switch conversations from the sidebar."],"source":{"kind":"release notes"}},
+    {"legacyVersion":315,"version":"v0.0.315","date":"2026-12-17","title":"Achievements and Multiplayer","changes":["Filter and track achievements in the HUD. Multiplayer retries delayed access checks."],"source":{"kind":"release notes"}},
+    {"legacyVersion":313,"version":"v0.0.313","date":"2026-12-17","title":"Ultra Extreme graphics","changes":["Choose Ultra Extreme or Ultra Extreme+ for more detail and adaptive resolution recovery."],"source":{"kind":"release notes"}},
     {"legacyVersion": 309, "version": "v0.0.309", "date": "2026-11-28", "title": "Multiplayer gear, trails, and warp exits", "changes": ["Nearby players can see held tools, blocks, resources, and customized ship trails.", "Interstellar and time travel use smaller Orion-style portals and show ships emerging at the destination."], "source": {"kind": "current release"}},
     {"legacyVersion": 308, "version": "v0.0.308", "date": "2026-11-27", "title": "Multiplayer warp visuals", "changes": ["Nearby players see ships accelerate through local warps and enter animated portals before interstellar or time travel.", "Multiplayer name labels stay behind the game HUD and menus."], "source": {"kind": "current release"}},
     {"legacyVersion": 307, "version": "v0.0.307", "date": "2026-11-27", "title": "Long-distance player labels", "changes": ["Player name labels are visible at any distance in the same location, with approximate distances when players are outside nearby multiplayer range."], "source": {"kind": "current release"}},

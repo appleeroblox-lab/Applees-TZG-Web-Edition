@@ -282,3 +282,6 @@ body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileActions button{
 }
 
 #accountGate:has(#accountModeration:not([hidden])) .entryRules{display:none!important}
+
+/* Both home chat panels use layer 600. */
+body.referenceHUD > #messageEditor[role="dialog"]{z-index:610!important}

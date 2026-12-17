@@ -285,3 +285,5 @@ body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileActions button{
 
 /* Both home chat panels use layer 600. */
 body.referenceHUD > #messageEditor[role="dialog"]{z-index:610!important}
+
+body.referenceHUD > .emojiPicker[role="dialog"]{z-index:620!important}

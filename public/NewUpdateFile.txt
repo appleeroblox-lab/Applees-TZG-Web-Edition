@@ -1,4 +1,5 @@
-v0.0.317
+v0.0.318
+- The emoji picker now opens above Global Chat, Party & Friends and Edit Message.
 - Daily Rewards shows Claimed Today after collection and reopens at 00:00 UTC.
 - Opening or switching party chats no longer flashes Working…
 - Edit Message now opens above Party & Friends and Global Chat.

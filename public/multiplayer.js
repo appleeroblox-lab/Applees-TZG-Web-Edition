@@ -175,15 +175,50 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  const sendAction=payload=>{if(!network.send(payload))throw Error('Multiplayer is reconnecting. Try again shortly.')};
  const ghosts=new Map(),nameplates=new Map();
  let busy=false,operation=null,roomId=null,approved=null,checking=null,lastPaint=0,statsTime=0,sample=null,entered=false;
- async function checkAccess(force=false){
-  const user=account()?.user?.id;
-  if(!user){approved=null;launch.disabled=true;return}
-  if(!force&&approved===user||checking)return checking;
-  checking=(async()=>{
-   try{if(await network.authorize()&&account()?.user?.id===user){approved=user;launch.disabled=false}}
-   catch{launch.disabled=true}
-  })();
-  try{await checking}finally{checking=null}
+ let accessUser=null,attempt=0,retryAt=0,opening=false;
+ function resetAccess(){
+  accessUser=approved=checking=null;attempt=retryAt=0;
+  launch.disabled=true;launch.textContent='Multiplayer';
+  launch.removeAttribute('aria-busy');
+ }
+ function memberId(){
+  const p=account();
+  return p?.ready&&!p.guest&&p.client?p.user?.id||null:null;
+ }
+ function checkAccess(force=false){
+  const user=memberId();
+  if(user!==accessUser){resetAccess();accessUser=user}
+  if(!user)return false;
+  launch.disabled=false;
+  if(checking)return checking;
+  if(!force&&approved===user)return true;
+  if(!force&&Date.now()<retryAt)return false;
+  launch.setAttribute('aria-busy','true');
+  launch.textContent='Checking…';
+  const request=Promise.resolve().then(()=>network.authorize()).catch(()=>false).then(ok=>{
+   if(checking!==request)return false;
+   checking=null;
+   if(memberId()!==user){resetAccess();return false}
+   launch.removeAttribute('aria-busy');
+   approved=ok?user:null;
+   launch.textContent=ok?'Multiplayer':'Retry Multiplayer';
+   if(ok){attempt=retryAt=0}
+   else retryAt=Date.now()+([2000,5000,15000][attempt++]??Infinity);
+   return !!ok;
+  });
+  checking=request;
+  return request;
+ }
+ async function launchRoom(){
+  if(opening||!memberId())return;
+  opening=true;
+  try{
+   const user=memberId();
+   const ok=approved===user||await checkAccess(true);
+   if(memberId()!==user||!home.active||home.leaving||!home.playChoiceOpen)return;
+   if(!ok||approved!==user){notify('Multiplayer access could not be verified. Tap Retry Multiplayer.');return}
+   openPanel(menu);refreshList();
+  }finally{opening=false}
  }
  function renderMenu(){
   const snapshot=network.snapshot,rooms=snapshot?.rooms||[],time=Date.now()+(network.serverOffset||0);
@@ -321,7 +356,7 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
   finally{refresh.disabled=false}
  }
  async function start(action,id){
-  if(busy||!approved||home.leaving||!home.active)return;
+  if(busy||!approved||approved!==memberId()||home.leaving||!home.active)return;
   loading.hidden=true;busy=true;operation=action;roomId=id;
   try{
    if(!menu.hidden)await closePanel(menu);
@@ -494,18 +529,21 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
   for(const [id,plate] of nameplates)if(!visiblePlayers.has(id)){plate.remove();nameplates.delete(id)}
   if(now-lastPaint>750){lastPaint=now;renderMenu()}
  }
- launch.onclick=()=>{openPanel(menu);refreshList()};
+ launch.onclick=launchRoom;
+ checkAccess();
+ window.addEventListener('online',()=>{if(!approved)checkAccess(true)});
  refresh.onclick=refreshList;
  close.onclick=()=>{closePanel(menu);if(!network.room)network.close()};
  quick.onclick=()=>start('quick');create.onclick=()=>start('create');
  retry.onclick=()=>start(operation,roomId);back.onclick=()=>{loading.hidden=true};
  const timer=setInterval(()=>{
+  if(home.active&&!document.hidden&&(memberId()!==accessUser||(!approved&&!checking&&accessUser&&Date.now()>=retryAt)))checkAccess();
   if(entered&&network.room&&network.local)network.update(document.hidden?network.local:pose());
   if(!menu.hidden||entered)renderMenu();
  },1000);timer.unref?.();
  window.addEventListener('tzg-home-ready',()=>checkAccess());
  window.addEventListener('tzg-signed-in',()=>checkAccess());
- window.addEventListener('tzg-signed-out',()=>{approved=null;launch.disabled=true;entered=false;network.leave();clearGhosts();closeOptions();menu.hidden=loading.hidden=true});
+ window.addEventListener('tzg-signed-out',()=>{resetAccess();entered=false;network.leave();clearGhosts();closeOptions();menu.hidden=loading.hidden=true});
  lifecycle?.subscribe(visible=>{if(!network.room)return;if(visible&&!network.socket)network.reconnect();if(network.local)network.update(network.local,true)});
  const debug=node('section',null,'debugCommandCard'),inspect=node('button','Check multiplayer beta access'),debugText=node('pre');
  debug.append(node('h3','Multiplayer Test'),inspect,debugText);document.getElementById('debugExperimental')?.append(debug);

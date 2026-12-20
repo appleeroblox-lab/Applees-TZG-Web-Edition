@@ -65,6 +65,11 @@ function showGlobe(root,body,job){
 export class BodyTransition{
  constructor(){
   const style=document.createElement('style');style.textContent=css;document.head.append(style);
+  this.element=document.createElement('div');
+  this.element.id='bodyTransition';
+  this.element.hidden=true;
+  this.element.setAttribute('aria-hidden','true');
+  document.body.append(this.element);
   this.terrain=document.createElement('div');
   this.terrain.id='terrainTransitionFade';this.terrain.setAttribute('aria-hidden','true');
   document.body.append(this.terrain);
@@ -77,6 +82,8 @@ export class BodyTransition{
  get loading(){return !!this.job&&!this.job.fading}
  play(direction,body){
   this.dispose();
+  this.element.dataset.direction=direction;
+  this.element.dataset.body=body.name;
   const root=document.createElement('section');
   // Non-visual DOMs cannot present or advance a travel animation.
   if(!root.animate)return;

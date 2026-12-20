@@ -3,6 +3,8 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', time
 export function installAnnouncementInbox({account, open, close, visible, home}) {
  const button = document.getElementById('announcementInboxBtn');
  const dialog = document.getElementById('announcementInboxDialog');
+ const achievements = document.getElementById('achievementsBtn');
+ if (achievements) achievements.after(button);
  const list = dialog.querySelector('.inboxList');
  const detail = dialog.querySelector('.inboxDetail');
  const status = dialog.querySelector('[role=status]');
@@ -48,7 +50,7 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
    if (dialog.open) close(dialog, true);
    render();
   }
-  button.hidden = true;
+  button.hidden = !owner;
   for (const control of controls.slice(1)) control.hidden = !owner;
   return owner ? player : null;
  }
@@ -208,7 +210,7 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
  }
 
  button.onclick = () => {
-  if (!sync() || (home && !home.active)) return;
+  if (!sync()) return;
   if (visible(dialog)) {
    close(dialog);
    return;

@@ -11,12 +11,12 @@ body.homeExperimentOpen:has(#homeExperiment:not(.homeChromeVisible)) #globalChat
 #homeExperiment{position:fixed;inset:0;z-index:250;color:white;font-family:Fredoka,sans-serif;background:#04152b;overflow:hidden}
 .homeScene{position:absolute;inset:0;touch-action:none;cursor:grab}.homeScene:active{cursor:grabbing}.homeScene canvas{display:block;width:100%;height:100%;pointer-events:none}
 /* Original title and chat keep their gameplay styling. */
-.homeTitleActions{--home-chat-size:40px;display:flex;align-items:center;gap:9px;pointer-events:auto}
+.homeTitleActions{--home-chat-size:var(--logo-action-size,48px);display:flex;align-items:center;gap:9px;pointer-events:auto}
 #homeExperiment .homeQuick{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 body.referenceHUD.homeExperimentOpen #homeExperiment #chatToggle{position:relative;flex:none;width:var(--home-chat-size)!important;height:var(--home-chat-size)!important;min-width:var(--home-chat-size)!important;min-height:var(--home-chat-size)!important;max-width:var(--home-chat-size)!important;max-height:var(--home-chat-size)!important;padding:0!important}
 body.referenceHUD.homeExperimentOpen #homeExperiment #chatToggle :is(.uiIcon,.previewIcon,svg){position:absolute;inset:0;margin:auto!important;width:calc(var(--home-chat-size)*.85)!important;height:calc(var(--home-chat-size)*.85)!important;max-width:none!important;max-height:none!important;flex:none!important;object-fit:contain}
 #homeExperiment .homeCustomization{top:calc(50% + 24px);max-height:calc(100dvh - 104px)}
-@media(max-height:550px){.homeTitleActions{--home-chat-size:34px;gap:7px}}
+@media(max-height:550px){.homeTitleActions{--home-chat-size:var(--logo-action-size,37px);gap:7px}}
 #homeExperiment button:not(#brand):not(#chatToggle){font:inherit;font-weight:500;color:white;cursor:pointer;border:var(--rim);border-radius:12px;background:var(--glass);padding:9px 13px;min-height:38px;box-sizing:border-box;box-shadow:inset 0 0 12px #9eeaff22,0 3px 0 #132c3b66}
 .homeChrome{position:absolute;inset:0;pointer-events:none}.homeChrome button,.homeChrome nav{pointer-events:auto}.homeTop{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 #homeExperiment .homeBrand #brand{position:static!important;inset:auto!important;transform:none!important;margin:0!important}
@@ -310,7 +310,7 @@ body.homeExperimentOpen:has(#homeExperiment.homePlayLeaving) #runtimeVersions {t
 @media(max-width:600px) and (min-height:551px){#homeExperiment .homePlayChoices{--play-mode-width:100px;gap:7px}#homeExperiment .homePlayChoices :is(.homeSingleplayer,.homeMultiplayer){font-size:10px!important;padding:7px!important}}
 
 /* Home player summary: separate identity, gameplay-style wallet, and XP strip. */
-#homeExperiment{--profile-fill:linear-gradient(140deg,#6fcaff80,#1375b69c);--profile-stroke:#e4f7ff;--home-quick-height:40px}
+#homeExperiment{--profile-fill:linear-gradient(140deg,#6fcaff80,#1375b69c);--profile-stroke:#e4f7ff;--home-quick-height:var(--logo-action-size,48px)}
 #homeExperiment .homeLeft{--home-avatar-size:60px}
 #homeExperiment .homeIdentity{grid-template-columns:var(--home-avatar-size) minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 9px;padding:5px 8px;min-height:0;height:auto;box-sizing:border-box;background:var(--profile-fill)!important;border:1.5px solid var(--profile-stroke)!important;border-radius:10px!important}
 #homeExperiment .homeAvatar{width:var(--home-avatar-size);height:var(--home-avatar-size);align-self:center;grid-row:1/3;border-radius:50%}
@@ -325,13 +325,13 @@ body.homeExperimentOpen:has(#homeExperiment.homePlayLeaving) #runtimeVersions {t
 #homeExperiment .homeXPTrack{height:4px;min-width:0}
 #homeExperiment .homeQuick{display:flex;gap:6px}
 body.referenceHUD.homeExperimentOpen #homeExperiment .homeQuick .homeQuickIcon{width:var(--home-quick-height)!important;height:var(--home-quick-height)!important;min-width:var(--home-quick-height)!important;min-height:var(--home-quick-height)!important;max-width:var(--home-quick-height)!important;max-height:var(--home-quick-height)!important;padding:0!important;border-radius:7px!important;display:grid!important;place-items:center!important}
-body.referenceHUD.homeExperimentOpen #homeExperiment .homeQuick .homeQuickIcon img{width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;margin:0!important;object-fit:contain}
+body.referenceHUD.homeExperimentOpen #homeExperiment .homeQuick .homeQuickIcon img{width:85%!important;height:85%!important;max-width:85%!important;max-height:85%!important;margin:0!important;object-fit:contain}
 body:not(.homeExperimentOpen) #utilityMenu>[data-home-more],#utilityMenu>[data-home-more][hidden]{display:none!important}
 body.homeExperimentOpen #utilityMenu>[data-home-more]:not([hidden]){display:flex!important;align-items:center;justify-content:flex-start!important;gap:7px;font-size:13px;min-height:32px;text-align:left}
 body.homeExperimentOpen #utilityMenu>.homeMoreInbox .inboxBadge{position:static;margin-left:auto}
-@media(max-height:550px){#homeExperiment .homeLeft{--home-avatar-size:48px}#homeExperiment .homeIdentity{padding:4px 6px;gap:2px 6px}#homeExperiment .homeName{font-size:14px}#homeExperiment .homeBalance{height:30px}#homeExperiment .homeBalance strong{font-size:13px}#homeExperiment .homeProgress{padding:3px 5px;gap:4px}#homeExperiment .homeLevel,#homeExperiment .homeXPText{font-size:9px}#homeExperiment{--home-quick-height:34px}}
+@media(max-height:550px){#homeExperiment .homeLeft{--home-avatar-size:48px}#homeExperiment .homeIdentity{padding:4px 6px;gap:2px 6px}#homeExperiment .homeName{font-size:14px}#homeExperiment .homeBalance{height:30px}#homeExperiment .homeBalance strong{font-size:13px}#homeExperiment .homeProgress{padding:3px 5px;gap:4px}#homeExperiment .homeLevel,#homeExperiment .homeXPText{font-size:9px}#homeExperiment{--home-quick-height:var(--logo-action-size,37px)}}
 
-@media(max-height:550px){body.referenceHUD.homeExperimentOpen #homeExperiment .homeQuick .homeQuickIcon img{width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important}}
+@media(max-height:550px){body.referenceHUD.homeExperimentOpen #homeExperiment .homeQuick .homeQuickIcon img{width:85%!important;height:85%!important;max-width:85%!important;max-height:85%!important}}
 
 
 /* The currency HUD occupies the same top-center position as gameplay. */
@@ -341,7 +341,7 @@ body.homeExperimentOpen #utilityMenu>.homeMoreInbox .inboxBadge{position:static;
 #homeExperiment .homeFunds .homeProgress{width:100%;margin-top:4px}
 
 #homeExperiment .homeQuick [data-home="achievementsBtn"] img,#homeExperiment .homeQuick [data-home="dailyRewardsOpen"] img{filter:brightness(0) invert(1)}
-body.referenceHUD.homeExperimentOpen #utilityMenu{top:var(--home-more-top,58px)!important;right:var(--home-more-right,14px)!important;bottom:auto!important;transform:none!important;max-height:calc(100dvh - var(--home-more-top,58px) - 12px)!important}
+body.referenceHUD #utilityMenu{top:var(--home-more-top,58px)!important;right:var(--home-more-right,14px)!important;bottom:auto!important;transform:none!important;max-height:calc(100dvh - var(--home-more-top,58px) - 12px)!important}
 body.referenceHUD.homeExperimentOpen #utilityMenu :is(#exploreRail,#railSearch,#railGo,#railHome,#railRecord,#railPhoto,#routeBtn){display:none!important}
 @media(max-height:550px){#homeExperiment .homeFunds{top:8px;width:min(225px,28vw)}}
 @media(max-width:740px){#homeExperiment .homeFunds{width:25vw}#homeExperiment .homeQuick{gap:3px}#homeExperiment .homeBalance{gap:2px;padding-inline:3px}#homeExperiment .homeBalance strong{font-size:11px}#homeExperiment .homeBalance .currencyIcon{width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important}#homeExperiment .homeProgress{gap:2px;padding-inline:3px}}
@@ -355,4 +355,10 @@ body.referenceHUD.homeExperimentOpen #utilityMenu :is(#exploreRail,#railSearch,#
 body.referenceHUD #homeExperiment .homeFunds>#wallet{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;pointer-events:none}
 #homeExperiment .homeFunds>#wallet #tradeBtn{display:none!important}
 #homeExperiment .homeFunds .homeProgress{width:86%;max-width:100%;margin:4px auto 0;box-sizing:border-box;contain:inline-size}
-#homeExperiment .homeQuick [data-home="menuBtn"] img{filter:brightness(0) invert(1)}
+#homeExperiment .homeQuick [data-home="menuBtn"] img{filter:none!important}
+
+/* Use the same logo-height square for home and gameplay shortcuts. */
+body.referenceHUD #gameTop .topLeftActions :is(#chatToggle,#dailyRewardsOpen),body.referenceHUD #gameTop nav :is(#menuBtn,#announcementInboxBtn){width:var(--logo-action-size,48px)!important;height:var(--logo-action-size,48px)!important;min-width:var(--logo-action-size,48px)!important;max-width:var(--logo-action-size,48px)!important;min-height:var(--logo-action-size,48px)!important;max-height:var(--logo-action-size,48px)!important;display:grid!important;place-items:center!important;padding:0!important;box-sizing:border-box!important;flex:none!important}
+body.referenceHUD #gameTop :is(#chatToggle,#dailyRewardsOpen,#menuBtn,#announcementInboxBtn)>:is(img,svg){width:85%!important;height:85%!important;max-width:85%!important;max-height:85%!important;margin:0!important;object-fit:contain!important}
+body.referenceHUD #gameTop :is(#chatToggle,#dailyRewardsOpen,#menuBtn,#announcementInboxBtn)[hidden],body.referenceHUD.homeExperimentOpen #gameTop nav #announcementInboxBtn{display:none!important}
+@media(max-height:550px){body.referenceHUD #gameTop .topLeftActions :is(#chatToggle,#dailyRewardsOpen),body.referenceHUD #gameTop nav :is(#menuBtn,#announcementInboxBtn){width:var(--logo-action-size,37px)!important;height:var(--logo-action-size,37px)!important;min-width:var(--logo-action-size,37px)!important;max-width:var(--logo-action-size,37px)!important;min-height:var(--logo-action-size,37px)!important;max-height:var(--logo-action-size,37px)!important}}

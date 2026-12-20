@@ -10,7 +10,7 @@ const root = path.resolve('public');
 const {document} = parseHTML(await fs.readFile(path.join(root, 'index.html'), 'utf8'));
 const html = id => document.getElementById(id).outerHTML;
 const links = [...document.querySelectorAll('link[rel=stylesheet]')].map(link => link.outerHTML).join('');
-const fixture = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">${links}</head>
+const fixture = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">${links}<link rel="stylesheet" href="/home-experiment.css"></head>
 <body class="referenceHUD">
 <button id="outside" style="position:fixed;bottom:3px;left:3px;z-index:1">Outside control</button>
 ${html('gameTop')}${html('settingsDialog')}<section id="friendsPanel" hidden></section>${html('announcementInboxDialog')}
@@ -66,6 +66,7 @@ home.root.innerHTML = '<nav><button data-home="accountBtn">Account</button></nav
 home.moreMenu = home.root.querySelector('.testMoreMenu');
 home.root.style.cssText = 'position:fixed;top:70px;right:10px;z-index:90';
 document.body.append(home.root);
+const achievement=document.createElement("button");achievement.id="achievementsBtn";byId("accountBtn").after(achievement);
 installAnnouncementInbox({account:()=>user,open:show,close,visible:menuVisible,home});
 window.addEventListener('pageshow',()=>recoverMenuDialogs(document));
 const debugRoot = document.createElement('section');
@@ -84,7 +85,7 @@ installDebugAnnouncements({root:debugRoot,active:true,revision:1,api:async (rout
  return {id:data.id};
 }});
 window.fixture = {
- show, home:value=>{home.active=value;home.root.hidden=!value;}, outside:()=>outsideClicks, calls:()=>calls, claims:()=>claims, errors,
+ show, home:value=>{home.active=value;home.root.hidden=!value;document.body.classList.toggle("homeExperimentOpen",value);}, outside:()=>outsideClicks, calls:()=>calls, claims:()=>claims, errors,
  state:()=>({...state}), unread:()=>{announcements.unshift({id:'new',title:'New announcement',description:'New message',
  received_at:new Date().toISOString(),read_at:null,claimed_at:null,fp:0,rc:0});},
  guest:()=>{user={ready:true,guest:true};window.dispatchEvent(new Event('tzg-signed-out'));},
@@ -217,8 +218,16 @@ try {
  await homeInbox.click();
  await dialog.waitFor({state:'hidden'});
  await page.evaluate(() => fixture.home(false));
+ const gameInbox = page.locator('#announcementInboxBtn');
+ assert.ok(await gameInbox.isVisible());
+ assert.equal(await gameInbox.evaluate(n=>n.previousElementSibling.id),'achievementsBtn');
+ await gameInbox.click();
+ await dialog.waitFor();
+ await gameInbox.click();
+ await dialog.waitFor({state:'hidden'});
 
  await page.evaluate(() => fixture.guest());
+ assert.ok(!(await gameInbox.isVisible()));
  await dialog.waitFor({state:'hidden'});
  assert.ok(!(await hud.isVisible()));
  await clickOutside();
@@ -255,7 +264,7 @@ try {
  await touch.locator('#outside').tap();
  assert.equal(await touch.evaluate(() => fixture.outside()), 1);
  assert.deepEqual(await touch.evaluate(() => fixture.errors), []);
- console.log('PASS Chromium Inbox sizing, home-only access, badge, claim UI, animations, background controls, lifecycle recovery and management');
+ console.log('PASS Chromium Inbox sizing, home and gameplay access, badge, claim UI, animations, background controls, lifecycle recovery and management');
 } finally {
  await browser?.close();
  await new Promise(resolve => server.close(resolve));

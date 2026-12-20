@@ -86,7 +86,28 @@
  text-shadow:0 2px 3px #003752c0;
 }
 #homeExperiment #multiplayerLobby[hidden]{display:none}
-#homeExperiment:has(#multiplayerLobby:not([hidden])) .homePlayChoices{visibility:hidden;pointer-events:none}
+/* The lobby is a sibling of the home chrome, so only the home controls move.
+   The hidden attribute also covers close, toggle changes, and leaving for a game. */
+#homeExperiment .homePlayChoices{transition:transform .32s ease,opacity .25s ease}
+#homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft,.homeQuick,.homeBottom,.homePlayChoices){
+ opacity:0;visibility:hidden;transition:transform .32s ease,opacity .25s ease,visibility 0s .32s;
+}
+#homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft){transform:translateX(-150%)}
+#homeExperiment:has(#multiplayerLobby:not([hidden])) .homeQuick{transform:translateX(150%)}
+#homeExperiment:has(#multiplayerLobby:not([hidden])) .homeBottom{transform:translateY(180%)}
+#homeExperiment:has(#multiplayerLobby:not([hidden])) .homePlayChoices{transform:translate(-50%,180%)}
+#homeExperiment:has(#multiplayerLobby:not([hidden])) .homeChrome,
+#homeExperiment:has(#multiplayerLobby:not([hidden])) .homeChrome *{pointer-events:none!important}
+body.homeExperimentOpen :is(#globalChat,#utilityMenu,#chatPanel,#runtimeVersions){transition:translate .32s ease,opacity .25s ease}
+body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) :is(#globalChat,#utilityMenu,#chatPanel,#runtimeVersions){
+ translate:120vw 0;opacity:0;visibility:hidden;pointer-events:none!important;
+ transition:translate .32s ease,opacity .25s ease,visibility 0s .32s;
+}
+body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) #runtimeVersions{translate:-120vw 0}
+@media(prefers-reduced-motion:reduce){
+ #homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft,.homeQuick,.homeBottom,.homePlayChoices),
+ #homeExperiment .homePlayChoices,body.homeExperimentOpen :is(#globalChat,#utilityMenu,#chatPanel,#runtimeVersions){transition:none!important}
+}
 #multiplayerLobby :is(h2,h3,p){margin:0}
 #multiplayerLobby img{width:1.25em;height:1.25em;object-fit:contain;flex:none}
 #multiplayerLobby>.dialogHead{
@@ -192,38 +213,39 @@
  height:min(calc(410px * var(--party-menu-scale,.85)),calc(100dvh - 70px));
  max-height:calc(100dvh - 70px);max-width:none;container-type:size;
  display:flex;flex-direction:column;border:2px solid #00aaff;border-radius:7px;
- background:rgba(0,0,0,.35);box-shadow:0 0 48px rgba(0,170,255,.2);
+ background:rgba(0,12,20,.78);box-shadow:0 0 48px rgba(0,170,255,.2);
  color:#fff;font:12px/1.15 'Fredoka One',sans-serif;text-shadow:none;
 }
 #homeExperiment #multiplayerLobby.newGuis[hidden]{display:none}
 #multiplayerLobby.newGuis>.dialogHead{
- flex:0 0 13%;min-height:0;box-sizing:border-box;gap:2%;
- padding:0 2%;background:rgba(0,170,255,.6);border-bottom:2px solid #00aaff;
+ flex:0 0 13%;min-height:0;box-sizing:border-box;gap:2%;justify-content:flex-start;
+ position:relative!important;inset:auto!important;height:13%!important;width:100%;
+ padding:0 2%!important;background:#086994;border-bottom:2px solid #00aaff;
 }
 #multiplayerLobby.newGuis .dialogHead h2{font-size:clamp(12px,4cqw,22px);font-weight:400;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #multiplayerLobby.newGuis .multiplayerBeta{display:none}
 #multiplayerLobby.newGuis .multiplayerHeaderIcon,
 #multiplayerLobby.newGuis .multiplayerToolbar>img{
- height:75%;width:auto;aspect-ratio:1;box-sizing:border-box;
+ height:75%;width:auto;max-height:75%;aspect-ratio:1;box-sizing:border-box;
  padding:3px;border:1px solid #00aaff;border-radius:20%;
  background:rgba(0,96,144,.6);object-fit:contain;object-position:center;
 }
 #homeExperiment #multiplayerLobby.newGuis button.multiplayerClose:not(#brand):not(#chatToggle),
 #homeExperiment #multiplayerLobby.newGuis .multiplayerToolbar>button:not(#brand):not(#chatToggle){
- margin-left:auto;flex:none;width:auto;height:65%;aspect-ratio:1;min-height:0;min-width:0;
+ margin-left:auto;flex:none;width:auto;height:65%;max-height:65%;aspect-ratio:1;min-height:0;min-width:0;
  font-size:0;padding:0;border-radius:10%;box-shadow:none;
 }
 #homeExperiment #multiplayerLobby.newGuis button.multiplayerClose:not(#brand):not(#chatToggle){
  border:1px solid red;background:rgba(255,0,0,.4) url('./icons/close.svg') center/76% no-repeat;
 }
 #multiplayerLobby.newGuis .multiplayerLobbyBody{
- flex:1;min-height:0;position:relative;margin:0 1%;padding:1.25% 1%;
- overflow:hidden;gap:3%;background:rgba(0,0,0,.2);border-radius:5px;
+ flex:1;min-height:0;position:relative;margin:0 1%;padding:1.5% 1% 0;
+ overflow:hidden;gap:3%;background:none;border-radius:5px;
 }
 #multiplayerLobby.newGuis :is(.multiplayerStats,.multiplayerDirectory){position:relative;isolation:isolate}
 #multiplayerLobby.newGuis :is(.multiplayerStats,.multiplayerDirectory)::before{
  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
- background:url('./textures/multiplayer-rocket-bg.webp') center/cover no-repeat;opacity:.35;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18;
 }
 #multiplayerLobby.newGuis .multiplayerStats{
  flex:0 0 15%;grid-template-columns:32% 34% 34%;gap:0;
@@ -279,7 +301,7 @@
  border-inline:1px solid rgba(255,255,255,.6);padding:0 5%;overflow:hidden;
 }
 #multiplayerLobby.newGuis .ServerInfoF :is(h3,p){
- font-size:clamp(8px,2.55cqw,14px);font-weight:400;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;
+ color:white;font-size:clamp(8px,2.55cqw,14px);font-weight:400;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;
 }
 #multiplayerLobby.newGuis .TotalPlayersF{
  display:flex;align-items:center;gap:5%;min-width:0;justify-content:center;
@@ -294,12 +316,13 @@
 }
 #homeExperiment #multiplayerLobby.newGuis button.JoinBtn:not(#brand):not(#chatToggle){border-color:#1aff66;height:60%;width:100%}
 #multiplayerLobby.newGuis>footer{
- flex:0 0 13%;min-height:0;position:relative;background:none;padding:0;display:grid;place-items:center;
+ flex:0 0 13%;min-height:0;position:relative;inset:auto;width:100%;height:auto;box-sizing:border-box;
+ background:none;padding:0;gap:0;display:grid;place-items:center;justify-content:stretch;
 }
 #multiplayerLobby.newGuis>footer::before,#multiplayerLobby.newGuis>footer::after{
  content:'';position:absolute;top:50%;height:1.5px;width:30%;background:rgba(0,170,255,.8);
 }
 #multiplayerLobby.newGuis>footer::before{left:2%}
 #multiplayerLobby.newGuis>footer::after{right:2%}
-#homeExperiment #multiplayerLobby.newGuis>footer button:not(#brand):not(#chatToggle){width:35%;height:77%;font-size:clamp(12px,4cqw,20px)}
+#homeExperiment #multiplayerLobby.newGuis>footer button:not(#brand):not(#chatToggle){width:35%;height:77%;justify-self:center;z-index:1;font-size:clamp(12px,4cqw,20px)}
 #multiplayerLobby.newGuis>footer button img{display:none}

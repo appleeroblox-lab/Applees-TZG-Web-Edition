@@ -10,13 +10,17 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
  const status = dialog.querySelector('[role=status]');
  const controls = [button];
  const homeAccount = home?.root.querySelector('[data-home="accountBtn"]');
- if (homeAccount) {
+ if (home?.moreMenu || homeAccount) {
   const homeButton = button.cloneNode(true);
   homeButton.removeAttribute('id');
   homeButton.dataset.home = button.id;
   homeButton.append(document.createTextNode('Inbox'));
   homeButton.onclick = () => home.openMenu(button.id);
-  homeAccount.after(homeButton);
+  if (home.moreMenu) {
+   homeButton.dataset.homeMore = '';
+   homeButton.classList.add('homeMoreInbox');
+   home.moreMenu.append(homeButton);
+  } else homeAccount.after(homeButton);
   controls.push(homeButton);
  }
  let owner = null;

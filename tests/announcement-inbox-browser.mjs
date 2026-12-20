@@ -219,7 +219,9 @@ try {
  await dialog.waitFor({state:'hidden'});
  await page.evaluate(() => fixture.home(false));
  const gameInbox = page.locator('#announcementInboxBtn');
- assert.equal(await homeInbox.count(),0,'home-only Inbox removed from shared More in gameplay');
+ assert.equal(await homeInbox.count(),1,'home Inbox stays in its separate menu');
+ assert.ok(!(await homeInbox.isVisible()),'home Inbox is hidden during gameplay');
+ assert.equal(await page.locator('#utilityMenu [data-home=announcementInboxBtn],#utilityMenu #announcementInboxBtn').count(),0);
  assert.ok(await gameInbox.isVisible());
  assert.equal(await gameInbox.evaluate(n=>n.previousElementSibling.id),'achievementsBtn');
  await gameInbox.click();

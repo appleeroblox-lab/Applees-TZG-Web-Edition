@@ -209,7 +209,7 @@ export function applyShipPaint(rig,paint,selectedRegion){
 export class HomeExperiment{
  constructor({character,shipRig,setTrailColor=()=>{},trailTips,account=()=>null,accountCustomization=false,economy,backgroundBody=()=>null,worldContext=()=>null,openInventory,closeMenus=()=>{},applyExposure=()=>{},clearInputs=()=>{},notify=()=>{},onPlay=()=>{}}){
   Object.assign(this,{character,shipRig,setTrailColor,trailTips,account,accountCustomization,economy,backgroundBody,worldContext,openInventory,closeMenus,applyExposure,clearInputs,notify,onPlay});this.active=false;this.busy=false;this.customizing=false;this.yaw=0;this.orbit=0;this.pitch=.12;this.distance=5.8;this.smoother=new GyroSmoother();this.cameraTarget=new T.Vector3();this.nextPosition=new T.Vector3();this.nextTarget=new T.Vector3();this.offset=new T.Vector3();this.markerPoint=new T.Vector3();this.ownedCustomizations=new Set();this.shipPaint=accountCustomization?{}:readShipPaint();shipRig?.ready.then(()=>applyShipPaint(shipRig,this.shipPaint));this.setTrailColor(this.shipPaint.trails);this.face=accountCustomization?'Neutral':localStorage.getItem('tzg-character-face')||'Neutral';applyCharacterFace(character,this.face);this.color=accountCustomization?CHARACTER_COLORS[0]:savedCharacterColor();this.characterPaint=accountCustomization?{}:readCharacterPaint();applyCharacterColor(character,this.color,this.characterPaint);
-  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.8';document.head.append(sheet);
+  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.9';document.head.append(sheet);
   this.root=document.createElement('section');this.root.id='homeExperiment';this.root.hidden=true;this.root.setAttribute('aria-label','Home Page');
   this.root.innerHTML=`<div class="homeScene" aria-label="Drag to rotate character"></div><div class="homeChrome"><div class="homeTop"><div class="homeBrand"></div><nav class="homeQuick" aria-label="Home menus"></nav></div><div class="homeFunds"><div class="homeBalance" aria-label="Currencies"></div></div><aside class="homeLeft"><button class="homeIdentity" type="button"><strong class="homeName"></strong><span class="homeId"></span></button><nav class="homeLinks" aria-label="Player menus"></nav></aside><aside class="homeNews"><small>Explore our universe</small><h2>Time Travel</h2><p>Discover the Proto Solar System</p><button type="button" data-home="mapBtn">Universe Map →</button></aside><footer class="homeBottom"><button type="button" data-home="chatToggle">Global Chat</button><button type="button" class="homePlay">▶ Play</button><button type="button" class="homeCustomize">Customization</button><button type="button" data-home="mapBtn">Universe Map</button></footer></div><section class="homeCustomization" hidden aria-label="Character customization"><header><h2>Character Customization</h2><button type="button" class="homeCustomClose" aria-label="Close customization">✕</button></header><p>Body Color</p><div class="homeColors" role="group" aria-label="Character colors"></div><p class="homeCustomHint">Drag your character to rotate · Saved on this device</p><div class="homeCustomActions"><button type="button" class="homeReset">Reset</button><button type="button" class="homeSave">Save</button></div></section><div class="homeNotice" role="status"></div>`;
   document.body.append(this.root);this.host=this.root.querySelector('.homeScene');
@@ -290,7 +290,12 @@ export class HomeExperiment{
    const art=button.querySelector('img')||document.createElement('img');if(!art.getAttribute('src'))art.src=({friendsBtn:'icons/group.svg',dailyRewardsOpen:'icons/gift.svg',accountBtn:'icons/person.svg',achievementsBtn:'icons/achievement.svg',menuBtn:'./icons/ui/more.png'})[id];if(id==='menuBtn'){art.src='./icons/ui/more.png';art.classList.add('previewIcon')}art.alt='';
    button.replaceChildren(art);button.setAttribute('aria-label',label);button.title=label;button.classList.add('homeQuickIcon');
   }
-  this.moreMenu=document.getElementById('utilityMenu');
+  this.gameMoreMenu=document.getElementById('utilityMenu');
+  this.moreMenu=document.createElement('aside');
+  this.moreMenu.id='homeMoreMenu';this.moreMenu.hidden=true;this.moreMenu.setAttribute('aria-label','Home More menu');
+  this.root.append(this.moreMenu);this.moreAnimations=new WeakMap();
+  this.root.querySelector('.homeQuick [data-home="menuBtn"]')?.setAttribute('aria-controls','homeMoreMenu');
+  document.getElementById('menuBtn')?.setAttribute('aria-controls','utilityMenu');
   const syncLogoSize=()=>{const h=this.brand?.offsetHeight;if(h>0)document.documentElement.style.setProperty('--logo-action-size',h+'px')};
   if(typeof ResizeObserver==='function'&&this.brand){this.logoObserver=new ResizeObserver(syncLogoSize);this.logoObserver.observe(this.brand)}syncLogoSize();
   window.addEventListener('resize',syncLogoSize);
@@ -298,26 +303,26 @@ export class HomeExperiment{
    if(!this.moreOpen)return;
    const target=event.target;
    if(target.closest?.('#menuBtn,[data-home="menuBtn"]'))return;
-   if(!this.moreMenu?.contains(target)||target.closest?.('button'))this.closeMore();
+   if(!this.currentMore()?.contains(target)||target.closest?.('button'))this.closeMore();
   },true);
   if(typeof MutationObserver==='function'){
    this.moreMenuObserver=new MutationObserver(records=>{
     if(!this.moreOpen)return;
-    if(this.moreMenu.hidden){this.closeMore(true);return}
+    const more=this.currentMore();
     for(const {target} of records){
-     if(target===this.moreMenu||this.moreMenu.contains(target))continue;
+     if(target===more||more.contains(target))continue;
      if(target.matches?.('dialog[open],#chatPanel:not([hidden]),#friendsPanel:not([hidden]),#multiplayerLobby:not([hidden]),[role="dialog"]:not([hidden])')&&menuVisible(target)){this.closeMore();break}
     }
    });
    this.moreMenuObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','open']});
   }
-  window.addEventListener('resize',()=>{if(this.active&&this.moreMenu&&!this.moreMenu.hidden)this.positionMore()});
+  window.addEventListener('resize',()=>{if(this.moreOpen)this.positionMore()});
   const chatPanel=document.getElementById('chatPanel');
   if(chatPanel&&typeof MutationObserver==='function'){
    this.moreChatObserver=new MutationObserver(()=>{if(menuVisible(chatPanel))this.closeMore()});
    this.moreChatObserver.observe(chatPanel,{attributes:true,attributeFilter:['hidden']});
   }
-  const help=document.createElement('button');help.type='button';help.id='homeMoreHelp';help.dataset.homeMore='';help.textContent='Help';help.hidden=true;help.onclick=()=>document.getElementById('helpBtn')?.click();document.getElementById('utilityMenu')?.append(help);
+  const help=document.createElement('button');help.type='button';help.id='homeMoreHelp';help.dataset.homeMore='';help.textContent='Help';help.hidden=true;help.onclick=()=>document.getElementById('helpBtn')?.click();this.moreMenu.append(help);
   this.chatDock=document.createElement('section');this.chatDock.className='homeChatDock';this.chatDock.setAttribute('aria-label','Home Global Chat');this.root.append(this.chatDock);
   this.root.querySelector('.homeQuick [data-home="mapBtn"]')?.remove();const mapButton=this.root.querySelector('.homeBottom [data-home="mapBtn"]');if(mapButton)mapButton.classList.add('homeMapButton');this.root.querySelector('.homeBottom [data-home="chatToggle"]')?.remove();
   this.host.addEventListener('wheel',e=>{
@@ -1011,7 +1016,7 @@ export class HomeExperiment{
   if(this.active||this.busy||this.leaving)return;
   this.sensor.request();
   const enter=async()=>{
-   this.clearInputs();this.active=true;this.root.hidden=false;
+   this.clearInputs();this.closeMore(true);this.active=true;this.root.hidden=false;
    document.body.classList.add('homeExperimentOpen');
    this.refresh();await this.initScene();
    if(!this.active)return;
@@ -1030,7 +1035,7 @@ export class HomeExperiment{
  close(){
   if(!this.active)return;
   this.customize(false);this.closeMore(true);this.active=false;this.dockChat(false);this.dockBrand();this.dockWallet(false);this.restoreCanvas();
-  for(const id of ['homeMoreHelp','utilityMenu']){
+  for(const id of ['homeMoreHelp','homeMoreMenu']){
    const element=document.getElementById(id);if(element)element.hidden=true;
   }
   this.root.hidden=true;this.setPlayChoices(false,true);document.body.classList.remove('homeExperimentOpen');
@@ -1042,34 +1047,40 @@ export class HomeExperiment{
   this.drag=null;this.previewTouches?.clear();this.last=performance.now();this.lastDraw=0;this.width=0;this.height=0;
 
  }
+ currentMore(){return this.active?this.moreMenu:this.gameMoreMenu}
+ moreTrigger(){return this.active?this.root.querySelector('.homeQuick [data-home="menuBtn"]'):document.getElementById('menuBtn')}
+ get moreOpen(){const more=this.currentMore();return Boolean(more&&!more.hidden&&!more.inert)}
  positionMore(){
-  const trigger=this.active?this.root.querySelector('.homeQuick [data-home="menuBtn"]'):document.getElementById('menuBtn'),more=this.moreMenu;
+  const trigger=this.moreTrigger(),more=this.currentMore();
   if(!trigger||!more)return;
   const r=trigger.getBoundingClientRect?.();if(!r)return;
   more.style.setProperty('--home-more-top',Math.round(r.bottom+6)+'px');
   more.style.setProperty('--home-more-right',Math.max(6,Math.round((window.innerWidth||r.right)-r.right))+'px');
  }
  toggleMore(){
-  const more=this.moreMenu;if(!more)return;
-  if(this.moreOpen&&!more.hidden){this.closeMore();return}
+  const more=this.currentMore();if(!more)return;
+  if(this.moreOpen){this.closeMore();return}
   const chat=document.getElementById('chatPanel');if(chat&&menuVisible(chat))document.getElementById('chatClose')?.click();
-  this.positionMore();this.moreOpen=true;more.hidden=false;more.inert=false;this.animateMore(true);
-  document.getElementById('menuBtn')?.setAttribute('aria-expanded','true');
-  this.root.querySelector('.homeQuick [data-home="menuBtn"]')?.setAttribute('aria-expanded','true');
+  this.positionMore();more.hidden=false;more.inert=false;this.animateMore(true,more);
+  this.moreTrigger()?.setAttribute('aria-expanded','true');
  }
  closeMore(immediate=false){
-  const more=this.moreMenu||document.getElementById('utilityMenu');
-  if(more){const wasOpen=this.moreOpen;this.moreOpen=false;if(immediate){this.moreAnimation?.cancel();this.moreAnimation=null;more.hidden=true;more.inert=false}else if(!more.hidden&&(wasOpen||!this.moreAnimation)){more.inert=true;this.animateMore(false)}}
+  for(const more of [this.moreMenu,this.gameMoreMenu]){
+   if(!more)continue;
+   if(immediate){this.moreAnimations.get(more)?.cancel();this.moreAnimations.delete(more);more.hidden=true;more.inert=false}
+   else if(!more.hidden&&!more.inert){more.inert=true;this.animateMore(false,more)}
+  }
   document.getElementById('menuBtn')?.setAttribute('aria-expanded','false');
   this.root.querySelector('.homeQuick [data-home="menuBtn"]')?.setAttribute('aria-expanded','false');
  }
- animateMore(open){
-  const more=this.moreMenu;if(!more)return;const offset=(more.getBoundingClientRect?.().width||260)+20+'px 0';
-  const current=this.moreAnimation?globalThis.getComputedStyle?.(more)?.translate:null;this.moreAnimation?.cancel();this.moreAnimation=null;
+ animateMore(open,more){
+  if(!more)return;const offset=(more.getBoundingClientRect?.().width||260)+20+'px 0';
+  const previous=this.moreAnimations.get(more),current=previous?globalThis.getComputedStyle?.(more)?.translate:null;
+  previous?.cancel();this.moreAnimations.delete(more);
   const finish=()=>{if(!open){more.hidden=true;more.inert=false}};
   if(!more.animate||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){finish();return}
   const animation=more.animate([{translate:current&&current!=='none'?current:open?offset:'0 0'},{translate:open?'0 0':offset}],{duration:240,easing:'cubic-bezier(.22,.7,.25,1)'});
-  this.moreAnimation=animation;animation.onfinish=()=>{if(this.moreAnimation!==animation)return;this.moreAnimation=null;finish()};
+  this.moreAnimations.set(more,animation);animation.onfinish=()=>{if(this.moreAnimations.get(more)!==animation)return;this.moreAnimations.delete(more);finish()};
  }
  setPlayChoices(show,instant=false){
   if(this.active)this.closeMore();

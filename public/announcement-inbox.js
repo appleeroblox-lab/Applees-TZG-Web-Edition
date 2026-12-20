@@ -1,10 +1,8 @@
-const settingKey = 'tzg-announcement-inbox';
 const dateFormat = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeZone: 'Asia/Yangon'});
 
 export function installAnnouncementInbox({account, open, close, visible, home}) {
  const button = document.getElementById('announcementInboxBtn');
  const dialog = document.getElementById('announcementInboxDialog');
- const toggle = document.getElementById('announcementInboxExperiment');
  const list = dialog.querySelector('.inboxList');
  const detail = dialog.querySelector('.inboxDetail');
  const status = dialog.querySelector('[role=status]');
@@ -31,7 +29,6 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
  let loaded = false;
  let refreshError = null;
 
- try { toggle.checked = localStorage.getItem(settingKey) === 'on'; } catch {}
  const member = () => {
   const player = account();
   return player?.ready && !player.guest && player.user?.id ? player : null;
@@ -39,7 +36,7 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
 
  function sync() {
   const player = member();
-  const next = toggle.checked ? player?.user.id ?? null : null;
+  const next = player?.user.id ?? null;
   if (next !== owner) {
    owner = next;
    ++listRequest;
@@ -51,7 +48,8 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
    if (dialog.open) close(dialog, true);
    render();
   }
-  for (const control of controls) control.hidden = !owner;
+  button.hidden = true;
+  for (const control of controls.slice(1)) control.hidden = !owner;
   return owner ? player : null;
  }
 
@@ -209,12 +207,8 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
   }
  }
 
- toggle.onchange = () => {
-  try { localStorage.setItem(settingKey, toggle.checked ? 'on' : 'off'); } catch {}
-  void refresh();
- };
  button.onclick = () => {
-  if (!sync()) return;
+  if (!sync() || (home && !home.active)) return;
   if (visible(dialog)) {
    close(dialog);
    return;

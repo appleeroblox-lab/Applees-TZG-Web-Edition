@@ -115,7 +115,7 @@ try {
  page.setDefaultTimeout(10000);
  await page.goto('http://127.0.0.1:' + server.address().port, {waitUntil:'domcontentloaded'});
  await page.waitForFunction(() => !!window.fixture);
- const hud = page.locator('#announcementInboxBtn');
+ const hud = page.locator('.testMoreMenu [data-home="announcementInboxBtn"]');
  const dialog = page.locator('#announcementInboxDialog');
  const toggle = page.locator('#announcementInboxExperiment');
  const experiments = page.getByRole('tab', {name:'Experiments'});
@@ -131,14 +131,14 @@ try {
 
  await page.evaluate(() => {fixture.guest();fixture.show('settingsDialog');});
  await experiments.click();
- assert.ok(!(await toggle.isChecked()));
+ assert.equal(await toggle.count(),0);
  assert.ok(!(await hud.isVisible()));
- await toggle.check();
  assert.ok(!(await hud.isVisible()));
  assert.equal(await page.evaluate(() => fixture.calls()), 0);
  await page.evaluate(() => document.querySelector('#settingsDialog').close());
- await page.evaluate(() => fixture.member());
+ await page.evaluate(() => {fixture.member();fixture.home(true);});
  await waitBadge('1');
+ assert.ok(!(await page.locator('#announcementInboxBtn').isVisible()));
  await hud.click();
  assert.equal(await dialog.evaluate(node => node.matches(':modal')), false);
  assert.equal(await dialog.evaluate(node => node.getAnimations().length), 1);
@@ -195,19 +195,11 @@ try {
  await hud.click();
  await dialog.waitFor({state:'hidden'});
  await hud.click();
- await page.evaluate(() => {
-  const toggle = document.querySelector('#announcementInboxExperiment');
-  toggle.checked = false;
-  toggle.dispatchEvent(new Event('change'));
- });
+ await page.evaluate(() => fixture.guest());
  await dialog.waitFor({state:'hidden'});
  assert.ok(!(await hud.isVisible()));
  await clickOutside();
- await page.evaluate(() => {
-  const toggle = document.querySelector('#announcementInboxExperiment');
-  toggle.checked = true;
-  toggle.dispatchEvent(new Event('change'));
- });
+ await page.evaluate(() => fixture.member());
  await waitBadge('1');
  await hud.click();
  await dialog.getByText('Welcome to The Zero Gravity', {exact:true}).click();
@@ -250,12 +242,11 @@ try {
 
  const touch = await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
  touch.setDefaultTimeout(10000);
- await touch.addInitScript(() => localStorage.setItem('tzg-announcement-inbox', 'on'));
  await touch.goto('http://127.0.0.1:' + server.address().port, {waitUntil:'domcontentloaded'});
  await touch.waitForFunction(() => !!window.fixture);
- await touch.evaluate(() => fixture.member());
+ await touch.evaluate(() => {fixture.member();fixture.home(true);});
  const touchInbox = touch.locator('#announcementInboxDialog');
- await touch.locator('#announcementInboxBtn').tap();
+ await touch.locator('.testMoreMenu [data-home="announcementInboxBtn"]').tap();
  await touchInbox.getByRole('button', {name:/Welcome.*unread/}).tap();
  await touchInbox.getByRole('button', {name:'Claim Rewards'}).tap();
  await touchInbox.getByRole('button', {name:'Claimed'}).waitFor();
@@ -264,7 +255,7 @@ try {
  await touch.locator('#outside').tap();
  assert.equal(await touch.evaluate(() => fixture.outside()), 1);
  assert.deepEqual(await touch.evaluate(() => fixture.errors), []);
- console.log('PASS Chromium Inbox sizing, toggle, badge, claim UI, animations, background controls, lifecycle recovery and management');
+ console.log('PASS Chromium Inbox sizing, home-only access, badge, claim UI, animations, background controls, lifecycle recovery and management');
 } finally {
  await browser?.close();
  await new Promise(resolve => server.close(resolve));

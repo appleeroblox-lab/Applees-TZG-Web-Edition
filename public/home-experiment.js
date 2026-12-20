@@ -209,15 +209,15 @@ export function applyShipPaint(rig,paint,selectedRegion){
 export class HomeExperiment{
  constructor({character,shipRig,setTrailColor=()=>{},trailTips,account=()=>null,accountCustomization=false,economy,backgroundBody=()=>null,worldContext=()=>null,openInventory,closeMenus=()=>{},applyExposure=()=>{},clearInputs=()=>{},notify=()=>{},onPlay=()=>{}}){
   Object.assign(this,{character,shipRig,setTrailColor,trailTips,account,accountCustomization,economy,backgroundBody,worldContext,openInventory,closeMenus,applyExposure,clearInputs,notify,onPlay});this.active=false;this.busy=false;this.customizing=false;this.yaw=0;this.orbit=0;this.pitch=.12;this.distance=5.8;this.smoother=new GyroSmoother();this.cameraTarget=new T.Vector3();this.nextPosition=new T.Vector3();this.nextTarget=new T.Vector3();this.offset=new T.Vector3();this.markerPoint=new T.Vector3();this.ownedCustomizations=new Set();this.shipPaint=accountCustomization?{}:readShipPaint();shipRig?.ready.then(()=>applyShipPaint(shipRig,this.shipPaint));this.setTrailColor(this.shipPaint.trails);this.face=accountCustomization?'Neutral':localStorage.getItem('tzg-character-face')||'Neutral';applyCharacterFace(character,this.face);this.color=accountCustomization?CHARACTER_COLORS[0]:savedCharacterColor();this.characterPaint=accountCustomization?{}:readCharacterPaint();applyCharacterColor(character,this.color,this.characterPaint);
-  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.4';document.head.append(sheet);
+  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.5';document.head.append(sheet);
   this.root=document.createElement('section');this.root.id='homeExperiment';this.root.hidden=true;this.root.setAttribute('aria-label','Home Page');
-  this.root.innerHTML=`<div class="homeScene" aria-label="Drag to rotate character"></div><div class="homeChrome"><div class="homeTop"><div class="homeBrand"></div><nav class="homeQuick" aria-label="Home menus"></nav></div><aside class="homeLeft"><button class="homeIdentity" type="button"><strong class="homeName"></strong><span class="homeId"></span></button><div class="homeBalance" aria-label="Currencies"></div><nav class="homeLinks" aria-label="Player menus"></nav></aside><aside class="homeNews"><small>Explore our universe</small><h2>Time Travel</h2><p>Discover the Proto Solar System</p><button type="button" data-home="mapBtn">Universe Map →</button></aside><footer class="homeBottom"><button type="button" data-home="chatToggle">Global Chat</button><button type="button" class="homePlay">▶ Play</button><button type="button" class="homeCustomize">Customization</button><button type="button" data-home="mapBtn">Universe Map</button></footer></div><section class="homeCustomization" hidden aria-label="Character customization"><header><h2>Character Customization</h2><button type="button" class="homeCustomClose" aria-label="Close customization">✕</button></header><p>Body Color</p><div class="homeColors" role="group" aria-label="Character colors"></div><p class="homeCustomHint">Drag your character to rotate · Saved on this device</p><div class="homeCustomActions"><button type="button" class="homeReset">Reset</button><button type="button" class="homeSave">Save</button></div></section><div class="homeNotice" role="status"></div>`;
+  this.root.innerHTML=`<div class="homeScene" aria-label="Drag to rotate character"></div><div class="homeChrome"><div class="homeTop"><div class="homeBrand"></div><nav class="homeQuick" aria-label="Home menus"></nav></div><div class="homeFunds"><div class="homeBalance" aria-label="Currencies"></div></div><aside class="homeLeft"><button class="homeIdentity" type="button"><strong class="homeName"></strong><span class="homeId"></span></button><nav class="homeLinks" aria-label="Player menus"></nav></aside><aside class="homeNews"><small>Explore our universe</small><h2>Time Travel</h2><p>Discover the Proto Solar System</p><button type="button" data-home="mapBtn">Universe Map →</button></aside><footer class="homeBottom"><button type="button" data-home="chatToggle">Global Chat</button><button type="button" class="homePlay">▶ Play</button><button type="button" class="homeCustomize">Customization</button><button type="button" data-home="mapBtn">Universe Map</button></footer></div><section class="homeCustomization" hidden aria-label="Character customization"><header><h2>Character Customization</h2><button type="button" class="homeCustomClose" aria-label="Close customization">✕</button></header><p>Body Color</p><div class="homeColors" role="group" aria-label="Character colors"></div><p class="homeCustomHint">Drag your character to rotate · Saved on this device</p><div class="homeCustomActions"><button type="button" class="homeReset">Reset</button><button type="button" class="homeSave">Save</button></div></section><div class="homeNotice" role="status"></div>`;
   document.body.append(this.root);this.host=this.root.querySelector('.homeScene');
   this.fade=document.createElement('div');this.fade.id='homeExperimentFade';this.fade.dataset.recoveryFade='';this.fade.hidden=true;document.body.append(this.fade);
   const brand=document.getElementById('brand')?.cloneNode(true);if(brand){brand.id='homeGameTitle';brand.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));brand.removeAttribute('style');brand.onclick=null;brand.setAttribute('aria-label','The Zero Gravity Web Edition');this.root.querySelector('.homeBrand').append(brand)}
   const add=(selector,label,id)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.home=id;const source=document.getElementById(id),icon=source?.querySelector('img');if(icon){const copy=icon.cloneNode(true);copy.removeAttribute('id');b.prepend(copy)}this.root.querySelector(selector).append(b)};
-  for(const [label,id] of [['Friends','friendsBtn'],['Account','accountBtn'],['Help','helpBtn'],['More','menuBtn']])add('.homeQuick',label,id);
-  for(const [label,id] of [['Daily Rewards','dailyRewardsOpen'],['Inventory','inventoryBtn'],['Settings','home-settings']])add('.homeLinks',label,id);
+  for(const [label,id] of [['Friends','friendsBtn'],['Daily Rewards','dailyRewardsOpen'],['Account','accountBtn'],['Achievements','achievementsBtn'],['Help','helpBtn'],['More','menuBtn']])add('.homeQuick',label,id);
+  for(const [label,id] of [['Inventory','inventoryBtn'],['Settings','home-settings']])add('.homeLinks',label,id);
   this.root.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>this.openMenu(b.dataset.home));
   this.root.querySelector('.homeIdentity').onclick=()=>this.openMenu('accountBtn');this.root.querySelector('.homePlay').onclick=()=>this.setPlayChoices(true);this.root.querySelector('.homeCustomize').onclick=()=>this.customize(true);
   const modes=document.createElement('div');modes.className='homePlayChoices';modes.hidden=true;
@@ -284,14 +284,18 @@ export class HomeExperiment{
   this.root.querySelector('.homeNews')?.remove();this.root.querySelector('[data-home="home-settings"]')?.remove();const map=this.root.querySelector('.homeQuick [data-home="helpBtn"]');if(map){map.dataset.home='mapBtn';map.textContent='Universe Map';map.onclick=()=>this.openMenu('mapBtn')}
   const titleActions=document.createElement('div');titleActions.className='homeTitleActions';this.root.querySelector('.homeBrand').before(titleActions);titleActions.append(this.root.querySelector('.homeBrand'));this.root.querySelector('#homeGameTitle')?.remove();this.brand=document.getElementById('brand');this.brandOrigin=this.brand?{parent:this.brand.parentElement,next:this.brand.nextSibling}:null;const mapDialog=document.getElementById('mapDialog');if(typeof MutationObserver==='function'&&mapDialog){this.brandObserver=new MutationObserver(()=>this.dockBrand());this.brandObserver.observe(mapDialog,{attributes:true,attributeFilter:['open']});if(this.brandOrigin)this.brandObserver.observe(this.brandOrigin.parent,{childList:true})}
   const card=this.root.querySelector('.homeIdentity'),avatar=document.createElement('img');avatar.className='homeAvatar';avatar.alt='Profile image';card.prepend(avatar);const progress=document.createElement('div');progress.className='homeProgress';progress.innerHTML='<span class="homeLevel"></span><div class="homeXPTrack" role="progressbar" aria-label="Level XP" aria-valuemin="0" aria-valuemax="100"><i></i></div><small class="homeXPText"></small>';this.root.querySelector('.homeBalance').after(progress);
-  for(const id of ['friendsBtn','accountBtn']){
+  for(const id of ['friendsBtn','dailyRewardsOpen','accountBtn','achievementsBtn']){
    const button=this.root.querySelector('.homeQuick [data-home="'+id+'"]');if(!button)continue;
-   const label=id==='friendsBtn'?'Friends':'Account';
-   const art=button.querySelector('img')||document.createElement('img');if(!art.getAttribute('src'))art.src=id==='friendsBtn'?'icons/group.svg':'icons/person.svg';art.alt='';
+   const label=({friendsBtn:'Friends',dailyRewardsOpen:'Daily Rewards',accountBtn:'Account',achievementsBtn:'Achievements'})[id];
+   const art=button.querySelector('img')||document.createElement('img');if(!art.getAttribute('src'))art.src=({friendsBtn:'icons/group.svg',dailyRewardsOpen:'icons/gift.svg',accountBtn:'icons/person.svg',achievementsBtn:'icons/achievement.svg'})[id];art.alt='';
    button.replaceChildren(art);button.setAttribute('aria-label',label);button.title=label;button.classList.add('homeQuickIcon');
   }
   this.moreMenu=document.getElementById('utilityMenu');
-  const achievement=document.createElement('button');achievement.type='button';achievement.id='homeMoreAchievements';achievement.dataset.homeMore='';achievement.dataset.home='achievementsBtn';achievement.hidden=true;achievement.innerHTML='<img class="uiIcon" src="icons/achievement.svg" alt=""> <span>Achievements</span>';achievement.onclick=()=>this.openMenu('achievementsBtn');this.moreMenu?.append(achievement);
+  const chatPanel=document.getElementById('chatPanel');
+  if(chatPanel&&typeof MutationObserver==='function'){
+   this.moreChatObserver=new MutationObserver(()=>{if(this.active&&!chatPanel.hidden)this.closeMore()});
+   this.moreChatObserver.observe(chatPanel,{attributes:true,attributeFilter:['hidden']});
+  }
   const help=document.createElement('button');help.type='button';help.id='homeMoreHelp';help.dataset.homeMore='';help.textContent='Help';help.hidden=true;help.onclick=()=>document.getElementById('helpBtn')?.click();document.getElementById('utilityMenu')?.append(help);
   this.chatDock=document.createElement('section');this.chatDock.className='homeChatDock';this.chatDock.setAttribute('aria-label','Home Global Chat');this.root.append(this.chatDock);
   this.root.querySelector('.homeQuick [data-home="mapBtn"]')?.remove();const mapButton=this.root.querySelector('.homeBottom [data-home="mapBtn"]');if(mapButton)mapButton.classList.add('homeMapButton');this.root.querySelector('.homeBottom [data-home="chatToggle"]')?.remove();
@@ -987,7 +991,7 @@ export class HomeExperiment{
    if(this.renderer)this.mountCanvas();
    this.root.classList.remove('homeChromeVisible');
    this.dockChat(true);this.dockBrand();this.setGround();
-   for(const id of ['homeMoreHelp','homeMoreAchievements']){const entry=document.getElementById(id);if(entry)entry.hidden=false;}
+   for(const id of ['homeMoreHelp']){const entry=document.getElementById(id);if(entry)entry.hidden=false;}
    this.customizing=false;this.root.classList.remove('homeIsCustomizing');
    this.root.querySelector('.homeCustomization').hidden=true;
    this.gyroOrigin=null;this.smoother.reset();this.last=performance.now();this.loop??=gameLifecycle().frameLoop('home',()=>this.frame(),()=>{this.last=performance.now();this.lastDraw=0});this.loop.start();
@@ -999,7 +1003,7 @@ export class HomeExperiment{
  close(){
   if(!this.active)return;
   this.customize(false);this.active=false;this.dockChat(false);this.dockBrand();this.restoreCanvas();
-  for(const id of ['homeMoreHelp','homeMoreAchievements','utilityMenu']){
+  for(const id of ['homeMoreHelp','utilityMenu']){
    const element=document.getElementById(id);if(element)element.hidden=true;
   }
   this.root.hidden=true;this.setPlayChoices(false,true);document.body.classList.remove('homeExperimentOpen');
@@ -1011,7 +1015,9 @@ export class HomeExperiment{
   this.drag=null;this.previewTouches?.clear();this.last=performance.now();this.lastDraw=0;this.width=0;this.height=0;
 
  }
+ closeMore(){const more=this.moreMenu||document.getElementById('utilityMenu');if(more)more.hidden=true;document.getElementById('menuBtn')?.setAttribute('aria-expanded','false')}
  setPlayChoices(show,instant=false){
+  if(this.active)this.closeMore();
   const bottom=this.root.querySelector('.homeBottom'),choices=this.playChoices;
   if(!choices||(!instant&&this.playChoiceOpen===show))return;
   this.playChoiceOpen=show;
@@ -1026,7 +1032,7 @@ export class HomeExperiment{
  }
  async play(onCovered=null){
   if(!this.active||this.busy||this.leaving)return;
-  this.leaving=true;
+  this.closeMore();this.leaving=true;
   this.root.classList.remove('homeChromeVisible');
   this.root.classList.add('homePlayLeaving');
   const chrome=this.root.querySelector('.homeChrome');
@@ -1126,7 +1132,7 @@ export class HomeExperiment{
   this.root.querySelector('.homeCustomClose').hidden=!open;
   this.drag=null;
   if(open){
-   this.closeMenus();
+   this.closeMore();this.closeMenus();
    this.draftShipPaint={...this.shipPaint};this.draftCharacterPaint={...this.characterPaint};this.yaw=0;
    this.draft=this.color;this.chooseFace(this.face);this.selectCustomView('overview');
   }else{

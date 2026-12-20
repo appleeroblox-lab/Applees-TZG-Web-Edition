@@ -89,10 +89,11 @@
 /* The lobby is a sibling of the home chrome, so only the home controls move.
    The hidden attribute also covers close, toggle changes, and leaving for a game. */
 #homeExperiment .homePlayChoices{transition:transform .32s ease,opacity .25s ease}
-#homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft,.homeQuick,.homeBottom,.homePlayChoices){
+#homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft,.homeQuick,.homeBottom,.homePlayChoices,.homeFunds){
  opacity:0;visibility:hidden;transition:transform .32s ease,opacity .25s ease,visibility 0s .32s;
 }
 #homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft){transform:translateX(-150%)}
+#homeExperiment:has(#multiplayerLobby:not([hidden])) .homeFunds{transform:translate(-50%,-150%)}
 #homeExperiment:has(#multiplayerLobby:not([hidden])) .homeQuick{transform:translateX(150%)}
 #homeExperiment:has(#multiplayerLobby:not([hidden])) .homeBottom{transform:translateY(180%)}
 #homeExperiment:has(#multiplayerLobby:not([hidden])) .homePlayChoices{transform:translate(-50%,180%)}
@@ -105,7 +106,7 @@ body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) :is
 }
 body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) #runtimeVersions{translate:-120vw 0}
 @media(prefers-reduced-motion:reduce){
- #homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft,.homeQuick,.homeBottom,.homePlayChoices),
+ #homeExperiment:has(#multiplayerLobby:not([hidden])) :is(.homeTitleActions,.homeLeft,.homeQuick,.homeBottom,.homePlayChoices,.homeFunds),
  #homeExperiment .homePlayChoices,body.homeExperimentOpen :is(#globalChat,#utilityMenu,#chatPanel,#runtimeVersions){transition:none!important}
 }
 #multiplayerLobby :is(h2,h3,p){margin:0}

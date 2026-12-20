@@ -70,7 +70,7 @@ export class BodyTransition{
   document.body.append(this.terrain);
   this.images={};
   for(const [key,url] of Object.entries(art)){
-   const image=this.images[key]=new Image();image.src=url;
+   const image=this.images[key]=document.createElement('img');image.src=url;
   }
  }
  setTerrainFade(opacity){this.terrain.style.opacity=String(opacity)}
@@ -78,13 +78,15 @@ export class BodyTransition{
  play(direction,body){
   this.dispose();
   const root=document.createElement('section');
+  // Non-visual DOMs cannot present or advance a travel animation.
+  if(!root.animate)return;
   root.id='travelScreen';root.setAttribute('role','status');
   root.style.backgroundImage='url('+art[direction]+')';
   root.innerHTML='<div class="heading">The Zero Gravity</div><div class="edition">Web Edition</div><div class="status"></div><div class="track"><i></i></div>';
   root.querySelector('.status').textContent=(direction==='enter'?'Entering ':'Leaving ')+body.name+'...';
   document.body.append(root);
   const job=this.job={root,direction,body,started:performance.now()};
-  this.images[direction].decode().catch(()=>{}).then(()=>job.artReady=true);
+  Promise.resolve(this.images[direction].decode?.()).catch(()=>{}).then(()=>job.artReady=true);
   if(direction==='enter')try{showGlobe(root,body,job)}catch(error){console.warn('Travel preview unavailable',error)}
  }
  rendered(surface,transition,stream,cache){
@@ -107,7 +109,7 @@ export class BodyTransition{
   const job=this.job;if(!job)return;
   this.job=null;job.closed=true;
   cancelAnimationFrame(job.frame);
-  job.root.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  job.root.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
   job.root.remove();
   job.geometry?.dispose();job.material?.dispose();job.map?.dispose();
   job.renderer?.dispose();job.renderer?.forceContextLoss();

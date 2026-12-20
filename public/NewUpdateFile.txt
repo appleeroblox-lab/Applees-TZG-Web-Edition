@@ -1,4 +1,3 @@
-v0.0.320
-- See your destination rotate against the Milky Way as you enter a world.
-- Watch the ship head back into space when you leave.
-- Loading screens now follow actual scene readiness.
+v0.0.321
+- Optional RBXM-inspired multiplayer menu under Settings → Experiments → New Guis (off by default).
+- New server cards, live online/server/ping counts, and Party Chat-sized menu; multiplayer functionality is unchanged.

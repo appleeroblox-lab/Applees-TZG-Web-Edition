@@ -17,7 +17,7 @@ export function multiplayerDistance(units,space){
  return km.toFixed(1)+' km';
 }
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;if(tag==='button')el.type='button';return el};
-const openPanel=element=>{element.hidden=false;menuMotion(element,true,()=>{},'y')};
+const showPanel=element=>{element.hidden=false;menuMotion(element,true,()=>{},'y')};
 const closingPanels=new WeakMap();
 function closePanel(element){
  if(closingPanels.has(element))return closingPanels.get(element);
@@ -28,7 +28,7 @@ function closePanel(element){
 }
 
 export function installMultiplayer({home,account,bodies,pose,enter,leave,model,sky=()=>null,notify,closeSettings=()=>document.getElementById('settingsDialog')?.close(),ready=()=>{},active=()=>true,lifecycle}){
- const style=node('link');style.rel='stylesheet';style.href='./multiplayer.css?v=306';document.head.append(style);
+ const style=node('link');style.rel='stylesheet';style.href='./multiplayer.css?v=321';document.head.append(style);
  const launch=home.multiplayerButton;
  const menu=node('section',null,'multiplayerPanel');menu.id='multiplayerLobby';menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Multiplayer');
  const icon=(file,cls='')=>{const img=node('img',null,cls);img.src='./icons/'+file;img.alt='';return img};
@@ -58,6 +58,31 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  lobbyBody.append(overview,directory);
  menu.append(header,lobbyBody,foot);
  home.root.append(menu);
+ // The experiment changes the lobby presentation only. Existing actions and
+ // directory snapshots are shared by both versions.
+ const newGuis=document.getElementById('newGuisExperiment');
+ const newGuisKey='tzg-new-guis';
+ if(newGuis){try{newGuis.checked=localStorage.getItem(newGuisKey)==='on'}catch{}}
+ const template=document.createElement('template');
+ template.id='TemplateServerHeroF';
+ template.innerHTML='<article class="TemplateServerHeroF"><div class="multiplayerServerArt PlanetEarthImageF" aria-hidden="true"><span class="EarthImage"></span></div><div class="ServerInfoF"><h3 class="ServerNameText"></h3><p class="TimeLeftText"></p><p class="HostText"></p></div><div class="TotalPlayersF"><img src="./icons/group.svg" alt=""><span class="TotalPlayersText"></span></div><button type="button" class="multiplayerJoin JoinBtn">Join</button></article>';
+ menu.append(template);
+ function selectLobbyLayout(){
+  const newer=!!newGuis?.checked;
+  menu.classList.toggle('newGuis',newer);
+  lobbyTitle.textContent=newer?'Multiplayer - Beta 1.2':'Multiplayer';
+  refresh.setAttribute('aria-label','Refresh public servers');
+ }
+ selectLobbyLayout();
+ const openPanel=element=>{
+  if(element!==menu)return showPanel(element);
+  const reopen=()=>{
+   if(!home.active||home.leaving||!home.playChoiceOpen||busy||!memberId())return;
+   selectLobbyLayout();showPanel(menu);renderMenu();
+  };
+  if(closingPanels.has(menu))closingPanels.get(menu).then(reopen);
+  else reopen();
+ };
  const loading=node('div',null,'multiplayerLoading');loading.hidden=true;
  const loadingTitle=node('h2'),retry=node('button','Retry'),back=node('button','Back to Home');
  const create=node('button','Create new server');create.hidden=true;
@@ -224,9 +249,11 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
   const snapshot=network.snapshot,rooms=snapshot?.rooms||[],time=Date.now()+(network.serverOffset||0);
   const playerCount=rooms.reduce((n,r)=>n+r.count,0);
   online.textContent=playerCount+(playerCount===1?' player online':' players online');
-  servers.textContent=rooms.length+' / '+(snapshot?.maxRooms||2)+' active servers';
+  const newer=menu.classList.contains('newGuis');
+  servers.textContent=newer?rooms.length+'/'+(snapshot?.maxRooms||2)+' Active Servers':rooms.length+' / '+(snapshot?.maxRooms||2)+' active servers';
   const latency=network.serverPing??network.directoryPing;
-  status.textContent=network.status+(latency===undefined?'':' · '+latency+' ms signaling');
+  status.textContent=newer?'Pings: '+(Number.isFinite(latency)?Math.round(latency).toLocaleString('en-US')+' ms':'—'):network.status+(latency===undefined?'':' · '+latency+' ms signaling');
+  if(newer)status.title=network.status;else status.removeAttribute('title');
   quick.disabled=busy||!snapshot;
   if(!menu.hidden){
    const scrollTop=list.scrollTop;
@@ -234,6 +261,21 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
    list.replaceChildren();
    if(!rooms.length)list.append(node('p',snapshot?'No active servers.':'Connecting to server directory…'));
    for(const room of rooms){
+    if(newer){
+     const card=template.content.firstElementChild.cloneNode(true),join=card.querySelector('.JoinBtn');
+     card.querySelector('.ServerNameText').textContent=room.name;
+     card.querySelector('.TimeLeftText').textContent='Time Left: '+roomTime(room.expires-time).padStart(5,'0');
+     card.querySelector('.HostText').textContent='👑 Host: '+room.host;
+     card.querySelector('.TotalPlayersText').textContent='Players: '+room.count+'/'+room.capacity;
+     const places=Object.entries(room.locations||{}).map(([group,count])=>locationName(group,bodies)+' · '+count);
+     if(places.length){card.title='Locations (Players): '+places.join(' · ');card.setAttribute('aria-label',room.name+' — '+card.title)}
+     join.disabled=busy||room.full||!room.count||room.expires<=time;
+     join.dataset.roomId=room.id;
+     join.onclick=()=>start('join',room.id);
+     list.append(card);
+     if(focusedRoom===room.id&&!join.disabled)join.focus({preventScroll:true});
+     continue;
+    }
     const card=node('article'),detail=node('div',null,'multiplayerServerDetails'),join=node('button','Join','multiplayerJoin');
     const thumbnail=node('div',null,'multiplayerServerArt');thumbnail.setAttribute('aria-hidden','true');
     const host=node('p','Host · '+room.host,'multiplayerHostLine');
@@ -534,6 +576,12 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  window.addEventListener('online',()=>{if(!approved)checkAccess(true)});
  refresh.onclick=refreshList;
  close.onclick=()=>{closePanel(menu);if(!network.room)network.close()};
+ newGuis?.addEventListener('change',()=>{
+  try{localStorage.setItem(newGuisKey,newGuis.checked?'on':'off')}catch{}
+  // Don't swap the DOM while the current lobby is visible or animating.
+  // Its next opening reads the current preference.
+  if(!menu.hidden)close.onclick();
+ });
  quick.onclick=()=>start('quick');create.onclick=()=>start('create');
  retry.onclick=()=>start(operation,roomId);back.onclick=()=>{loading.hidden=true};
  const timer=setInterval(()=>{

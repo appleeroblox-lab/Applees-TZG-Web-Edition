@@ -1,8 +1,9 @@
 {
-  "currentVersion": "v0.0.320",
+  "currentVersion": "v0.0.321",
   "legacyMapping": "Legacy source N is displayed as v0.0.N.",
   "historyNote": "The earliest separately documented release is v0.0.3. Original creation notes and separate entries for v0.0.1–v0.0.2, v0.0.9–v0.0.13 and v0.0.18–v0.0.22 are not recoverable from this repository. The first Git import on 25 October 2026 already contained earlier development. Historical features may be replaced by later updates.",
   "entries": [
+    {"legacyVersion":321,"version":"v0.0.321","date":"2026-12-20","title":"Experimental multiplayer menu","changes":["Optional RBXM-inspired multiplayer menu under Settings → Experiments → New Guis (off by default).","New server cards, live online/server/ping counts, and Party Chat-sized menu; multiplayer functionality is unchanged."],"source":{"kind":"release notes"}},
     {"legacyVersion":320,"version":"v0.0.320","date":"2026-12-20","title":"Dynamic loading screens","changes":["See your destination rotate against the Milky Way as you enter a world.","Watch the ship head back into space when you leave.","Loading screens now follow actual scene readiness."],"source":{"kind":"release notes"}},
     {"legacyVersion":319,"version":"v0.0.319","date":"2026-12-17","title":"Chat confirmation visibility","changes":["Delete Message confirmation now appears above Global Chat and Party & Friends."],"source":{"kind":"release notes"}},
     {"legacyVersion":318,"version":"v0.0.318","date":"2026-12-17","title":"Emoji picker visibility","changes":["The emoji picker now opens above Global Chat, Party & Friends and Edit Message."],"source":{"kind":"release notes"}},

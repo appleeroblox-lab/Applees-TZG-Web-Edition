@@ -212,16 +212,22 @@ body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) #ru
  width:min(calc(500px * var(--party-menu-scale,.85)),calc(100vw - 24px));
  height:min(calc(410px * var(--party-menu-scale,.85)),calc(100dvh - 70px));
  max-height:calc(100dvh - 70px);max-width:none;container-type:size;
- display:flex;flex-direction:column;border:2px solid #00aaff;border-radius:7px;
- background:rgba(0,12,20,.78);box-shadow:0 0 48px rgba(0,170,255,.2);
+ display:flex;flex-direction:column;border:2px solid #00aaff!important;border-radius:7px!important;
+ background:rgba(0,12,20,.78)!important;box-shadow:0 0 48px rgba(0,170,255,.2);
  color:#fff;font:12px/1.15 'Fredoka One',sans-serif;text-shadow:none;
 }
 #homeExperiment #multiplayerLobby.newGuis[hidden]{display:none}
-#multiplayerLobby.newGuis>.dialogHead{
+/* TopF: keep the RBXM frame independent of the runtime dialog theme,
+   which marks headers as data-ui-surface and adds gradient/white borders. */
+#homeExperiment #multiplayerLobby.newGuis>.dialogHead{
  flex:0 0 13%;min-height:0;box-sizing:border-box;gap:2%;justify-content:flex-start;
  position:relative!important;inset:auto!important;height:13%!important;width:100%;
- padding:0 2%!important;background:#086994;border-bottom:2px solid #00aaff;
+ padding:0 2%!important;background:#086994!important;
+ border:1px solid #00aaff!important;border-radius:4px!important;
+ box-shadow:none!important;outline:none!important;
 }
+#homeExperiment #multiplayerLobby.newGuis>.dialogHead::before,
+#homeExperiment #multiplayerLobby.newGuis>.dialogHead::after{content:none!important}
 #multiplayerLobby.newGuis .dialogHead h2{font-size:clamp(12px,4cqw,22px);font-weight:400;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #multiplayerLobby.newGuis .multiplayerBeta{display:none}
 #multiplayerLobby.newGuis .multiplayerHeaderIcon,
@@ -236,8 +242,11 @@ body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) #ru
  font-size:0;padding:0;border-radius:10%;box-shadow:none;
 }
 #homeExperiment #multiplayerLobby.newGuis button.multiplayerClose:not(#brand):not(#chatToggle){
- border:1px solid red;background:rgba(255,0,0,.4) url('./icons/close.svg') center/76% no-repeat;
+ border:1px solid red!important;background:rgba(255,0,0,.4) url('./icons/close.svg') center/76% no-repeat!important;
+ width:auto!important;height:65%!important;max-height:65%!important;min-width:0!important;min-height:0!important;max-width:none!important;
+ border-radius:10%!important;box-shadow:none!important;
 }
+#multiplayerLobby.newGuis .multiplayerClose>svg{visibility:hidden}
 #multiplayerLobby.newGuis .multiplayerLobbyBody{
  flex:1;min-height:0;position:relative;margin:0 1%;padding:1.5% 1% 0;
  overflow:hidden;gap:3%;background:none;border-radius:5px;

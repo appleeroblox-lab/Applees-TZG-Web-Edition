@@ -208,7 +208,7 @@ function closeGameMenus(){
  if(debugMenu&&(!debugMenu.root.hidden||!debugMenu.authRoot.hidden))debugMenu.close();
  minimap?.closeMenu();
  closeHudPanels();
- hideMenu($('utilityMenu'));
+ if(homeExperiment?.active)homeExperiment.closeMore();else hideMenu($('utilityMenu'));
  $('menuBtn').setAttribute('aria-expanded','false');
  document.querySelectorAll('dialog[open]').forEach(dialog=>closeDialog(dialog,true));
 }
@@ -648,7 +648,7 @@ document.body.classList.add('compactHUD');closeHudPanels();
 $('hudAssist').onclick=()=> $('assistBtn').click();$('hudGear').onclick=()=> $('gearBtn').click();$('hudAlign').onclick=()=> $('alignBtn').click();
 
 // State-specific reference controls: drag is the sole touch camera control.
-$('menuBtn').onclick=()=>{const shown=$('utilityMenu').hidden;$('utilityMenu').hidden=!shown;$('menuBtn').setAttribute('aria-expanded',String(shown))};
+$('menuBtn').onclick=()=>{if(homeExperiment?.active){homeExperiment.toggleMore();return}const shown=$('utilityMenu').hidden;$('utilityMenu').hidden=!shown;$('menuBtn').setAttribute('aria-expanded',String(shown))};
 $('jumpCancel').onclick=stop;$('gaugeWarpBtn').onclick=()=>navigate('warp');$('refreshGame').onclick=async()=>{save();if(cloudAccounts)try{await playerAccount?.cloud?.flush()}catch{return false}location.reload()};
 $('flightCamera').onclick=()=> $('cameraBtn').click();$('flightAtlas').onclick=()=>open('mapDialog');
 for(const [id,axis,value]of [['rollLeft','roll',1],['rollRight','roll',-1],['climbPad','pitch',-1],['descendPad','pitch',1],['strafeLeft','yaw',1],['strafeRight','yaw',-1]])held(id,v=>pad[axis]=v?value:0,{allowTemporal:axis==='roll'});
@@ -678,7 +678,7 @@ installLeaveGame($('leaveGame'),{
 });
 $('leaveGame').addEventListener('click',()=>{leaveStatus.hidden=true},true);
 
-$('utilityMenu').addEventListener('click',e=>{if(e.target.closest('button')){$('utilityMenu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}});
+$('utilityMenu').addEventListener('click',e=>{if(e.target.closest('button')){if(homeExperiment?.active)homeExperiment.closeMore();else{$('utilityMenu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}}});
 
 for(const [id,label] of Object.entries({helpBtn:'Help',hudBtn:'HUD panels',layoutBtn:'Move UI',pauseBtn:'Pause / resume'})){const b=$(id);b.dataset.menuLabel=label;b.setAttribute('aria-label',label)}
 

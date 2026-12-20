@@ -22,7 +22,7 @@ function reward(type,amount){
 export class Achievements{
  constructor({account,sound,anchor=document.querySelector('#gameTop nav')}){
   Object.assign(this,{account,sound,anchor});this.rows=new Map();this.queue=[];this.epoch=0;this.error='';this.playing=false;
-  const css=el('link');css.rel='stylesheet';css.href='./achievements.css?v=314';document.head.append(css);
+  const css=el('link');css.rel='stylesheet';css.href='./achievements.css?v=321.6';document.head.append(css);
   this.trigger=button('',()=>menuVisible(this.root)?this.close():this.open());this.trigger.id='achievementsBtn';const trophy=el('img','uiIcon');trophy.src='icons/achievement.svg';trophy.alt='';this.trigger.append(trophy);this.trigger.title='Achievements';this.trigger.setAttribute('aria-label','Achievements');this.trigger.setAttribute('aria-haspopup','dialog');this.trigger.setAttribute('aria-expanded','false');const accountButton=document.getElementById('accountBtn');accountButton.after(this.trigger);this.trigger.className=accountButton.className;const sizeButton=()=>{const box=accountButton.getBoundingClientRect();if(box.width&&box.height){for(const key of ['width','min-width','max-width'])this.trigger.style.setProperty(key,box.width+'px','important');for(const key of ['height','min-height','max-height'])this.trigger.style.setProperty(key,box.height+'px','important')}};this.buttonObserver=new ResizeObserver(sizeButton);this.buttonObserver.observe(accountButton);sizeButton();
   this.root=el('dialog');this.root.id='achievementsMenu';this.root.setAttribute('aria-label','Achievements');
   const head=el('div','achievementHead');head.append(el('h2','','Achievements'));const close=button('×',()=>this.close());close.className='achievementClose';close.setAttribute('aria-label','Close achievements');head.append(close);
@@ -69,8 +69,8 @@ export class Achievements{
    }
   }catch(e){if(current()){this.error=e.message||'Achievements could not sync. Retry when connected.';this.draw()}}finally{this.busy=false;if(this.refreshAgain){this.refreshAgain=false;this.schedule()}}
  }
- open(id){if(id&&this.root.open)this.root.close();if(!this.root.open){this.root.show()}showMenu(this.root);this.topModal=this.root;this.trigger.setAttribute('aria-expanded','true');if(id){this.search.value='';this.filter.value='All';this.category='All';this.draw();requestAnimationFrame(()=>{const card=this.list.querySelector('[data-achievement="'+id+'"]');card?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});card?.classList.add('achievementFocus');setTimeout(()=>card?.classList.remove('achievementFocus'),2500)})}else{this.draw();this.refresh()}this.layerToast()}
- close(){closeMenuDialog(this.root);this.trigger.setAttribute('aria-expanded','false')}
+ open(id){if(id&&this.root.open)this.root.close();if(!this.root.open){this.root.show()}showMenu(this.root);this.topModal=this.root;this.trigger.setAttribute('aria-expanded','true');if(id){this.search.value='';this.filter.value='All';this.category='All';this.draw();requestAnimationFrame(()=>{const card=this.list.querySelector('[data-achievement="'+id+'"]');card?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});card?.classList.add('achievementFocus');setTimeout(()=>card?.classList.remove('achievementFocus'),2500)})}else{if(this.owner!==(this.member()?this.account.loadedId:null)||!this.filterKey)this.draw();clearTimeout(this.openRefreshTimer);this.openRefreshTimer=setTimeout(()=>{if(menuVisible(this.root))this.refresh()},270);this.openRefreshTimer.unref?.()}this.layerToast()}
+ close(){clearTimeout(this.openRefreshTimer);closeMenuDialog(this.root);this.trigger.setAttribute('aria-expanded','false')}
  savePins(){
   if(this.owner&&this.member()&&this.owner===this.account.loadedId){
    try{localStorage.setItem('tzg-pins:'+this.owner,JSON.stringify([...this.pins]))}catch{}

@@ -1,4 +1,4 @@
-import {menuMotion} from './menu-motion.js?v=187';
+import {menuMotion,menuVisible} from './menu-motion.js?v=187';
 import {gameLifecycle,afterPaint} from './game-lifecycle.js?v=290';
 import {chatDialog} from './chat-dialog.js?v=282';
 import {setSystemLock} from './system-unlock-ui.js';
@@ -209,7 +209,7 @@ export function applyShipPaint(rig,paint,selectedRegion){
 export class HomeExperiment{
  constructor({character,shipRig,setTrailColor=()=>{},trailTips,account=()=>null,accountCustomization=false,economy,backgroundBody=()=>null,worldContext=()=>null,openInventory,closeMenus=()=>{},applyExposure=()=>{},clearInputs=()=>{},notify=()=>{},onPlay=()=>{}}){
   Object.assign(this,{character,shipRig,setTrailColor,trailTips,account,accountCustomization,economy,backgroundBody,worldContext,openInventory,closeMenus,applyExposure,clearInputs,notify,onPlay});this.active=false;this.busy=false;this.customizing=false;this.yaw=0;this.orbit=0;this.pitch=.12;this.distance=5.8;this.smoother=new GyroSmoother();this.cameraTarget=new T.Vector3();this.nextPosition=new T.Vector3();this.nextTarget=new T.Vector3();this.offset=new T.Vector3();this.markerPoint=new T.Vector3();this.ownedCustomizations=new Set();this.shipPaint=accountCustomization?{}:readShipPaint();shipRig?.ready.then(()=>applyShipPaint(shipRig,this.shipPaint));this.setTrailColor(this.shipPaint.trails);this.face=accountCustomization?'Neutral':localStorage.getItem('tzg-character-face')||'Neutral';applyCharacterFace(character,this.face);this.color=accountCustomization?CHARACTER_COLORS[0]:savedCharacterColor();this.characterPaint=accountCustomization?{}:readCharacterPaint();applyCharacterColor(character,this.color,this.characterPaint);
-  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.5';document.head.append(sheet);
+  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.6';document.head.append(sheet);
   this.root=document.createElement('section');this.root.id='homeExperiment';this.root.hidden=true;this.root.setAttribute('aria-label','Home Page');
   this.root.innerHTML=`<div class="homeScene" aria-label="Drag to rotate character"></div><div class="homeChrome"><div class="homeTop"><div class="homeBrand"></div><nav class="homeQuick" aria-label="Home menus"></nav></div><div class="homeFunds"><div class="homeBalance" aria-label="Currencies"></div></div><aside class="homeLeft"><button class="homeIdentity" type="button"><strong class="homeName"></strong><span class="homeId"></span></button><nav class="homeLinks" aria-label="Player menus"></nav></aside><aside class="homeNews"><small>Explore our universe</small><h2>Time Travel</h2><p>Discover the Proto Solar System</p><button type="button" data-home="mapBtn">Universe Map →</button></aside><footer class="homeBottom"><button type="button" data-home="chatToggle">Global Chat</button><button type="button" class="homePlay">▶ Play</button><button type="button" class="homeCustomize">Customization</button><button type="button" data-home="mapBtn">Universe Map</button></footer></div><section class="homeCustomization" hidden aria-label="Character customization"><header><h2>Character Customization</h2><button type="button" class="homeCustomClose" aria-label="Close customization">✕</button></header><p>Body Color</p><div class="homeColors" role="group" aria-label="Character colors"></div><p class="homeCustomHint">Drag your character to rotate · Saved on this device</p><div class="homeCustomActions"><button type="button" class="homeReset">Reset</button><button type="button" class="homeSave">Save</button></div></section><div class="homeNotice" role="status"></div>`;
   document.body.append(this.root);this.host=this.root.querySelector('.homeScene');
@@ -284,16 +284,17 @@ export class HomeExperiment{
   this.root.querySelector('.homeNews')?.remove();this.root.querySelector('[data-home="home-settings"]')?.remove();const map=this.root.querySelector('.homeQuick [data-home="helpBtn"]');if(map){map.dataset.home='mapBtn';map.textContent='Universe Map';map.onclick=()=>this.openMenu('mapBtn')}
   const titleActions=document.createElement('div');titleActions.className='homeTitleActions';this.root.querySelector('.homeBrand').before(titleActions);titleActions.append(this.root.querySelector('.homeBrand'));this.root.querySelector('#homeGameTitle')?.remove();this.brand=document.getElementById('brand');this.brandOrigin=this.brand?{parent:this.brand.parentElement,next:this.brand.nextSibling}:null;const mapDialog=document.getElementById('mapDialog');if(typeof MutationObserver==='function'&&mapDialog){this.brandObserver=new MutationObserver(()=>this.dockBrand());this.brandObserver.observe(mapDialog,{attributes:true,attributeFilter:['open']});if(this.brandOrigin)this.brandObserver.observe(this.brandOrigin.parent,{childList:true})}
   const card=this.root.querySelector('.homeIdentity'),avatar=document.createElement('img');avatar.className='homeAvatar';avatar.alt='Profile image';card.prepend(avatar);const progress=document.createElement('div');progress.className='homeProgress';progress.innerHTML='<span class="homeLevel"></span><div class="homeXPTrack" role="progressbar" aria-label="Level XP" aria-valuemin="0" aria-valuemax="100"><i></i></div><small class="homeXPText"></small>';this.root.querySelector('.homeBalance').after(progress);
-  for(const id of ['friendsBtn','dailyRewardsOpen','accountBtn','achievementsBtn']){
+  for(const id of ['friendsBtn','dailyRewardsOpen','accountBtn','achievementsBtn','menuBtn']){
    const button=this.root.querySelector('.homeQuick [data-home="'+id+'"]');if(!button)continue;
-   const label=({friendsBtn:'Friends',dailyRewardsOpen:'Daily Rewards',accountBtn:'Account',achievementsBtn:'Achievements'})[id];
-   const art=button.querySelector('img')||document.createElement('img');if(!art.getAttribute('src'))art.src=({friendsBtn:'icons/group.svg',dailyRewardsOpen:'icons/gift.svg',accountBtn:'icons/person.svg',achievementsBtn:'icons/achievement.svg'})[id];art.alt='';
+   const label=({friendsBtn:'Friends',dailyRewardsOpen:'Daily Rewards',accountBtn:'Account',achievementsBtn:'Achievements',menuBtn:'More'})[id];
+   const art=button.querySelector('img')||document.createElement('img');if(!art.getAttribute('src'))art.src=({friendsBtn:'icons/group.svg',dailyRewardsOpen:'icons/gift.svg',accountBtn:'icons/person.svg',achievementsBtn:'icons/achievement.svg',menuBtn:'icons/more_horiz.svg?v=14'})[id];art.alt='';
    button.replaceChildren(art);button.setAttribute('aria-label',label);button.title=label;button.classList.add('homeQuickIcon');
   }
   this.moreMenu=document.getElementById('utilityMenu');
+  window.addEventListener('resize',()=>{if(this.active&&this.moreMenu&&!this.moreMenu.hidden)this.positionMore()});
   const chatPanel=document.getElementById('chatPanel');
   if(chatPanel&&typeof MutationObserver==='function'){
-   this.moreChatObserver=new MutationObserver(()=>{if(this.active&&!chatPanel.hidden)this.closeMore()});
+   this.moreChatObserver=new MutationObserver(()=>{if(this.active&&menuVisible(chatPanel))this.closeMore()});
    this.moreChatObserver.observe(chatPanel,{attributes:true,attributeFilter:['hidden']});
   }
   const help=document.createElement('button');help.type='button';help.id='homeMoreHelp';help.dataset.homeMore='';help.textContent='Help';help.hidden=true;help.onclick=()=>document.getElementById('helpBtn')?.click();document.getElementById('utilityMenu')?.append(help);
@@ -325,6 +326,12 @@ export class HomeExperiment{
  dockBrand(){if(!this.brand||!this.brandOrigin)return;const map=document.getElementById('mapDialog');if(map?.open||map?.hasAttribute('open'))return;const parent=this.active?this.root.querySelector('.homeBrand'):this.brandOrigin.parent;if(this.brand.parentElement!==parent)parent.insertBefore(this.brand,this.active?null:this.brandOrigin.next?.parentElement===parent?this.brandOrigin.next:null)}
  zoomPreview(factor){this.previewZoom=T.MathUtils.clamp((this.previewZoom??1)*factor,.55,2.2)}
  dockChat(on){const toggle=document.getElementById('chatToggle');if(!toggle)return;if(on){this.chatOrigin={parent:toggle.parentElement,next:toggle.nextSibling};this.root.querySelector('.homeTitleActions').append(toggle)}else if(this.chatOrigin){const o=this.chatOrigin;o.parent.insertBefore(toggle,o.next?.parentElement===o.parent?o.next:null);this.chatOrigin=null}}
+ dockWallet(on){
+  const wallet=document.getElementById('wallet'),funds=this.root.querySelector('.homeFunds'),fallback=funds.querySelector('.homeBalance');
+  if(!wallet)return;
+  if(on&&!this.walletOrigin){this.walletOrigin={parent:wallet.parentElement,next:wallet.nextSibling};funds.prepend(wallet);fallback.hidden=true;this.drawCurrencies()}
+  else if(!on&&this.walletOrigin){const {parent,next}=this.walletOrigin;parent.insertBefore(wallet,next?.parentElement===parent?next:null);this.walletOrigin=null;fallback.hidden=false}
+ }
  installCustomization(){
   const panel=this.root.querySelector('.homeCustomization');
   this.customPanel=panel;
@@ -990,7 +997,7 @@ export class HomeExperiment{
    if(!this.active)return;
    if(this.renderer)this.mountCanvas();
    this.root.classList.remove('homeChromeVisible');
-   this.dockChat(true);this.dockBrand();this.setGround();
+   this.dockChat(true);this.dockBrand();this.dockWallet(true);this.setGround();
    for(const id of ['homeMoreHelp']){const entry=document.getElementById(id);if(entry)entry.hidden=false;}
    this.customizing=false;this.root.classList.remove('homeIsCustomizing');
    this.root.querySelector('.homeCustomization').hidden=true;
@@ -1002,7 +1009,7 @@ export class HomeExperiment{
  }
  close(){
   if(!this.active)return;
-  this.customize(false);this.active=false;this.dockChat(false);this.dockBrand();this.restoreCanvas();
+  this.customize(false);this.closeMore(true);this.active=false;this.dockChat(false);this.dockBrand();this.dockWallet(false);this.restoreCanvas();
   for(const id of ['homeMoreHelp','utilityMenu']){
    const element=document.getElementById(id);if(element)element.hidden=true;
   }
@@ -1015,7 +1022,35 @@ export class HomeExperiment{
   this.drag=null;this.previewTouches?.clear();this.last=performance.now();this.lastDraw=0;this.width=0;this.height=0;
 
  }
- closeMore(){const more=this.moreMenu||document.getElementById('utilityMenu');if(more)more.hidden=true;document.getElementById('menuBtn')?.setAttribute('aria-expanded','false')}
+ positionMore(){
+  const trigger=this.root.querySelector('.homeQuick [data-home="menuBtn"]'),more=this.moreMenu;
+  if(!trigger||!more)return;
+  const r=trigger.getBoundingClientRect?.();if(!r)return;
+  more.style.setProperty('--home-more-top',Math.round(r.bottom+6)+'px');
+  more.style.setProperty('--home-more-right',Math.max(6,Math.round((window.innerWidth||r.right)-r.right))+'px');
+ }
+ toggleMore(){
+  const more=this.moreMenu;if(!more)return;
+  if(this.moreOpen){this.closeMore();return}
+  const chat=document.getElementById('chatPanel');if(chat&&menuVisible(chat))document.getElementById('chatClose')?.click();
+  this.positionMore();this.moreOpen=true;more.hidden=false;more.inert=false;this.animateMore(true);
+  document.getElementById('menuBtn')?.setAttribute('aria-expanded','true');
+  this.root.querySelector('.homeQuick [data-home="menuBtn"]')?.setAttribute('aria-expanded','true');
+ }
+ closeMore(immediate=false){
+  const more=this.moreMenu||document.getElementById('utilityMenu');
+  if(more){const wasOpen=this.moreOpen;this.moreOpen=false;if(immediate){this.moreAnimation?.cancel();this.moreAnimation=null;more.hidden=true;more.inert=false}else if(!more.hidden&&(wasOpen||!this.moreAnimation)){more.inert=true;this.animateMore(false)}}
+  document.getElementById('menuBtn')?.setAttribute('aria-expanded','false');
+  this.root.querySelector('.homeQuick [data-home="menuBtn"]')?.setAttribute('aria-expanded','false');
+ }
+ animateMore(open){
+  const more=this.moreMenu;if(!more)return;const offset=(more.getBoundingClientRect?.().width||260)+20+'px 0';
+  const current=this.moreAnimation?globalThis.getComputedStyle?.(more)?.translate:null;this.moreAnimation?.cancel();this.moreAnimation=null;
+  const finish=()=>{if(!open){more.hidden=true;more.inert=false}};
+  if(!more.animate||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){finish();return}
+  const animation=more.animate([{translate:current&&current!=='none'?current:open?offset:'0 0'},{translate:open?'0 0':offset}],{duration:240,easing:'cubic-bezier(.22,.7,.25,1)'});
+  this.moreAnimation=animation;animation.onfinish=()=>{if(this.moreAnimation!==animation)return;this.moreAnimation=null;finish()};
+ }
  setPlayChoices(show,instant=false){
   if(this.active)this.closeMore();
   const bottom=this.root.querySelector('.homeBottom'),choices=this.playChoices;
@@ -1103,7 +1138,7 @@ export class HomeExperiment{
    this.root.classList.remove('homePlayLeaving');this.leaving=false;if(this.active)this.root.classList.add('homeChromeVisible');
   }
  }
- openMenu(id){if(this.customizing||this.busy)return;if(id==='home-settings'){document.getElementById('brand')?.click();return}if(id==='inventoryBtn'){this.openInventory();return}const original=document.getElementById(id);if(original&&!original.disabled)original.click();else this.notify('This menu is not available for this account.')}
+ openMenu(id){if(this.customizing||this.busy)return;if(id==='menuBtn'&&this.active){this.toggleMore();return}if(id==='home-settings'){document.getElementById('brand')?.click();return}if(id==='inventoryBtn'){this.openInventory();return}const original=document.getElementById(id);if(original&&!original.disabled)original.click();else this.notify('This menu is not available for this account.')}
  customize(open){
   if(!this.active)return;
   if(open&&this.account()?.guest){
@@ -1278,7 +1313,7 @@ export class HomeExperiment{
   }
  }
 
- drawCurrencies(){const node=this.root.querySelector('.homeBalance');if(!node.querySelector('[data-home-fp]'))node.innerHTML='<span class="fpCoin"><img class="currencyIcon" src="icons/currency/fp.png?v=96" alt="FP"><strong data-home-fp></strong></span><span class="rcCoin"><img class="currencyIcon" src="icons/currency/rc.png?v=96" alt="RC"><strong data-home-rc></strong></span>';for(const [key,value] of [['fp',this.economy.fp],['rc',this.economy.rc]]){const label=node.querySelector('[data-home-'+key+']'),text=value.toLocaleString();if(label.textContent!==text)label.textContent=text}}
+ drawCurrencies(){if(this.walletOrigin){for(const [id,value] of [['fpBalance',this.economy.fp],['rcBalance',this.economy.rc]]){const label=document.getElementById(id),text=value.toLocaleString();if(label&&label.textContent!==text)label.textContent=text;}return}const node=this.root.querySelector('.homeBalance');if(!node.querySelector('[data-home-fp]'))node.innerHTML='<span class="fpCoin"><img class="currencyIcon" src="icons/currency/fp.png?v=96" alt="FP"><strong data-home-fp></strong></span><span class="rcCoin"><img class="currencyIcon" src="icons/currency/rc.png?v=96" alt="RC"><strong data-home-rc></strong></span>';for(const [key,value] of [['fp',this.economy.fp],['rc',this.economy.rc]]){const label=node.querySelector('[data-home-'+key+']'),text=value.toLocaleString();if(label.textContent!==text)label.textContent=text}}
  setGround(){this.world?.enter(this.backgroundBody())}
  frame(){
   if(!this.active)return;

@@ -94,9 +94,6 @@ body.referenceHUD #friendsPanel .roomRail .conversationCard button{height:auto!i
 body.referenceHUD #friendsPanel .roomRail .conversationCard button>span{line-height:1.3!important}
 body.referenceHUD #friendsPanel .roomRail .conversationCard .conversationPreview{margin:0!important;line-height:1.3!important}
 body.referenceHUD #friendsPanel .roomRail .conversationCard .conversationTime{line-height:1.2!important}
-@media(min-height:501px) and (min-width:601px){
- body.referenceHUD.homeExperimentOpen #dailyRewards{min-height:min(454px,72dvh)}
-}
 body.referenceHUD #dailyRewards .journeyHead{gap:6px}
 body.referenceHUD #dailyRewards .journeyClose{border-radius:9px;outline-offset:1px}
 body.referenceHUD #dailyRewards .rewardCoins{gap:5px}
@@ -111,24 +108,3 @@ body.referenceHUD #friendSearch :is(select,.gameSelectTrigger){max-width:24%;min
 body.referenceHUD #friendSearch input{min-width:0!important;flex:1;font-size:10px!important}
 body.referenceHUD #friendsPanel #friendNewGroup{font-size:10px!important}
 body.referenceHUD #friendsPanel.inConversation #friendSearch,body.referenceHUD #friendsPanel.inRoomInfo #friendSearch{display:none!important}
-@media(max-height:500px){
- body.referenceHUD.homeExperimentOpen #dailyRewards{height:72dvh!important}
- body.referenceHUD.homeExperimentOpen #dailyRewards .rewardItem{flex-direction:column;gap:2px;font-size:9px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .dailyRewardCard{padding:5px 3px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .rewardStatus{font-size:10px;margin-bottom:5px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .rewardFooter{margin-top:7px;gap:5px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .rewardFooter button{min-height:30px;padding:5px}
-}
-@media(max-height:500px){
- body.referenceHUD.homeExperimentOpen #dailyRewards[open]{
-  display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box
- }
- body.referenceHUD.homeExperimentOpen #dailyRewards .dailyRewardGrid{
-  min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;padding:2px
- }
- body.referenceHUD.homeExperimentOpen #dailyRewards .journeyHead{margin-bottom:4px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .rewardReset{margin:3px 0 0;font-size:9px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .rewardFooter p{font-size:10px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .journeyHead h2{font-size:16px}
- body.referenceHUD.homeExperimentOpen #dailyRewards .rewardStatus{line-height:1.1}
-}

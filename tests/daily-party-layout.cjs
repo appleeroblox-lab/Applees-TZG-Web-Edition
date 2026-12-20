@@ -19,7 +19,7 @@ await p.setViewportSize({width,height});await p.evaluate(h=>document.body.classL
 for(let id of ['dailyRewards','friendsPanel']){
 await p.evaluate(id=>{for(let n of [d.root,f.root])n.style.opacity=n.id===id?'1':'0'},id);
 let r=await p.locator('#'+id).boundingBox();
-const expected=id==='friendsPanel'?[425,Math.min(348.5,height-70)]:home?[360,Math.min(454,height*.72)]:height<=500?[527,height-24]:[425,465];
+const expected=id==='friendsPanel'?[425,Math.min(348.5,height-70)]:height<=500?[527,height-24]:[425,465];
 if(Math.abs(r.width-expected[0])>.1||Math.abs(r.height-expected[1])>.1||Math.abs(r.x+r.width/2-width/2)>.1||Math.abs(r.y+r.height/2-height/2)>.1)throw Error(id+' size/centering at '+width);
 
 if(process.env.SCREENSHOTS&&((home&&width===844)||(!home&&[844,1440].includes(width))||(home&&width===568)))await p.screenshot({path:id+(home?'Home':'')+width+'.png',clip:{x:r.x-10,y:r.y-10,width:r.width+20,height:r.height+20}});

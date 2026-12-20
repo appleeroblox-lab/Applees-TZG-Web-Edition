@@ -193,15 +193,7 @@ body.homeExperimentOpen .chatActionBackdrop:has(.customizationPurchase) {
 body.homeExperimentOpen .chatActionBackdrop:has(.customizationConfirm) {pointer-events:none}
 body.homeExperimentOpen .customizationConfirm {pointer-events:auto}
 
-body.referenceHUD.homeExperimentOpen :is(#achievementsMenu,#dailyRewards){
- width:min(360px,76dvw)!important;max-height:72dvh!important;padding:9px!important;
-}
-body.referenceHUD.homeExperimentOpen #achievementsMenu{height:min(350px,72dvh)!important}
-body.homeExperimentOpen #achievementsMenu .achievementCard{content-visibility:auto;contain-intrinsic-block-size:auto 78px}
-body.homeExperimentOpen :is(#dailyRewards,#inventoryDialog,#achievementsMenu){backdrop-filter:none!important}
-body.homeExperimentOpen #dailyRewards .dailyRewardGrid{gap:5px}
-body.homeExperimentOpen #dailyRewards .dailyRewardCard{gap:3px;padding:5px}
-body.homeExperimentOpen #dailyRewards .rewardItem img{width:24px;height:24px}
+body.homeExperimentOpen #inventoryDialog{backdrop-filter:none!important}
 
 #homeExperiment .homeColorPicker:not([hidden]) {
  animation: homePickerSlideUp 240ms cubic-bezier(.22,.7,.25,1) both;
@@ -347,9 +339,9 @@ body.homeExperimentOpen #utilityMenu>.homeMoreInbox .inboxBadge{position:static;
 #homeExperiment.homeChromeVisible:not(.homeIsCustomizing):not(.homePlayLeaving) .homeFunds{transform:translate(-50%,0);opacity:1}
 #homeExperiment.homeIsCustomizing .homeFunds,#homeExperiment.homePlayLeaving .homeFunds{transform:translate(-50%,-150%);opacity:0}
 #homeExperiment .homeFunds .homeProgress{width:100%;margin-top:4px}
-body.referenceHUD.homeExperimentOpen #homeExperiment .homeQuick [data-home="menuBtn"]{height:var(--home-quick-height)!important;min-height:var(--home-quick-height)!important;max-height:var(--home-quick-height)!important;box-sizing:border-box}
+
 #homeExperiment .homeQuick [data-home="achievementsBtn"] img,#homeExperiment .homeQuick [data-home="dailyRewardsOpen"] img{filter:brightness(0) invert(1)}
-body.referenceHUD.homeExperimentOpen #utilityMenu{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;max-height:calc(100dvh - 24px)!important}
+body.referenceHUD.homeExperimentOpen #utilityMenu{top:var(--home-more-top,58px)!important;right:var(--home-more-right,14px)!important;bottom:auto!important;transform:none!important;max-height:calc(100dvh - var(--home-more-top,58px) - 12px)!important}
 body.referenceHUD.homeExperimentOpen #utilityMenu :is(#exploreRail,#railSearch,#railGo,#railHome,#railRecord,#railPhoto,#routeBtn){display:none!important}
 @media(max-height:550px){#homeExperiment .homeFunds{top:8px;width:min(225px,28vw)}}
 @media(max-width:740px){#homeExperiment .homeFunds{width:25vw}#homeExperiment .homeQuick{gap:3px}#homeExperiment .homeBalance{gap:2px;padding-inline:3px}#homeExperiment .homeBalance strong{font-size:11px}#homeExperiment .homeBalance .currencyIcon{width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important}#homeExperiment .homeProgress{gap:2px;padding-inline:3px}}
@@ -357,3 +349,10 @@ body.referenceHUD.homeExperimentOpen #utilityMenu :is(#exploreRail,#railSearch,#
 #homeExperiment:has(#multiplayerLobby:not([hidden])) .homeFunds{transform:translate(-50%,-150%)!important;opacity:0!important;pointer-events:none}
 
 @media(max-width:640px){#homeExperiment .homeFunds{top:46px;width:min(210px,30vw)}}
+
+/* The actual gameplay wallet is docked here; only positioning changes. */
+#homeExperiment .homeFunds:has(>#wallet){width:max-content;max-width:calc(100vw - 24px);display:flex;flex-direction:column;align-items:center}
+body.referenceHUD #homeExperiment .homeFunds>#wallet{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;pointer-events:none}
+#homeExperiment .homeFunds>#wallet #tradeBtn{display:none!important}
+#homeExperiment .homeFunds .homeProgress{width:86%;max-width:100%;margin:4px auto 0;box-sizing:border-box;contain:inline-size}
+#homeExperiment .homeQuick [data-home="menuBtn"] img{filter:brightness(0) invert(1)}

@@ -19,7 +19,16 @@ export function installAnnouncementInbox({account, open, close, visible, home}) 
   if (home.moreMenu) {
    homeButton.dataset.homeMore = '';
    homeButton.classList.add('homeMoreInbox');
-   home.moreMenu.append(homeButton);
+   const syncHomeMore = () => {
+    if (home.active) {
+     if (homeButton.parentElement !== home.moreMenu) home.moreMenu.append(homeButton);
+    } else homeButton.remove();
+   };
+   syncHomeMore();
+   // The shared More panel must never contain the home-only Inbox in gameplay.
+   if (typeof MutationObserver === 'function') {
+    new MutationObserver(syncHomeMore).observe(home.root, {attributes:true,attributeFilter:['hidden']});
+   }
   } else homeAccount.after(homeButton);
   controls.push(homeButton);
  }

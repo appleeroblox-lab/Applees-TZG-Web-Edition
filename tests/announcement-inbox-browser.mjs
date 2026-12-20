@@ -219,6 +219,7 @@ try {
  await dialog.waitFor({state:'hidden'});
  await page.evaluate(() => fixture.home(false));
  const gameInbox = page.locator('#announcementInboxBtn');
+ assert.equal(await homeInbox.count(),0,'home-only Inbox removed from shared More in gameplay');
  assert.ok(await gameInbox.isVisible());
  assert.equal(await gameInbox.evaluate(n=>n.previousElementSibling.id),'achievementsBtn');
  await gameInbox.click();

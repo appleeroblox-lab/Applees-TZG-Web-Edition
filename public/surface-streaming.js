@@ -67,6 +67,7 @@ export class SurfaceStream{
  // Avoid touching scene visibility every frame while standing still.
  this.updateTreeSnow();if(this.visibilityAt&&this.visibilityAt.distanceToSquared(pos)<16)return;this.visibilityAt=pos.clone();const heightAboveTerrain=pos.y-surfaceHeight(pos.x,pos.z);for(const g of this.chunks.values()){const {cx,cz}=g.userData,dx=Math.max(0,Math.abs(pos.x-cx*96)-48),dz=Math.max(0,Math.abs(pos.z-cz*96)-48),visible=Math.hypot(dx,dz,heightAboveTerrain)<budget.distance;if(visible&&!g.userData.scenery){const mesh=this.decorate(body,cx,cz,budget.count);g.userData.scenery=mesh;g.add(mesh);this.collisionRevision++}if(g.userData.scenery){if(g.userData.scenery.visible!==visible)this.collisionRevision++;g.userData.scenery.visible=visible}}}
  updateVisible(pos,quality,{mobile,compatibility,deferOuter,camera,dt}){
+  this.loadingVisible=false;
   const body=this.view.session.body;
   const viewPolicy=quality+':'+mobile+':'+compatibility;
   if(body!==this.body||viewPolicy!==this.policy||!this.viewStreaming){
@@ -118,6 +119,7 @@ export class SurfaceStream{
    const chunk=this.make(body,x,z);
    this.chunks.set(id,chunk);this.group.add(chunk);active.set(id,chunk);
   }
+  this.loadingVisible=!!pending[builds]?.visible;
   let sceneryUploads=constrained?(builds||horizonRebuilt?0:1):3;
   for(const [id,chunk] of active){
    const data=chunk.userData;

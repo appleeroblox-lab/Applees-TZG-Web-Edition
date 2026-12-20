@@ -1,5 +1,5 @@
 {
-  "version": 319,
+  "version": 320,
   "files": [
     "multiplayer.css",
     "multiplayer-network.js",
@@ -584,7 +584,9 @@
     "NewUpdateFile.txt",
     "paint-geometry.js",
     "textures/ixion.webp",
-    "textures/varuna.webp"
+    "textures/varuna.webp",
+    "arrival.webp",
+    "departure.png"
   ],
   "versionedFiles": [
     "multiplayer.css",
@@ -923,7 +925,7 @@
     "flight.js": 199,
     "forestry.js": 182,
     "friends-ui.js": 317,
-    "game.js": 312,
+    "game.js": 320,
     "gif-gallery.js": 96,
     "ground-weather.js": 288,
     "identity-ui.js": 91,
@@ -953,7 +955,7 @@
     "supabase-debug.js": 310,
     "surface-roads.js": 170,
     "surface-sky.js": 200,
-    "surface-streaming.js": 301,
+    "surface-streaming.js": 320,
     "surface-view.js": 313,
     "surface.js": 199,
     "terrain-detail.js": 286,
@@ -1038,9 +1040,9 @@
     "vendor/html2canvas.LICENSE": 102,
     "game-screenshot.js": 200,
     "vendor/html2canvas.min.js": 102,
-    "update-logs.js": 319,
+    "update-logs.js": 320,
     "legacy-ui.js": 102,
-    "update-history.json": 319,
+    "update-history.json": 320,
     "update-logs.css": 103,
     "mobile-notifications.js": 246,
     "free-camera.js": 105,
@@ -1068,9 +1070,9 @@
     "atmospheric-flight.js": 168,
     "graphics-detail.js": 312,
     "ship-flight-effects.js": 309,
-    "planet-transition.js": 195,
+    "planet-transition.js": 320,
     "spherical-atmosphere.js": 168,
-    "body-transition.js": 116,
+    "body-transition.js": 320,
     "distant-terrain.js": 301,
     "atmosphere-profiles.js": 197,
     "globe-raster.js": 168,
@@ -1079,7 +1081,7 @@
     "surface-palette.js": 286,
     "minimap.js": 198,
     "minimap.css": 127,
-    "index.html": 276,
+    "index.html": 320,
     "warp-effects.js": 264,
     "reentry-plume.js": 182,
     "textures/reentry-shine.png": 128,
@@ -1190,12 +1192,14 @@
     "home-world.js": 264,
     "panel-drag.js": 269,
     "paint-gradient.js": 263,
-    "runtime-versions.js": 319,
-    "NewUpdateFile.txt": 319,
+    "runtime-versions.js": 320,
+    "NewUpdateFile.txt": 320,
     "paint-geometry.js": 258,
     "textures/ixion.webp": 286,
-    "textures/varuna.webp": 286
+    "textures/varuna.webp": 286,
+    "arrival.webp": 320,
+    "departure.png": 320
   },
-  "publicReleaseVersion": 319,
-  "clientVersion": "v0.0.319"
+  "publicReleaseVersion": 320,
+  "clientVersion": "v0.0.320"
 }

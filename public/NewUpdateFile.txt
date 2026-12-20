@@ -1,6 +1,4 @@
-v0.0.319
-- Delete Message confirmation now appears above Global Chat and Party & Friends.
-- The emoji picker now opens above Global Chat, Party & Friends and Edit Message.
-- Daily Rewards shows Claimed Today after collection and reopens at 00:00 UTC.
-- Opening or switching party chats no longer flashes Working…
-- Edit Message now opens above Party & Friends and Global Chat.
+v0.0.320
+- See your destination rotate against the Milky Way as you enter a world.
+- Watch the ship head back into space when you leave.
+- Loading screens now follow actual scene readiness.

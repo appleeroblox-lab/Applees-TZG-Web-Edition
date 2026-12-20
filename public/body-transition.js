@@ -83,7 +83,7 @@ export class BodyTransition{
   root.innerHTML='<div class="heading">The Zero Gravity</div><div class="edition">Web Edition</div><div class="status"></div><div class="track"><i></i></div>';
   root.querySelector('.status').textContent=(direction==='enter'?'Entering ':'Leaving ')+body.name+'...';
   document.body.append(root);
-  const job=this.job={root,direction,body};
+  const job=this.job={root,direction,body,started:performance.now()};
   this.images[direction].decode().catch(()=>{}).then(()=>job.artReady=true);
   if(direction==='enter')try{showGlobe(root,body,job)}catch(error){console.warn('Travel preview unavailable',error)}
  }
@@ -91,7 +91,7 @@ export class BodyTransition{
   const job=this.job;
   if(!this.loading)return;
   if((job.direction==='enter')!==surface.active||surface.active&&surface.body!==job.body)return this.dispose();
-  if(!job.artReady)return;
+  if(!job.artReady||performance.now()-job.started<3000)return;
   if(surface.active){
    if(transition.texturePending||transition.cover.phase!=='idle')return;
    if(transition.cover.mode==='ground'&&stream.loadingVisible)return;

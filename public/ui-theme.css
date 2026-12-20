@@ -186,3 +186,7 @@ body.referenceHUD #flightGauge{width:min(210px,calc(100vw - 40px))!important}
 .accountEmailCode{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
 .accountEmailCode label{display:grid;gap:4px;overflow-wrap:anywhere}
 .accountEmailCode input{box-sizing:border-box;width:100%;min-width:0}
+
+/* Text must stay inside its original label while the horizontal offset moves. */
+[data-text-marquee]{overflow:hidden!important;text-overflow:clip!important;scroll-behavior:auto!important;white-space:nowrap!important;text-align:start!important;justify-content:flex-start!important;scrollbar-width:none!important}
+[data-text-marquee]::-webkit-scrollbar{display:none}

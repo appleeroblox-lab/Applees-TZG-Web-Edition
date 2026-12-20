@@ -212,7 +212,7 @@ body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) #ru
  width:min(calc(500px * var(--party-menu-scale,.85)),calc(100vw - 24px));
  height:min(calc(410px * var(--party-menu-scale,.85)),calc(100dvh - 70px));
  max-height:calc(100dvh - 70px);max-width:none;container-type:size;
- display:flex;flex-direction:column;border:2px solid #00aaff!important;border-radius:7px!important;
+ display:flex;flex-direction:column;border:2px solid #00aaff!important;border-radius:10px!important;
  background:rgba(0,12,20,.78)!important;box-shadow:0 0 48px rgba(0,170,255,.2);
  color:#fff;font:12px/1.15 'Fredoka One',sans-serif;text-shadow:none;
 }
@@ -243,7 +243,7 @@ body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) #ru
 }
 #homeExperiment #multiplayerLobby.newGuis button.multiplayerClose:not(#brand):not(#chatToggle){
  border:1px solid red!important;background:rgba(255,0,0,.4) url('./icons/close.svg') center/76% no-repeat!important;
- width:auto!important;height:65%!important;max-height:65%!important;min-width:0!important;min-height:0!important;max-width:none!important;
+ width:min(5.7cqw,8cqh)!important;height:min(5.7cqw,8cqh)!important;max-height:65%!important;min-width:0!important;min-height:0!important;max-width:none!important;
  border-radius:10%!important;box-shadow:none!important;
 }
 #multiplayerLobby.newGuis .multiplayerClose>svg{visibility:hidden}
@@ -335,3 +335,7 @@ body.homeExperimentOpen:has(#homeExperiment #multiplayerLobby:not([hidden])) #ru
 #multiplayerLobby.newGuis>footer::after{right:2%}
 #homeExperiment #multiplayerLobby.newGuis>footer button:not(#brand):not(#chatToggle){width:35%;height:77%;justify-self:center;z-index:1;font-size:clamp(12px,4cqw,20px)}
 #multiplayerLobby.newGuis>footer button img{display:none}
+
+#multiplayerLobby.newGuis .TotalPlayersText{min-width:0;overflow:hidden;white-space:nowrap}
+#multiplayerLobby.newGuis .multiplayerStat>span:last-child{overflow:hidden;text-overflow:clip}
+#multiplayerLobby.newGuis .multiplayerToolbar h3{min-width:0;white-space:nowrap;overflow:hidden}

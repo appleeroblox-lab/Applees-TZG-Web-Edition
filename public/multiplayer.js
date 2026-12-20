@@ -28,7 +28,7 @@ function closePanel(element){
 }
 
 export function installMultiplayer({home,account,bodies,pose,enter,leave,model,sky=()=>null,notify,closeSettings=()=>document.getElementById('settingsDialog')?.close(),ready=()=>{},active=()=>true,lifecycle}){
- const style=node('link');style.rel='stylesheet';style.href='./multiplayer.css?v=321.2';document.head.append(style);
+ const style=node('link');style.rel='stylesheet';style.href='./multiplayer.css?v=321.3';document.head.append(style);
  const launch=home.multiplayerButton;
  const menu=node('section',null,'multiplayerPanel');menu.id='multiplayerLobby';menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Multiplayer');
  const icon=(file,cls='')=>{const img=node('img',null,cls);img.src='./icons/'+file;img.alt='';return img};
@@ -62,6 +62,7 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  // directory snapshots are shared by both versions.
  const newGuis=document.getElementById('newGuisExperiment');
  const newGuisKey='tzg-new-guis';
+ const setLabel=(element,value)=>{const text=String(value);if(element.textContent!==text)element.textContent=text};
  if(newGuis){try{newGuis.checked=localStorage.getItem(newGuisKey)==='on'}catch{}}
  const template=document.createElement('template');
  template.id='TemplateServerHeroF';
@@ -248,31 +249,38 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  function renderMenu(){
   const snapshot=network.snapshot,rooms=snapshot?.rooms||[],time=Date.now()+(network.serverOffset||0);
   const playerCount=rooms.reduce((n,r)=>n+r.count,0);
-  online.textContent=playerCount+(playerCount===1?' player online':' players online');
+  setLabel(online,playerCount+(playerCount===1?' player online':' players online'));
   const newer=menu.classList.contains('newGuis');
-  servers.textContent=newer?rooms.length+'/'+(snapshot?.maxRooms||2)+' Active Servers':rooms.length+' / '+(snapshot?.maxRooms||2)+' active servers';
+  setLabel(servers,newer?rooms.length+'/'+(snapshot?.maxRooms||2)+' Active Servers':rooms.length+' / '+(snapshot?.maxRooms||2)+' active servers');
   const latency=network.serverPing??network.directoryPing;
-  status.textContent=newer?'Pings: '+(Number.isFinite(latency)?Math.round(latency).toLocaleString('en-US')+' ms':'—'):network.status+(latency===undefined?'':' · '+latency+' ms signaling');
+  setLabel(status,newer?'Pings: '+(Number.isFinite(latency)?Math.round(latency).toLocaleString('en-US')+' ms':'—'):network.status+(latency===undefined?'':' · '+latency+' ms signaling'));
   if(newer)status.title=network.status;else status.removeAttribute('title');
   quick.disabled=busy||!snapshot;
   if(!menu.hidden){
    const scrollTop=list.scrollTop;
    const focusedRoom=list.contains(document.activeElement)?document.activeElement.dataset.roomId:null;
-   list.replaceChildren();
+   // Retain new-UI cards across the one-second timer so name animations
+   // and focus survive updates to time left and player counts.
+   const retained=new Map(newer?[...list.querySelectorAll('.TemplateServerHeroF')].map(card=>[card.querySelector('.JoinBtn').dataset.roomId,card]):[]);
+   if(!newer||!rooms.length)list.replaceChildren();
+   else for(const child of [...list.children])if(!child.classList.contains('TemplateServerHeroF'))child.remove();
    if(!rooms.length)list.append(node('p',snapshot?'No active servers.':'Connecting to server directory…'));
+   let index=0;
    for(const room of rooms){
     if(newer){
-     const card=template.content.firstElementChild.cloneNode(true),join=card.querySelector('.JoinBtn');
-     card.querySelector('.ServerNameText').textContent=room.name;
-     card.querySelector('.TimeLeftText').textContent='Time Left: '+roomTime(room.expires-time).padStart(5,'0');
-     card.querySelector('.HostText').textContent='👑 Host: '+room.host;
-     card.querySelector('.TotalPlayersText').textContent='Players: '+room.count+'/'+room.capacity;
+     const card=retained.get(room.id)||template.content.firstElementChild.cloneNode(true),join=card.querySelector('.JoinBtn');
+     retained.delete(room.id);
+     setLabel(card.querySelector('.ServerNameText'),room.name);
+     setLabel(card.querySelector('.TimeLeftText'),'Time Left: '+roomTime(room.expires-time).padStart(5,'0'));
+     setLabel(card.querySelector('.HostText'),'👑 Host: '+room.host);
+     setLabel(card.querySelector('.TotalPlayersText'),'Players: '+room.count+'/'+room.capacity);
      const places=Object.entries(room.locations||{}).map(([group,count])=>locationName(group,bodies)+' · '+count);
      if(places.length){card.title='Locations (Players): '+places.join(' · ');card.setAttribute('aria-label',room.name+' — '+card.title)}
      join.disabled=busy||room.full||!room.count||room.expires<=time;
      join.dataset.roomId=room.id;
      join.onclick=()=>start('join',room.id);
-     list.append(card);
+     if(list.children[index]!==card)list.insertBefore(card,list.children[index]||null);
+     index++;
      if(focusedRoom===room.id&&!join.disabled)join.focus({preventScroll:true});
      continue;
     }
@@ -293,6 +301,7 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
     if(focusedRoom===room.id&&!join.disabled)join.focus({preventScroll:true});
 
    }
+   for(const card of retained.values())card.remove();
    list.scrollTop=scrollTop;
   }
   renderRoster(time);

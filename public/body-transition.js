@@ -7,11 +7,11 @@ const css = `
 #travelScreen div{position:absolute;left:0;width:100%;animation:travelRise .32s ease-out both}
 #travelScreen .heading{top:40%;margin-top:-.575em;font-size:min(10vmin,11vw,104px);white-space:nowrap}
 #travelScreen .edition{top:calc(40% + min(6.5vmin,7.15vw,68px))}
-#travelScreen .status{bottom:calc(max(4%,env(safe-area-inset-bottom)) + 3.6vmin);font-size:.78em}
+#travelScreen .travelCaption{bottom:calc(max(4%,env(safe-area-inset-bottom)) + 3.6vmin);z-index:2;display:block;color:#fff;font-size:clamp(16px,3.5vmin,32px);text-shadow:0 2px 4px #000,0 0 8px #000,0 0 16px #000}
 #travelScreen .track{bottom:max(4%,env(safe-area-inset-bottom));left:4%;width:92%;height:clamp(3px,.52vmin,6px);overflow:hidden;border-radius:10px;background:#ffffff59;box-shadow:0 1px 5px #0008}
-#travelScreen i{display:block;background:white;width:28%;height:100%;border-radius:inherit;animation:travelRun 2.2s linear infinite}
+#travelScreen .travelFill{display:block;background:white;width:100%;height:100%;border-radius:inherit;transform-origin:left center;transform:scaleX(0);animation:travelFill 3s linear forwards}
 @keyframes travelRise{from{opacity:0;transform:translateY(5vmin)}to{opacity:1;transform:translateY(0)}}
-@keyframes travelRun{from{transform:translateX(-100%) scaleX(.18)}50%{transform:translateX(128.57%) scaleX(1)}to{transform:translateX(357.14%) scaleX(.18)}}
+@keyframes travelFill{to{transform:scaleX(.94)}}
 `;
 
 function showGlobe(root,body,job){
@@ -89,8 +89,8 @@ export class BodyTransition{
   if(!root.animate)return;
   root.id='travelScreen';root.setAttribute('role','status');
   root.style.backgroundImage='url('+art[direction]+')';
-  root.innerHTML='<div class="heading">The Zero Gravity</div><div class="edition">Web Edition</div><div class="status"></div><div class="track"><i></i></div>';
-  root.querySelector('.status').textContent=(direction==='enter'?'Entering ':'Leaving ')+body.name+'...';
+  root.innerHTML='<div class="heading">The Zero Gravity</div><div class="edition">Web Edition</div><div class="travelCaption"></div><div class="track"><i class="travelFill"></i></div>';
+  root.querySelector('.travelCaption').textContent=(direction==='enter'?'Entering ':'Leaving ')+body.name;
   document.body.append(root);
   const job=this.job={root,direction,body,started:performance.now()};
   Promise.resolve(this.images[direction].decode?.()).catch(()=>{}).then(()=>job.artReady=true);
@@ -109,7 +109,8 @@ export class BodyTransition{
    if(key&&cache.enabled&&cache.wanted?.has(key)&&!cache.cache.has(key)&&!cache.failed.has(key))return;
   }
   job.fading=true;
-  const fade=job.root.animate([{opacity:1},{opacity:0}],{duration:440,easing:'ease-in',fill:'forwards'});
+  job.root.querySelector(".travelFill").animate([{transform:"scaleX(.94)"},{transform:"scaleX(1)"}],{duration:180,fill:"forwards"});
+  const fade=job.root.animate([{opacity:1},{opacity:0}],{delay:180,duration:440,easing:'ease-in',fill:'forwards'});
   fade.onfinish=()=>{if(this.job===job)this.dispose()};
  }
  dispose(){

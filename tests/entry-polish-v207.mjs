@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {parseHTML} from 'linkedom';
 import * as T from '../public/vendor/three.module.js';
-import {entryLayout,dragAngle,ENTRY_MAX_ANGLE} from '../public/entry-backdrop.js';
+import {entryLayout,dragAngle,entryCameraStep,ENTRY_MAX_ANGLE} from '../public/entry-backdrop.js';
 import {DeviceGyro,installGyroControls} from '../public/device-gyro.js';
 import {accountGate} from '../public/account-gate.js';
 import {AccountAuthFlow} from '../public/account-auth-flow.js';
@@ -17,6 +17,14 @@ for(const aspect of [.35,.56,1,1.78,2.4,4,8]){
 }
 assert.equal(entryLayout(16/9).earth.diameter,.9);
 assert.deepEqual(dragAngle({x:0,y:0},10000,-10000),{x:ENTRY_MAX_ANGLE,y:-ENTRY_MAX_ANGLE});
+const dragTarget=dragAngle({x:0,y:0},300,-200);
+let cameraOffset=entryCameraStep({x:0,y:0},dragTarget,1/60,true);
+assert(cameraOffset.x>0 && cameraOffset.x<dragTarget.x,'drag eases rather than snapping');
+for(let i=0;i<60;i++)cameraOffset=entryCameraStep(cameraOffset,dragTarget,1/60,true);
+let previous=Math.abs(cameraOffset.x);
+for(let i=0;i<120;i++){cameraOffset=entryCameraStep(cameraOffset,{x:0,y:0},1/60,false);assert(Math.abs(cameraOffset.x)<previous);previous=Math.abs(cameraOffset.x)}
+assert(Math.abs(cameraOffset.x)<.0001 && Math.abs(cameraOffset.y)<.0001,'release restores the original camera');
+
 const {document,window}=parseHTML('<html><body><div id="boot" class="hidden"><h1 class="bootTitle">Loading</h1><div class="bootProgressRow"><div id="sourceProgress"></div><b id="sourcePercent"></b></div><p id="bootStatus"></p><p id="sourceDetail"></p><button id="launchBtn"></button></div><button id="tiltEnable"></button><button id="tiltCalibrate"></button></body></html>');
 Object.assign(globalThis,{window,document,location:{origin:'https://game.test',pathname:'/'}});
 const storage=new Map([['tzg-rules-accepted','2026-11-13']]);window.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};

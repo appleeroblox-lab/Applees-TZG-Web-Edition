@@ -1,4 +1,4 @@
-export const ENTRY_MAX_ANGLE=.095;
+export const ENTRY_MAX_ANGLE=.042;
 
 // Keep the login composition in screen-height units, including very wide displays.
 export function entryLayout(aspect){
@@ -6,14 +6,18 @@ export function entryLayout(aspect){
  return {
   earth:{x:.025+earthDiameter/(2*aspect),y:.50,diameter:earthDiameter},
   moon:{x:1.015,y:.216,diameter:.185},
-  sun:{x:.685,y:.217,diameter:.17},
-  ship:{x:.745,y:.64,width:Math.min(.45*aspect,.86),height:.32}
+  sun:{x:.685,y:.217,diameter:.12},
+  ship:{x:.745,y:.64,width:Math.min(.45*aspect,.92),height:.47}
  };
 }
 export function entryBackdropHost(root){return !root.hidden?root:null}
 export function dragAngle(start,dx,dy){
  const clamp=n=>Math.max(-ENTRY_MAX_ANGLE,Math.min(ENTRY_MAX_ANGLE,n));
- return {x:clamp(start.x+dx*.00065),y:clamp(start.y+dy*.00065)};
+ return {x:clamp(start.x+dx*.00036),y:clamp(start.y+dy*.00036)};
+}
+export function entryCameraStep(current,target,dt,dragging){
+ const ease=1-Math.exp(-(dragging?6:4)*Math.max(0,dt));
+ return {x:current.x+(target.x-current.x)*ease,y:current.y+(target.y-current.y)*ease};
 }
 export function installEntryBackdrop(root){
  if(root.entryBackdropController)return root.entryBackdropController;
@@ -29,7 +33,7 @@ export function installEntryBackdrop(root){
   if(backdrop||pending)return;
   pending=true;
   try{
-   const {createLoginScene}=await import('./login-space-scene.js?v=321.11');
+   const {createLoginScene}=await import('./login-space-scene.js?v=321.12');
    if(!closed&&entryBackdropHost(root))backdrop=createLoginScene(root);
   }catch(error){console.warn('Login space scene unavailable',error)}
   finally{pending=false;}

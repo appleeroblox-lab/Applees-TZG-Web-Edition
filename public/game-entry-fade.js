@@ -13,7 +13,7 @@ export function installGameEntryFade({doc=document,win=window,requestFrame=win.r
   requestFrame(()=>{if(current!==generation)return;requestFrame(()=>{if(current!==generation)return;node.style.opacity='0';node.style.pointerEvents='none';clearTimer(timer);timer=setTimer(()=>{if(current===generation)clear()},ENTRY_FADE_MS)})});
  };
  const authenticatedLoading=()=>doc.body.classList.contains('authenticatedBoot')&&!doc.getElementById('boot')?.classList.contains('hidden');
- const ready=()=>{if(authenticatedLoading()){cancel();return}cover();reveal()};
+ const ready=()=>{if(doc.body.classList.contains('authenticatedBoot')||authenticatedLoading()){cancel();return}cover();reveal()};
  const homeLoading=()=>{if(authenticatedLoading()){cancel();return}cover()};
  const play=()=>{if(doc.querySelector('[data-home-loading]:not([hidden]),.multiplayerLoading:not([hidden])')){cancel();return}cover();reveal()};
  const cancel=()=>{generation++;clear()};

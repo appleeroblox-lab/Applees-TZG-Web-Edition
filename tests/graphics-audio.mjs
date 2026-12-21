@@ -13,6 +13,16 @@ sound.setActive(true);
 sound.ambience(true,'home');await flushAudio();
 const homeLoop=fixture.sources.at(-1);
 assert(homeLoop.loop&&homeLoop.started);
+for(const track of ['home','login']){
+ if(track==='login'){sound.stopAmbience('home');sound.ambience(true,track);await flushAudio()}
+ const loop=fixture.sources.at(-1),stream=sound.streams.get(track),count=fixture.sources.length;
+ sound.setActive(false);assert.equal(sound.context.state,'suspended');assert.equal(sound.streams.get(track),stream);assert(!loop.stopped,'focus loss preserves the music source');
+ for(let i=0;i<20;i++)sound.ambience(false,track);
+ assert.equal(sound.streams.get(track),stream,'inactive frames must not fade out the suspended track');
+ sound.setActive(true);sound.ambience(true,track);await flushAudio();
+ assert.equal(sound.context.state,'running');assert.equal(fixture.sources.length,count,'refocus must not restart the track');assert.equal(sound.streams.get(track),stream);
+ sound.stopAmbience(track);assert(loop.stopped&&!sound.streams.has(track),'leaving the page still releases the track');
+}
 assert.equal(ambienceFile('home'),'./sounds/ambience-home.mp3');
 assert.equal(ambienceFile('login'),'./sounds/ambience-login.mp3');
 sound.stopAmbience('home');

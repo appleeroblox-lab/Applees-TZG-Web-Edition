@@ -17,7 +17,7 @@ function globeAtmosphere(){
  const sunDirection=new T.Vector3(7,8,14).normalize();
  return new T.Mesh(new T.SphereGeometry(ENTRY_ATMOSPHERE_RADIUS,96,64),new T.ShaderMaterial({
   transparent:true,depthWrite:false,side:T.FrontSide,blending:T.NormalBlending,toneMapped:false,
-  uniforms:{sunDirection:{value:sunDirection},skyTint:{value:new T.Color('#679ffb')},planetCenter:{value:new T.Vector3()},planetRadius:{value:1},outerRatio:{value:ENTRY_ATMOSPHERE_RADIUS}},
+  uniforms:{sunDirection:{value:sunDirection},skyTint:{value:new T.Color('#6094ee')},planetCenter:{value:new T.Vector3()},planetRadius:{value:1},outerRatio:{value:ENTRY_ATMOSPHERE_RADIUS}},
   vertexShader:`varying vec3 worldPoint;void main(){worldPoint=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform vec3 sunDirection,skyTint,planetCenter;uniform float planetRadius,outerRatio;varying vec3 worldPoint;
   void main(){
@@ -33,13 +33,13 @@ function globeAtmosphere(){
     vec3 samplePoint=eye+ray*(start+(float(i)+.5)*stepLength);
     float altitude=max(0.,length(samplePoint)-1.);
     float sunlight=smoothstep(0.,.32,dot(normalize(samplePoint),sunDirection));
-    float density=exp(-altitude/.026)*(1.-smoothstep(.06,.08,altitude));
+    float density=exp(-altitude/.014)*(1.-smoothstep(.03,.045,altitude));
     optical+=density*sunlight*stepLength;
    }
-   float opacity=1.-exp(-optical*(surfaceHit?26.:42.));
+   float opacity=1.-exp(-optical*(surfaceHit?18.:30.));
    if(opacity<.002)discard;
    // A sky-blue daylight veil on the disk, stronger blue scattering at its limb.
-   vec3 color=skyTint*(surfaceHit?1.18:1.65);
+   vec3 color=skyTint*(surfaceHit?1.06:1.9);
    gl_FragColor=vec4(color,clamp(opacity,0.,.95));
    #include <colorspace_fragment>
   }`
@@ -182,6 +182,7 @@ export function createLoginScene(root){
    body.mesh.scale.setScalar(r/(key==='sun'?body.mesh.userData.renderRadius:1));
   }
   limb.material.uniforms.planetCenter.value.copy(earth.mesh.position);limb.material.uniforms.planetRadius.value=earth.mesh.scale.x;
+  // Keep the entire ship and exhaust in front of Earth, with identical angular scale.
   place(rig.ship,layout.ship,ENTRY_DEPTHS.ship);shipBase.copy(rig.ship.position);
   const shipHeight=heightAt(ENTRY_DEPTHS.ship),scale=Math.min(layout.ship.width*shipHeight/modelWidth,layout.ship.height*shipHeight/modelHeight);
   rig.ship.scale.setScalar(scale);
@@ -233,7 +234,7 @@ export function createLoginScene(root){
   moon.mesh.rotation.y=.35+elapsed*TAU/110;
   updateStarEffects(sun.mesh,elapsed*.085);
   if(shipReady){
-   rig.ship.position.copy(shipBase);rig.ship.position.y+=Math.sin(elapsed*1.55)*.12;
+   rig.ship.position.copy(shipBase);rig.ship.position.y+=Math.sin(elapsed*1.55)*.12*(camera.position.z-ENTRY_DEPTHS.ship)/17;
    rig.ship.rotation.set(SHIP_POSE.pitch+Math.sin(elapsed*1.1)*.025,SHIP_POSE.yaw+Math.sin(elapsed*.8)*.028,SHIP_POSE.roll+Math.sin(elapsed*1.3)*.02,'YXZ');
    rig.ship.updateMatrixWorld(true);
    for(const [i,flame] of rig.flames.entries()){flame.visible=true;flame.scale.z=1.8+.25*Math.sin(elapsed*19+i*1.7);flame.material.opacity=.55;flame.material.color.setRGB(.65,1,1.35);flame.material.toneMapped=false}

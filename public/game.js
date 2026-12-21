@@ -328,6 +328,10 @@ $('rotateBtn').onclick=$('landscapeBtn').onclick=()=>landscape();$('fullscreenBt
  if(touch)void landscape();
  started=false;paused=false;
  document.body.classList.add('gameplayReady');
+ if(document.body.classList.contains('authenticatedBoot')){
+  $('boot').classList.remove('hidden');$('bootStatus').textContent='Loading Home Page…';
+  $('sourceProgress').style.width='97%';$('sourcePercent').textContent='Preparing · 97%';
+ }
  window.dispatchEvent(new window.Event('tzg-home-loading'));
  try{
   await homeExperiment.open({animate:false});
@@ -337,6 +341,9 @@ $('rotateBtn').onclick=$('landscapeBtn').onclick=()=>landscape();$('fullscreenBt
    if(homeExperiment.active)$('boot').classList.add('hidden');
   }
   updateRotate();
+ }catch(error){
+  $('boot').classList.remove('hidden');$('bootStatus').textContent='Could not load Home Page.';$('sourceDetail').textContent=error?.message||'Reload to retry.';
+  const retry=$('launchBtn');retry.disabled=false;retry.textContent='RETRY';retry.dataset.retry='true';retry.onclick=()=>location.reload();
  }finally{
   window.dispatchEvent(new window.Event('tzg-home-ready'));
  }

@@ -14,3 +14,9 @@ window.Element.prototype.animate=function(frames,options){if(this.classList.cont
 root.dataset.preload='true';const slow=presentation.startLoading();await new Promise(resolve=>setImmediate(resolve));assert(root.hidden);assert(document.body.classList.contains('authenticatedBoot'));assert(!boot.classList.contains('hidden'));assert(!document.getElementById('entryLoadingFade'));releaseTitle();await slow;window.Element.prototype.animate=originalAnimate;root.hidden=false;boot.classList.add('hidden');
 await assert.rejects(presentation.load(async()=>{throw Error('Offline')}),/Offline/);assert(!root.hidden);assert(boot.classList.contains('hidden'));assert(!document.getElementById('entryLoadingFade'));
 console.log('PASS direct loading artwork handoff, slow title timing and offline cleanup without a black overlay.');
+
+// Guest hydration must not reinitialize the bootstrap-owned progress bar or hide it.
+window.__loadingSources=true;document.body.classList.add('authenticatedBoot');boot.classList.remove('hidden');document.getElementById('sourceProgress').style.width='92%';root.hidden=false;
+await presentation.load(async update=>{assert(root.hidden);assert(!boot.classList.contains('hidden'));update(10);assert.equal(document.getElementById('sourceProgress').style.width,'92%')},{guest:true});
+assert(!boot.classList.contains('hidden'));assert.equal(document.getElementById('sourceProgress').style.width,'92%');window.__loadingSources=false;
+console.log('PASS guest bootstrap retains ownership and monotonic progress while account setup runs.');

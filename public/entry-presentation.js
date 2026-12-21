@@ -1,4 +1,3 @@
-import {deviceGyro} from './device-gyro.js?v=207';
 const animate=async(node,frames,options)=>{
  if(!node?.animate)return;
  let timer;
@@ -27,7 +26,7 @@ export function installEntryPresentation(root){
  let loading=false;
  const load=async(task,{guest=false}={})=>{if(loading)return;loading=true;const boot=doc.getElementById('boot'),bar=doc.getElementById('sourceProgress'),text=doc.getElementById('sourcePercent');let previousHidden=root.hidden;const launch=doc.getElementById('launchBtn'),wasDisabled=launch?.disabled;try{if(boot){doc.getElementById('bootStatus').textContent=guest?'Preparing guest flight…':'Signing in…';doc.getElementById('sourceDetail').textContent=guest?'Preparing your ship and world':'Loading your account and saved progress';doc.getElementById('launchBtn').disabled=true}const update=p=>{if(bar)bar.style.width=p+'%';if(text)text.textContent=(p===100?'Ready':'Preparing')+' · '+p+'%'};update(0);await startLoading();await task(update);update(100)}finally{boot?.classList.add('hidden');if(launch)launch.disabled=wasDisabled;root.hidden=previousHidden;loading=false}};
  if(win?.MutationObserver){let visible=false;const observer=new win.MutationObserver(()=>{const next=!root.hidden&&root.dataset.entry==='welcome';if(next&&!visible)welcome();visible=next});observer.observe(root,{attributes:true,attributeFilter:['hidden','data-entry']});}
- if(win?.requestAnimationFrame){import('./entry-backdrop.js?v=207').then(({installEntryBackdrop})=>installEntryBackdrop(root,deviceGyro(win))).catch(()=>{});const intro=doc.getElementById('startupIntro');if(intro&&win.MutationObserver){const watcher=new win.MutationObserver(()=>{if(!intro.isConnected){watcher.disconnect();if(!root.hidden)welcome()}});watcher.observe(doc.body,{childList:true})}else welcome()}
+ if(win?.requestAnimationFrame){import('./entry-backdrop.js?v=207').then(({installEntryBackdrop})=>installEntryBackdrop(root)).catch(()=>{});const intro=doc.getElementById('startupIntro');if(intro&&win.MutationObserver){const watcher=new win.MutationObserver(()=>{if(!intro.isConnected){watcher.disconnect();if(!root.hidden)welcome()}});watcher.observe(doc.body,{childList:true})}else welcome()}
  return root.entryPresentation={welcome,leave,load,revealLoading,startLoading};
 }
 

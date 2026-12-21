@@ -172,3 +172,9 @@ body.referenceHUD #accountGate[data-entry=welcome]>.accountCard{max-height:76px!
  background:transparent;
 }
 #accountGate .accountCard #recoveryCodeResend{text-decoration:underline}
+
+/* Login-only animated space scene. Boot retains its original background. */
+body.referenceHUD #accountGate,#accountGate{background:#02040a url('arrival.webp') center/cover no-repeat!important}
+#accountGate .entryRelease{display:none!important}
+#accountGate .entryBackdropDrag{position:absolute;inset:0;z-index:0;touch-action:none;cursor:grab}
+#accountGate .entryBackdropDrag:active{cursor:grabbing}

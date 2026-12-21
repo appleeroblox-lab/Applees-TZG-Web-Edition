@@ -1,12 +1,14 @@
 export const ENTRY_MAX_ANGLE=.042;
+export const ENTRY_EARTH_GAP=.004,ENTRY_ATMOSPHERE_RADIUS=1.08;
+export const ENTRY_DEPTHS=Object.freeze({earth:0,moon:-24,sun:-1800,ship:7});
 
 // Keep the login composition in screen-height units, including very wide displays.
 export function entryLayout(aspect){
- const earthDiameter=Math.min(.90,aspect*.86);
+ const earthDiameter=Math.min(.94,aspect*.86);
  return {
-  earth:{x:.025+earthDiameter/(2*aspect),y:.50,diameter:earthDiameter},
+  earth:{x:ENTRY_EARTH_GAP+earthDiameter/(2*aspect),y:.50,diameter:earthDiameter},
   moon:{x:1.015,y:.216,diameter:.185},
-  sun:{x:.685,y:.217,diameter:.12},
+  sun:{x:.685,y:.217,diameter:.075},
   ship:{x:.745,y:.64,width:Math.min(.45*aspect,.92),height:.47}
  };
 }
@@ -33,7 +35,7 @@ export function installEntryBackdrop(root){
   if(backdrop||pending)return;
   pending=true;
   try{
-   const {createLoginScene}=await import('./login-space-scene.js?v=321.12');
+   const {createLoginScene}=await import('./login-space-scene.js?v=321.13');
    if(!closed&&entryBackdropHost(root))backdrop=createLoginScene(root);
   }catch(error){console.warn('Login space scene unavailable',error)}
   finally{pending=false;}

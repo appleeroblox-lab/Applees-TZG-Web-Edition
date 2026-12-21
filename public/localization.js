@@ -8,13 +8,32 @@ import {extendCompactTranslations} from './ui-v86-translations.js?v=91';
 extendCompactTranslations(MYANMAR_UI,OFFLINE_UI);
 import {extendPreviewTranslations} from './ui-v87-translations.js?v=91';
 extendPreviewTranslations(MYANMAR_UI,OFFLINE_UI);
-const ROOTS='#homeExperiment,#homeExperimentFade,.homePlayTransition,#travelScreen,#startupIntro,#multiplayerLobby,.awardHud,.achievementToast,.imageViewer,.desktopHelp,#debugWindow,#boot,#rotatePrompt,#fatal,#missionPanel,#navInfo,#toast,#jumpStatus,#warpOverlay,#shipPanel,#shipStatusPanel,#exploreStatus,#exploreControls,#restoreInterface,#location,#launchCountdown,#walkHint,#walkHelp,#wallet,#miningHint,#vitals,#flightGauge,#flightPad,#flightRight,#freeCameraSpeed,#orbitZoom,#earthWeather,.gameSelectionDialog,.voicePlayer,dialog,#touchControls,#flightMode,#mapDialog,#routeDialog,#tourDialog,#placesDialog,#warpConfirmDialog,#targetPanel,#desktopControls,.emojiPicker,#settingsDialog,#helpDialog,#hudDialog,#utilityMenu,#accountGate,#accountDialog,#inventoryDialog,#craftingDialog,#tradeDialog,#friendsPanel,#globalChat,#chatPlayerProfile,#messageEditor,#photoLibrary,#chatPhotoLibrary,#friendsPhotoLibrary,#messagePhotoLibrary,#avatarCropPanel,.chatActionDialog,#gameTop,#walkTouch,#surfacePanel,#gearBar,#bodyReadout,.messageActionPopup';
+const ROOTS='#homeExperiment,#homeExperimentFade,.homePlayTransition,#travelScreen,#startupIntro,#multiplayerLobby,.awardHud,.achievementToast,.imageViewer,.desktopHelp,#debugWindow,#boot,#rotatePrompt,#fatal,#missionPanel,#beginnerTutorial,#navInfo,#toast,#jumpStatus,#warpOverlay,#shipPanel,#shipStatusPanel,#exploreStatus,#exploreControls,#restoreInterface,#location,#launchCountdown,#walkHint,#walkHelp,#wallet,#miningHint,#vitals,#flightGauge,#flightPad,#flightRight,#freeCameraSpeed,#orbitZoom,#earthWeather,.gameSelectionDialog,.voicePlayer,dialog,#touchControls,#flightMode,#mapDialog,#routeDialog,#tourDialog,#placesDialog,#warpConfirmDialog,#targetPanel,#desktopControls,.emojiPicker,#settingsDialog,#helpDialog,#hudDialog,#utilityMenu,#accountGate,#accountDialog,#inventoryDialog,#craftingDialog,#tradeDialog,#friendsPanel,#globalChat,#chatPlayerProfile,#messageEditor,#photoLibrary,#chatPhotoLibrary,#friendsPhotoLibrary,#messagePhotoLibrary,#avatarCropPanel,.chatActionDialog,#gameTop,#walkTouch,#surfacePanel,#gearBar,#bodyReadout,.messageActionPopup';
 const SKIP='script,style,canvas,svg,code,pre,#retiredControls,input,textarea,[translate=no],.noTranslate,#systemLanguageOpen,#chatLanguageOpen,#entryLanguageOpen,.languageChoiceOptions,.gameSelectTrigger,.homeName,.homeId,.homeBalance,.ServerNameText,.multiplayerRosterIdentity strong,.multiplayerServerDetails h3,.homeIdentity strong,#languageStatus,.chatMessage,.friendMessage,.conversationPreview,.conversationCard strong,.friendCard strong,.friendCard small,.friendCard p,.roomDetailsContent>h3,#chatProfileName,#chatProfileUsername,#chatProfileBio,#chatProfileJoined,#accountHeading,#accountUsernameText,#accountGreeting,#moderationReason,#moderationDate,#accountBalances,#accountUserEmail,#accountUserId,#accountInfoUsername,#accountJoinedDate,#accountInfoJoined,#accountProgressSummary,#accountCurrencySummary,#accountInventoryCount,#accountSessionCount,#accountBlockCount,#accountSecurityDetail .accountSessionRow,#accountDataDetail,#bodyName,#brand,#catalog b,#selection h2,#targetName,.bodyLabel,#targetTitle,#debugTelemetry,#debugLogs,#debugAccountsList,#debugAccountIdentity,#debugAccountHistory,#debugReportsList,#debugMessageLogsList,#selection p,.friendRoomHead h3,.friendRoomHead p,.gifGrid,.voiceTranscript';
 const TITLES=new Set(['The Zero Gravity','The Zero Gravity - Web','THE ZERO GRAVITY · WEB','WEB EDITION','The Zero Gravity – Web']);
 export const LANGUAGE_NAMES={en:{en:'English',my:'Burmese',fr:'French',ja:'Japanese',th:'Thai'},my:{en:'အင်္ဂလိပ်',my:'မြန်မာ',fr:'ပြင်သစ်',ja:'ဂျပန်',th:'ထိုင်း'},fr:{en:'Anglais',my:'Birman',fr:'Français',ja:'Japonais',th:'Thaï'},ja:{en:'英語',my:'ビルマ語',fr:'フランス語',ja:'日本語',th:'タイ語'},th:{en:'อังกฤษ',my:'พม่า',fr:'ฝรั่งเศส',ja:'ญี่ปุ่น',th:'ไทย'}};
 const UI_PREFIXES=['Friends ·','Joined:','Ready ·','Preparing ·','Entering','Leaving','Next reward:','Host ·','Server:'];
-const knownUI=text=>UI_STRINGS.has(text)||UI_PREFIXES.some(prefix=>text.startsWith(prefix+' '));
-export function systemText(text,language='en'){if(TITLES.has(text))return text;const dictionary=language==='my'?MYANMAR_UI:OFFLINE_UI[language];if(!dictionary)return text;if(dictionary[text])return dictionary[text];for(const prefix of UI_PREFIXES)if(text.startsWith(prefix)&&dictionary[prefix])return dictionary[prefix]+text.slice(prefix.length);return text}
+const TRAVEL=/^(Entering|Leaving) (.+?)(\.{3}|…)?$/;
+const DAY=/^Day (\d+)( is ready now\.)?$/;
+const CYCLE=/^(\d+)-Day Cycle$/;
+const STEP=/^Getting started (\d+) \/ (\d+)$/;
+const NUMBERED=/^(\d+\. )(.+)$/;
+const knownUI=text=>UI_STRINGS.has(text)||UI_PREFIXES.some(prefix=>text.startsWith(prefix+' '))||DAY.test(text)||CYCLE.test(text)||STEP.test(text)||UI_STRINGS.has(text.match(NUMBERED)?.[2]);
+export function systemText(text,language='en'){
+ if(TITLES.has(text))return text;
+ const dictionary=language==='my'?MYANMAR_UI:OFFLINE_UI[language];if(!dictionary)return text;
+ if(language==='my'){
+  let match;
+  if(match=text.match(TRAVEL))return match[2]+' '+(match[1]==='Leaving'?'မှထွက်ခွာနေသည်':'သို့ဝင်ရောက်နေသည်')+(match[3]||'');
+  if(match=text.match(DAY))return match[2]?match[1]+' ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။':match[1]+' ရက်';
+  if(match=text.match(CYCLE))return match[1]+' ရက် စက်ဝန်း';
+  if(match=text.match(STEP))return 'စတင်လေ့လာခြင်း '+match[1]+' / '+match[2];
+ }
+ if(Object.hasOwn(dictionary,text))return dictionary[text];
+ const numbered=text.match(NUMBERED);if(numbered&&Object.hasOwn(dictionary,numbered[2]))return numbered[1]+dictionary[numbered[2]];
+ for(const prefix of UI_PREFIXES)if(text.startsWith(prefix+' ')&&dictionary[prefix])return dictionary[prefix]+text.slice(prefix.length);
+ return text;
+}
 const mountedLocales=new WeakMap(),LOGIN_ROOTS='#accountGate,#boot,#startupIntro,#rotatePrompt,#fatal,.loginLanguageChoice,.signupSelection';
 export function installLoginLocalization(root){const controller=installLocalization(root.ownerDocument,{loginOnly:true});controller.bindLogin(root);return controller}
 export function installLocalization(doc,{storage,observe=true,loginOnly=false}={}){

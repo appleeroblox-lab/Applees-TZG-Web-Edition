@@ -15,7 +15,7 @@ export function installGameEntryFade({doc=document,win=window,requestFrame=win.r
  const authenticatedLoading=()=>doc.body.classList.contains('authenticatedBoot')&&!doc.getElementById('boot')?.classList.contains('hidden');
  const ready=()=>{if(authenticatedLoading()){cancel();return}cover();reveal()};
  const homeLoading=()=>{if(authenticatedLoading()){cancel();return}cover()};
- const play=()=>{cover();reveal()};
+ const play=()=>{if(doc.querySelector('[data-home-loading]:not([hidden]),.multiplayerLoading:not([hidden])')){cancel();return}cover();reveal()};
  const cancel=()=>{generation++;clear()};
  const revealHome=()=>{if(overlay)reveal()};
  const resume=()=>{if(!doc.hidden&&revealing&&overlay?.style.opacity==='1')reveal()};

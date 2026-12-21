@@ -35,7 +35,7 @@ export function installEntryBackdrop(root){
   if(backdrop||pending)return;
   pending=true;
   try{
-   const {createLoginScene}=await import('./login-space-scene.js?v=321.13');
+   const {createLoginScene}=await import('./login-space-scene.js?v=321.15');
    if(!closed&&entryBackdropHost(root))backdrop=createLoginScene(root);
   }catch(error){console.warn('Login space scene unavailable',error)}
   finally{pending=false;}

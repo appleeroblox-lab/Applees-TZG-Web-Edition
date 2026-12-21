@@ -206,10 +206,29 @@ export function applyShipPaint(rig,paint,selectedRegion){
 
 }
 
+// Both Home/game handoffs use the same artwork and progress style as departure.
+function startHomeLoading(cover,caption){
+ cover.dataset.homeLoading='';cover.setAttribute('role','status');cover.removeAttribute('aria-hidden');
+ cover.innerHTML='<div class="homeTravelTitle">The Zero Gravity<span>Web Edition</span></div><div class="homeTravelCaption"></div><div class="homeTravelTrack"><i></i></div>';
+ cover.querySelector('.homeTravelCaption').textContent=caption;
+ const fill=cover.querySelector('.homeTravelTrack i');
+ const animateFill=(from,to,duration)=>{try{return fill.animate?.([{transform:`scaleX(${from})`},{transform:`scaleX(${to})`}],{duration,easing:'linear',fill:'forwards'})}catch{return null}};
+ const motion=animateFill(0,.94,3000);
+ const wait=async(animation,timeout)=>{
+  if(document.hidden||!animation?.finished)return;
+  let timer;try{await Promise.race([animation.finished.catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,timeout)})])}finally{clearTimeout(timer)}
+ };
+ return async()=>{
+  // No visual DOM or suspended tab should deadlock the handoff.
+  await wait(motion,3200);motion?.cancel?.();fill.style.transform='scaleX(1)';
+  if(!document.hidden)await wait(animateFill(.94,1,180),430);
+ };
+}
+
 export class HomeExperiment{
  constructor({character,shipRig,setTrailColor=()=>{},trailTips,account=()=>null,accountCustomization=false,economy,backgroundBody=()=>null,worldContext=()=>null,openInventory,closeMenus=()=>{},applyExposure=()=>{},clearInputs=()=>{},notify=()=>{},onPlay=()=>{}}){
   Object.assign(this,{character,shipRig,setTrailColor,trailTips,account,accountCustomization,economy,backgroundBody,worldContext,openInventory,closeMenus,applyExposure,clearInputs,notify,onPlay});this.active=false;this.busy=false;this.customizing=false;this.yaw=0;this.orbit=0;this.pitch=.12;this.distance=5.8;this.smoother=new GyroSmoother();this.cameraTarget=new T.Vector3();this.nextPosition=new T.Vector3();this.nextTarget=new T.Vector3();this.offset=new T.Vector3();this.markerPoint=new T.Vector3();this.ownedCustomizations=new Set();this.shipPaint=accountCustomization?{}:readShipPaint();shipRig?.ready.then(()=>applyShipPaint(shipRig,this.shipPaint));this.setTrailColor(this.shipPaint.trails);this.face=accountCustomization?'Neutral':localStorage.getItem('tzg-character-face')||'Neutral';applyCharacterFace(character,this.face);this.color=accountCustomization?CHARACTER_COLORS[0]:savedCharacterColor();this.characterPaint=accountCustomization?{}:readCharacterPaint();applyCharacterColor(character,this.color,this.characterPaint);
-  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.9';document.head.append(sheet);
+  const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='./home-experiment.css?v=321.15';document.head.append(sheet);
   this.root=document.createElement('section');this.root.id='homeExperiment';this.root.hidden=true;this.root.setAttribute('aria-label','Home Page');
   this.root.innerHTML=`<div class="homeScene" aria-label="Drag to rotate character"></div><div class="homeChrome"><div class="homeTop"><div class="homeBrand"></div><nav class="homeQuick" aria-label="Home menus"></nav></div><div class="homeFunds"><div class="homeBalance" aria-label="Currencies"></div></div><aside class="homeLeft"><button class="homeIdentity" type="button"><strong class="homeName"></strong><span class="homeId"></span></button><nav class="homeLinks" aria-label="Player menus"></nav></aside><aside class="homeNews"><small>Explore our universe</small><h2>Time Travel</h2><p>Discover the Proto Solar System</p><button type="button" data-home="mapBtn">Universe Map →</button></aside><footer class="homeBottom"><button type="button" data-home="chatToggle">Global Chat</button><button type="button" class="homePlay">▶ Play</button><button type="button" class="homeCustomize">Customization</button><button type="button" data-home="mapBtn">Universe Map</button></footer></div><section class="homeCustomization" hidden aria-label="Character customization"><header><h2>Character Customization</h2><button type="button" class="homeCustomClose" aria-label="Close customization">✕</button></header><p>Body Color</p><div class="homeColors" role="group" aria-label="Character colors"></div><p class="homeCustomHint">Drag your character to rotate · Saved on this device</p><div class="homeCustomActions"><button type="button" class="homeReset">Reset</button><button type="button" class="homeSave">Save</button></div></section><div class="homeNotice" role="status"></div>`;
   document.body.append(this.root);this.host=this.root.querySelector('.homeScene');
@@ -999,17 +1018,14 @@ export class HomeExperiment{
  async transition(change){
   if(this.busy)return;
   this.busy=true;this.fade.hidden=false;this.fade.style.pointerEvents='auto';
+  const finish=startHomeLoading(this.fade,'Loading Home Page…');
   try{
    await afterPaint(window);
-   this.fade.classList.add('homeFadeBlack');
-   await new Promise(resolve=>setTimeout(resolve,230));
    await change();
-  }finally{
    await afterPaint(window);
-   this.fade.classList.remove('homeFadeBlack');
-   this.fade.style.pointerEvents='none';
-   await new Promise(resolve=>setTimeout(resolve,230));
-   this.fade.hidden=true;this.busy=false;
+   await finish();
+  }finally{
+   this.fade.hidden=true;this.fade.style.pointerEvents='none';delete this.fade.dataset.homeLoading;this.fade.replaceChildren();this.busy=false;
   }
  }
  async open({animate=true}={}){
@@ -1027,10 +1043,10 @@ export class HomeExperiment{
    this.customizing=false;this.root.classList.remove('homeIsCustomizing');
    this.root.querySelector('.homeCustomization').hidden=true;
    this.gyroOrigin=null;this.smoother.reset();this.last=performance.now();this.loop??=gameLifecycle().frameLoop('home',()=>this.frame(),()=>{this.last=performance.now();this.lastDraw=0});this.loop.start();
+   await afterPaint(window);if(this.active)this.root.classList.add('homeChromeVisible');
   };
   if(animate)await this.transition(enter);
   else{this.busy=true;try{await enter()}finally{this.busy=false}}
-  if(this.active){await afterPaint(window);if(this.active)this.root.classList.add('homeChromeVisible')}
  }
  close(){
   if(!this.active)return;
@@ -1114,7 +1130,6 @@ export class HomeExperiment{
   };
   let overlay;
   try{
-   if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){await handoff();return;}
    overlay=document.createElement('div');overlay.className='homePlayTransition';overlay.style.pointerEvents='none';overlay.setAttribute('aria-hidden','true');
    overlay.innerHTML='<div class="homePlayStage"><div class="homePlayFrames"><div class="homePlayFrameTop"></div><div class="homePlayFrameBottom"></div></div><div class="homePlayTitles"><strong>The Zero Gravity</strong><span>Web Edition</span></div></div><div class="homePlayFlash"></div><div class="homePlayCover"></div>';
    document.body.append(overlay);
@@ -1124,6 +1139,8 @@ export class HomeExperiment{
    const cover=overlay.querySelector('.homePlayCover');
    const [title,edition]=overlay.querySelectorAll('.homePlayTitles > *');
    const [top,bottom]=frames.children;
+   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+   if(reduced){stage.hidden=true;const finish=startHomeLoading(cover,'Loading Game…');cover.style.opacity='1';await handoff();if(!document.hidden)await afterPaint(window);if(!onCovered)await finish();return;}
    const finishers=new Set();
    this.finishPlayAnimations=()=>{for(const finish of [...finishers])finish()};
    const animate=(element,keyframes,duration,easing='cubic-bezier(.22,.61,.36,1)')=>{
@@ -1158,11 +1175,13 @@ export class HomeExperiment{
     animate(stage,[{transform:'translate(0)'},{transform:'translate(4px,-2px)'},{transform:'translate(-3px,2px)'},{transform:'translate(2px,0)'},{transform:'translate(0)'}],180,'linear')
    ]);
    await animate(frames,[{transform:'scale(1)'},{transform:'scale(1.12)'}],220);
-   await animate(cover,[{opacity:1,transform:'scale(.8)'},{opacity:1,transform:'scale(1.01)'}],440);
-   stage.hidden=true;
+   const finish=startHomeLoading(cover,'Loading Game…');
+   await animate(cover,[{opacity:0},{opacity:1}],220);
+   cover.style.opacity='1';stage.hidden=true;
    await handoff();
    if(!document.hidden)await afterPaint(window);
-   await animate(cover,[{opacity:1,transform:'scale(1.01)'},{opacity:0,transform:'scale(1.01)'}],360);
+   if(!onCovered)await finish();
+   await animate(cover,[{opacity:1},{opacity:0}],220);
   }finally{
    if(this.active&&!handedOff&&!onCovered)await handoff();
    overlay?.remove();this.finishPlayAnimations=null;this.playCamera=null;this.skipPlayAnimation=false;chrome.inert=false;

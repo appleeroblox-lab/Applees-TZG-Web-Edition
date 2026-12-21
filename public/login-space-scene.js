@@ -17,7 +17,7 @@ function globeAtmosphere(){
  const sunDirection=new T.Vector3(7,8,14).normalize();
  return new T.Mesh(new T.SphereGeometry(ENTRY_ATMOSPHERE_RADIUS,96,64),new T.ShaderMaterial({
   transparent:true,depthWrite:false,side:T.FrontSide,blending:T.NormalBlending,toneMapped:false,
-  uniforms:{sunDirection:{value:sunDirection},skyTint:{value:new T.Color('#70adfb')},planetCenter:{value:new T.Vector3()},planetRadius:{value:1},outerRatio:{value:ENTRY_ATMOSPHERE_RADIUS}},
+  uniforms:{sunDirection:{value:sunDirection},skyTint:{value:new T.Color('#679ffb')},planetCenter:{value:new T.Vector3()},planetRadius:{value:1},outerRatio:{value:ENTRY_ATMOSPHERE_RADIUS}},
   vertexShader:`varying vec3 worldPoint;void main(){worldPoint=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform vec3 sunDirection,skyTint,planetCenter;uniform float planetRadius,outerRatio;varying vec3 worldPoint;
   void main(){
@@ -33,13 +33,13 @@ function globeAtmosphere(){
     vec3 samplePoint=eye+ray*(start+(float(i)+.5)*stepLength);
     float altitude=max(0.,length(samplePoint)-1.);
     float sunlight=smoothstep(0.,.32,dot(normalize(samplePoint),sunDirection));
-    float density=exp(-altitude/.018)*(1.-smoothstep(.06,.08,altitude));
+    float density=exp(-altitude/.026)*(1.-smoothstep(.06,.08,altitude));
     optical+=density*sunlight*stepLength;
    }
-   float opacity=1.-exp(-optical*(surfaceHit?18.:25.));
+   float opacity=1.-exp(-optical*(surfaceHit?26.:42.));
    if(opacity<.002)discard;
    // A sky-blue daylight veil on the disk, stronger blue scattering at its limb.
-   vec3 color=skyTint*(surfaceHit?1.04:1.28);
+   vec3 color=skyTint*(surfaceHit?1.18:1.65);
    gl_FragColor=vec4(color,clamp(opacity,0.,.95));
    #include <colorspace_fragment>
   }`
@@ -52,7 +52,7 @@ function exhaustRibbon(parent,{width,length,engine=false,phase=0}){
  const count=48,positions=[],uvs=[],indices=[];
  for(let i=0;i<=count;i++){const u=i/count;for(const v of [0,1]){positions.push(0,0,u);uvs.push(u,v)}if(i<count){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}}
  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);
- const material=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false,
+ const material=new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false,
  uniforms:{trailTime:{value:0},trailLength:{value:length},trailWidth:{value:width},phase:{value:phase},engine:{value:engine?1:0}},
  vertexShader:`uniform float trailTime,trailLength,trailWidth,phase,engine;varying vec2 trailUV;void main(){
  float u=uv.x;trailUV=uv;float flow=sin(u*18.-trailTime*4.+phase)*u;
@@ -198,6 +198,8 @@ export function createLoginScene(root){
  rig.ready.then(ok=>{
   if(disposed){disposeTree(rig.ship);return}
   if(!ok)return; // Never reveal the temporary fallback hull.
+  // Write the canopy depth too, so even its glass occludes exhaust ribbons in the login scene.
+  rig.model.traverse(part=>{for(const material of (Array.isArray(part.material)?part.material:[part.material]))if(material){material.depthTest=true;material.depthWrite=true}});
   const savedRotation=rig.ship.rotation.clone();
   rig.ship.position.set(0,0,0);rig.ship.rotation.set(0,0,0);rig.ship.scale.setScalar(1);
   rig.ship.updateMatrixWorld(true);

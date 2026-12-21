@@ -331,7 +331,11 @@ $('rotateBtn').onclick=$('landscapeBtn').onclick=()=>landscape();$('fullscreenBt
  window.dispatchEvent(new window.Event('tzg-home-loading'));
  try{
   await homeExperiment.open({animate:false});
-  if(homeExperiment.active)$('boot').classList.add('hidden');
+  if(homeExperiment.active){
+   $('sourceProgress').style.width='100%';$('sourcePercent').textContent='Ready · 100%';
+   if($('sourceProgress').animate)await new Promise(resolve=>setTimeout(resolve,200));
+   if(homeExperiment.active)$('boot').classList.add('hidden');
+  }
   updateRotate();
  }finally{
   window.dispatchEvent(new window.Event('tzg-home-ready'));

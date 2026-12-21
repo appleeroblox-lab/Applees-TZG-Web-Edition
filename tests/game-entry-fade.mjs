@@ -11,4 +11,7 @@ while(frames.length)frames.shift()();
 assert.equal(document.getElementById('gameEntryFade').style.opacity,'0');
 window.dispatchEvent(new window.Event('tzg-signed-out'));
 assert(!document.getElementById('gameEntryFade'),'sign-out releases the entry cover');
+document.body.classList.add('authenticatedBoot');
+for(const event of ['tzg-ready','tzg-home-loading','tzg-home-ready']){window.dispatchEvent(new window.Event(event));assert(!document.getElementById('gameEntryFade'),'authenticated loading must not be covered by black');assert(!document.getElementById('boot').classList.contains('hidden'));}
+document.getElementById('boot').classList.add('hidden');document.body.classList.remove('authenticatedBoot');
 window.dispatchEvent(new window.Event('tzg-ready'));window.dispatchEvent(new window.Event('tzg-play'));assert.equal(document.querySelectorAll('#gameEntryFade').length,1);while(frames.length)frames.shift()();assert.equal(timers.size,1,'overlapping transitions do not accumulate timers or overlays');fade.dispose();assert.equal(timers.size,0);assert(!document.getElementById('gameEntryFade'));window.dispatchEvent(new window.Event('tzg-play'));assert(!document.getElementById('gameEntryFade'));console.log('PASS ready and Play black fades, render-before-reveal, repeated-trigger replacement, timer cleanup and disposal.');

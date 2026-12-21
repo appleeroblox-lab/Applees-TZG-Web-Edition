@@ -178,3 +178,20 @@ body.referenceHUD #accountGate,#accountGate{background:#02040a url('arrival.webp
 #accountGate .entryRelease{display:none!important}
 #accountGate .entryBackdropDrag{position:absolute;inset:0;z-index:0;touch-action:none;cursor:grab}
 #accountGate .entryBackdropDrag:active{cursor:grabbing}
+
+/* The authenticated boot uses the same departure artwork and bottom track as body travel. */
+body.referenceHUD #boot,#boot{background:#02040a url('departure.png') center/cover no-repeat!important;z-index:340!important;isolation:isolate;text-shadow:0 2px 6px #000,0 0 20px #000}
+body.homeExperimentOpen #boot{z-index:2147483500!important}
+#boot::before{display:none!important}
+body.referenceHUD #boot .bootCard,#boot .bootCard{inset:0!important;max-width:none!important;max-height:none!important;width:100%!important;height:100%!important;transform:none!important}
+body.referenceHUD #boot h1.bootTitle,#boot h1.bootTitle{top:40%!important;left:50%!important;font-size:min(10vmin,11vw,104px)!important;line-height:1.15!important;white-space:nowrap;translate:-50% -50%}
+#boot h1.bootTitle span{display:block;font-size:clamp(15px,3.6vmin,32px)!important;font-weight:400;letter-spacing:normal;line-height:1.15;color:#fff!important;margin-top:.3em}
+#boot .bootProgressRow{left:4%!important;top:auto!important;bottom:max(4%,env(safe-area-inset-bottom));width:92%!important;translate:none!important;height:clamp(3px,.52vmin,6px);transform-origin:left center}
+#boot .bootProgressTrack{width:100%!important;height:100%!important;border:0!important;border-radius:10px!important;background:#ffffff59!important;box-shadow:0 1px 5px #0008!important}
+#boot #sourceProgress{background:#fff!important;border-radius:inherit!important;transition:width .18s linear}
+body.referenceHUD #boot #sourcePercent,#boot #sourcePercent,#boot .loadSpinner,#boot .entryRelease,#boot #rendererNote,#boot #sourceDetail{display:none!important}
+body.referenceHUD #boot #bootStatus,#boot #bootStatus{top:auto!important;bottom:calc(max(4%,env(safe-area-inset-bottom)) + 3.6vmin);left:5%;width:90%;font-size:clamp(16px,3.5vmin,32px)!important;line-height:1.15;color:#fff!important}
+#boot:has(#launchBtn[data-retry=true]) #bootStatus{bottom:22%;font-size:clamp(12px,2.7vmin,24px)!important}
+#boot #launchBtn[data-retry=true]{top:auto!important;bottom:12%}
+
+#boot:has(#launchBtn[data-retry=true]) #sourceDetail{display:block!important;top:auto!important;bottom:17%;font-size:clamp(10px,2vmin,16px)!important}

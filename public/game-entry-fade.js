@@ -12,11 +12,14 @@ export function installGameEntryFade({doc=document,win=window,requestFrame=win.r
   timer=setTimer(()=>{if(current===generation)clear()},ENTRY_FADE_MS+300);
   requestFrame(()=>{if(current!==generation)return;requestFrame(()=>{if(current!==generation)return;node.style.opacity='0';node.style.pointerEvents='none';clearTimer(timer);timer=setTimer(()=>{if(current===generation)clear()},ENTRY_FADE_MS)})});
  };
- const ready=()=>{cover();reveal()};
+ const authenticatedLoading=()=>doc.body.classList.contains('authenticatedBoot')&&!doc.getElementById('boot')?.classList.contains('hidden');
+ const ready=()=>{if(authenticatedLoading()){cancel();return}cover();reveal()};
+ const homeLoading=()=>{if(authenticatedLoading()){cancel();return}cover()};
+ const play=()=>{cover();reveal()};
  const cancel=()=>{generation++;clear()};
  const revealHome=()=>{if(overlay)reveal()};
  const resume=()=>{if(!doc.hidden&&revealing&&overlay?.style.opacity==='1')reveal()};
- const listeners=[['tzg-ready',ready],['tzg-play',ready],['tzg-home-loading',cover],['tzg-home-ready',revealHome],['tzg-signed-out',cancel],['pageshow',resume]];
+ const listeners=[['tzg-ready',ready],['tzg-play',play],['tzg-home-loading',homeLoading],['tzg-home-ready',revealHome],['tzg-signed-out',cancel],['pageshow',resume]];
  const unsubscribe=lifecycle?.subscribe(active=>{if(active)resume()});
  const dispose=()=>{unsubscribe?.();cancel();for(const [event,handler] of listeners)win.removeEventListener(event,handler);win.removeEventListener('pagehide',onPageHide);doc.removeEventListener('visibilitychange',resume)};
  const onPageHide=event=>{if(!event.persisted)dispose()};

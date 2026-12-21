@@ -195,3 +195,9 @@ body.referenceHUD #boot #bootStatus,#boot #bootStatus{top:auto!important;bottom:
 #boot #launchBtn[data-retry=true]{top:auto!important;bottom:12%}
 
 #boot:has(#launchBtn[data-retry=true]) #sourceDetail{display:block!important;top:auto!important;bottom:17%;font-size:clamp(10px,2vmin,16px)!important}
+
+/* Login language selection is independent of game boot and the main login layout. */
+body.referenceHUD #accountGate #entryLanguageOpen,#accountGate #entryLanguageOpen{position:absolute!important;top:max(10px,env(safe-area-inset-top))!important;right:max(12px,env(safe-area-inset-right))!important;left:auto!important;bottom:auto!important;z-index:5;display:flex!important;align-items:center;justify-content:center;gap:5px;min-width:0!important;width:auto!important;height:30px!important;min-height:30px!important;max-width:125px;padding:4px 9px!important;margin:0!important;border:1px solid #d0f0ff!important;border-radius:6px!important;background:#247fadcf!important;color:#fff!important;font-size:11px!important;line-height:1.15;box-shadow:0 2px 7px #00162b60}
+#entryLanguageOpen svg{width:16px;height:16px;flex:none}
+#entryLanguageOpen span{white-space:nowrap}
+body:has(#accountGate:not([hidden])) dialog.loginLanguageChoice[open]{display:block!important;visibility:visible!important}

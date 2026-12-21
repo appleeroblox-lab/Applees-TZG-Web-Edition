@@ -194,5 +194,45 @@ Free camera · 100 RC|လွတ်လပ်ကင်မရာ · 100 RC|Caméra 
 Ultra|အလွန်မြင့်|Ultra|ウルトラ|สูงมาก
 Ultra+|အလွန်မြင့်+|Ultra+|ウルトラ+|สูงมาก+
 Ultra Extreme|အထူးအလွန်မြင့်|Ultra extrême|ウルトラエクストリーム|สูงพิเศษ
-Ultra Extreme+|အထူးအလွန်မြင့်+|Ultra extrême+|ウルトラエクストリーム+|สูงพิเศษ+`;
+Ultra Extreme+|အထူးအလွန်မြင့်+|Ultra extrême+|ウルトラエクストリーム+|สูงพิเศษ+
+Continue with Google|Google ဖြင့် ဆက်ဝင်ရန်|Continuer avec Google|Googleで続行|ดำเนินการต่อด้วย Google
+Sign in with Email or Username|အီးမေးလ် သို့မဟုတ် အသုံးပြုသူအမည်ဖြင့် ဝင်ရန်|Se connecter par e-mail ou nom d’utilisateur|メールまたはユーザー名でログイン|เข้าสู่ระบบด้วยอีเมลหรือชื่อผู้ใช้
+Create an account|အကောင့်အသစ် ဖွင့်ရန်|Créer un compte|アカウントを作成|สร้างบัญชี
+Play as Guest|ဧည့်သည်အဖြစ် ကစားရန်|Jouer en invité|ゲストとしてプレイ|เล่นแบบผู้เยี่ยมชม
+Close sign-in menu|အကောင့်ဝင် မီနူး ပိတ်ရန်|Fermer la connexion|ログイン画面を閉じる|ปิดเมนูเข้าสู่ระบบ
+Sign in for saved progress, or explore as a guest.|တိုးတက်မှုများ သိမ်းရန် အကောင့်ဝင်ပါ၊ သို့မဟုတ် ဧည့်သည်အဖြစ် စူးစမ်းပါ။|Connectez-vous pour sauvegarder votre progression ou explorez en invité.|進行状況を保存するにはログインするか、ゲストとして探索してください。|เข้าสู่ระบบเพื่อบันทึกความคืบหน้า หรือสำรวจในฐานะผู้เยี่ยมชม
+Profile Image|ကိုယ်ရေး ပရိုဖိုင်ပုံ|Photo de profil|プロフィール画像|รูปโปรไฟล์
+Choose Image|ပုံ ရွေးချယ်ရန်|Choisir une image|画像を選択|เลือกรูปภาพ
+Choose profile image|ပရိုဖိုင်ပုံ ရွေးရန်|Choisir une photo de profil|プロフィール画像を選択|เลือกรูปโปรไฟล์
+Display Name|ပြသမည့်အမည်|Nom d’affichage|表示名|ชื่อที่แสดง
+Verified email|အတည်ပြုပြီး အီးမေးလ်|E-mail vérifié|確認済みメール|อีเมลที่ยืนยันแล้ว
+Email verified|အီးမေးလ် အတည်ပြုပြီး|E-mail vérifié|メール確認済み|ยืนยันอีเมลแล้ว
+Email or Username|အီးမေးလ် သို့မဟုတ် အသုံးပြုသူအမည်|E-mail ou nom d’utilisateur|メールまたはユーザー名|อีเมลหรือชื่อผู้ใช้
+Select your date of birth.|မွေးသက္ကရာဇ် ရွေးချယ်ပါ။|Sélectionnez votre date de naissance.|生年月日を選択してください。|เลือกวันเกิดของคุณ
+Check verification|အတည်ပြုမှု စစ်ဆေးရန်|Vérifier la confirmation|認証を確認|ตรวจสอบการยืนยัน
+Continue|ဆက်လုပ်ရန်|Continuer|続行|ดำเนินการต่อ
+Maybe later|နောက်မှ လုပ်ရန်|Plus tard|後で|ไว้ทีหลัง
+Creating Your Account|အကောင့် ဖန်တီးနေသည်|Création de votre compte|アカウント作成中|กำลังสร้างบัญชีของคุณ
+I have read and agree to the|ဖတ်ရှုပြီး သဘောတူပါသည် -|J’ai lu et j’accepte les|内容を読み、次に同意します：|ฉันได้อ่านและยอมรับ
+rules|စည်းမျဉ်းများ|règles|ルール|กฎ
+Privacy Policy|ကိုယ်ရေးအချက်အလက် မူဝါဒ|Politique de confidentialité|プライバシーポリシー|นโยบายความเป็นส่วนตัว
+Terms of Service|ဝန်ဆောင်မှု စည်းကမ်းချက်များ|Conditions d’utilisation|利用規約|ข้อกำหนดการให้บริการ
+Sign in|အကောင့်ဝင်ရန်|Se connecter|ログイン|เข้าสู่ระบบ
+Signing in…|အကောင့်ဝင်နေသည်…|Connexion…|ログイン中…|กำลังเข้าสู่ระบบ…
+Connecting to your account…|သင့်အကောင့်သို့ ချိတ်ဆက်နေသည်…|Connexion à votre compte…|アカウントに接続中…|กำลังเชื่อมต่อบัญชีของคุณ…
+Please read and accept the rules before continuing.|ဆက်မလုပ်မီ စည်းမျဉ်းများကို ဖတ်ရှုပြီး သဘောတူပါ။|Veuillez lire et accepter les règles avant de continuer.|続行する前にルールを読んで同意してください。|โปรดอ่านและยอมรับกฎก่อนดำเนินการต่อ
+Scroll to the end to accept the rules.|စည်းမျဉ်းများကို သဘောတူရန် အောက်ဆုံးအထိ ဖတ်ပါ။|Faites défiler jusqu’à la fin pour accepter les règles.|ルールに同意するには最後までスクロールしてください。|เลื่อนไปจนสุดเพื่อยอมรับกฎ
+Preparing guest flight…|ဧည့်သည် ခရီးစဉ် ပြင်ဆင်နေသည်…|Préparation du vol invité…|ゲストのフライトを準備中…|กำลังเตรียมเที่ยวบินของผู้เยี่ยมชม…
+Preparing your flight…|သင့်ခရီးစဉ် ပြင်ဆင်နေသည်…|Préparation de votre vol…|フライトを準備中…|กำลังเตรียมเที่ยวบินของคุณ…
+Preparing ·|ပြင်ဆင်နေသည် ·|Préparation ·|準備中 ·|กำลังเตรียม ·
+Checking game files…|ဂိမ်းဖိုင်များ စစ်ဆေးနေသည်…|Vérification des fichiers du jeu…|ゲームファイルを確認中…|กำลังตรวจสอบไฟล์เกม…
+Fetching the latest game manifest|နောက်ဆုံး ဂိမ်းဖိုင်စာရင်း ရယူနေသည်|Récupération du manifeste du jeu|最新のゲームファイル一覧を取得中|กำลังดึงรายการไฟล์เกมล่าสุด
+Loading Home Page…|ပင်မစာမျက်နှာ ဖွင့်နေသည်…|Chargement de l’accueil…|ホームを読み込み中…|กำลังโหลดหน้าหลัก…
+Loading your ship and world|အာကာသယာဉ်နှင့် ကမ္ဘာ ဖွင့်နေသည်|Chargement du vaisseau et du monde|宇宙船とワールドを読み込み中|กำลังโหลดยานและโลกของคุณ
+Preparing your ship and world|အာကာသယာဉ်နှင့် ကမ္ဘာ ပြင်ဆင်နေသည်|Préparation du vaisseau et du monde|宇宙船とワールドを準備中|กำลังเตรียมยานและโลกของคุณ
+Loading your account and saved progress|အကောင့်နှင့် သိမ်းထားသော တိုးတက်မှု ဖွင့်နေသည်|Chargement du compte et de la progression|アカウントと保存データを読み込み中|กำลังโหลดบัญชีและความคืบหน้าที่บันทึกไว้
+Ready. Other assets load as you explore.|အသင့်ဖြစ်ပါပြီ။ စူးစမ်းနေစဉ် အခြားဖိုင်များ ဖွင့်ပါမည်။|Prêt. Les autres ressources seront chargées pendant l’exploration.|準備完了。探索中に他の素材が読み込まれます。|พร้อมแล้ว ทรัพยากรอื่นจะโหลดขณะสำรวจ
+Reload to retry. Your saved progress is kept.|ထပ်ကြိုးစားရန် ပြန်ဖွင့်ပါ။ သိမ်းထားသော တိုးတက်မှု မပျက်ပါ။|Rechargez pour réessayer. Votre progression est conservée.|再読み込みして再試行してください。進行状況は保存されています。|โหลดใหม่เพื่อลองอีกครั้ง ความคืบหน้าที่บันทึกไว้จะไม่หาย
+RETRY|ထပ်ကြိုးစားရန်|RÉESSAYER|再試行|ลองใหม่
+PLAY|ကစားရန်|JOUER|プレイ|เล่น`;
 for(const row of rows.split('\n')){const[s,m,f,j,t]=row.split('|');my[s]=m;other.fr[s]=f;other.ja[s]=j;other.th[s]=t}}

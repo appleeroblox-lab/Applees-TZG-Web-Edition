@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {parseHTML} from 'linkedom';
 import * as T from '../public/vendor/three.module.js';
-import {entryLayout,dragAngle,entryCameraStep,ENTRY_MAX_ANGLE} from '../public/entry-backdrop.js';
+import {entryLayout,dragAngle,entryCameraStep,ENTRY_MAX_ANGLE,ENTRY_EARTH_GAP,ENTRY_DEPTHS} from '../public/entry-backdrop.js';
 import {DeviceGyro,installGyroControls} from '../public/device-gyro.js';
 import {accountGate} from '../public/account-gate.js';
 import {AccountAuthFlow} from '../public/account-auth-flow.js';
@@ -10,12 +10,13 @@ import {acceptRules} from './rules-helper.mjs';
 // Screen-height proportions remain stable, with a safe portrait layout.
 for(const aspect of [.35,.56,1,1.78,2.4,4,8]){
  const layout=entryLayout(aspect);
- assert(Math.abs(layout.earth.x-layout.earth.diameter/(2*aspect)-.025)<1e-8);
- assert(layout.earth.diameter<=.9);
+ assert(Math.abs(layout.earth.x-layout.earth.diameter/(2*aspect)-ENTRY_EARTH_GAP)<1e-8);
+ assert(layout.earth.diameter<=.94);
  assert(layout.ship.width<=aspect*.45);
  assert(layout.moon.x>1);
 }
-assert.equal(entryLayout(16/9).earth.diameter,.9);
+assert.equal(entryLayout(16/9).earth.diameter,.94);
+assert(ENTRY_DEPTHS.sun<-1000 && ENTRY_DEPTHS.sun<ENTRY_DEPTHS.moon*50, "Sun remains at a genuinely distant world-space position");
 assert.deepEqual(dragAngle({x:0,y:0},10000,-10000),{x:ENTRY_MAX_ANGLE,y:-ENTRY_MAX_ANGLE});
 const dragTarget=dragAngle({x:0,y:0},300,-200);
 let cameraOffset=entryCameraStep({x:0,y:0},dragTarget,1/60,true);

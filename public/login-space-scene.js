@@ -2,31 +2,46 @@ import * as T from './vendor/three.module.js';
 import {bodies} from './catalog.js';
 import {makeWorld,makeShip,glow} from './visuals.js';
 import {updateStarEffects} from './star-effects.js';
-import {atmosphereProfile} from './atmosphere-profiles.js?v=119';
-import {entryLayout,dragAngle,entryCameraStep} from './entry-backdrop.js';
+import {configureSkyTexture} from './sky-texture.js?v=194';
+import {entryLayout,dragAngle,entryCameraStep,ENTRY_EARTH_GAP,ENTRY_ATMOSPHERE_RADIUS,ENTRY_DEPTHS} from './entry-backdrop.js';
 import {gameLifecycle} from './game-lifecycle.js?v=290';
 
 const TAU=Math.PI*2;
 const SKY_ART='./textures/milky_way.jpg';
-const SHIP_POSE={pitch:-.12,yaw:-2.12,roll:.43};
+const SHIP_POSE={pitch:-.12,yaw:-2.12,roll:-.43};
 
-// The globe-mode tangent-height scattering shader, adapted to the login planet's
-// actual radius and center. It only illuminates rays outside the solid surface.
-function globeLimb(body){
- const palette=atmosphereProfile(body);
- return new T.Mesh(new T.SphereGeometry(1.045,96,64),new T.ShaderMaterial({
-  transparent:true,depthWrite:false,side:T.BackSide,blending:T.AdditiveBlending,toneMapped:false,
-  uniforms:{sunDirection:{value:new T.Vector3(.62,.55,1).normalize()},limbTint:{value:new T.Color(palette.rim)},horizonTint:{value:new T.Color(palette.air[1])},planetCenter:{value:new T.Vector3()},planetRadius:{value:1}},
-  vertexShader:`varying vec3 worldPoint;
-  void main(){worldPoint=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform vec3 sunDirection,limbTint,horizonTint,planetCenter;uniform float planetRadius;varying vec3 worldPoint;
-  void main(){vec3 ray=normalize(worldPoint-cameraPosition);vec3 center=planetCenter-cameraPosition;float along=dot(center,ray);
-  if(along>0.&&dot(center,center)-along*along<planetRadius*planetRadius)discard;
-  vec3 tangent=cameraPosition+ray*max(0.,along)-planetCenter;float height=max(0.,length(tangent)-planetRadius);
-  vec3 n=normalize(tangent);float rim=exp(-height/(planetRadius*.009));float day=smoothstep(-.2,.35,dot(n,normalize(sunDirection)));
-  vec3 color=mix(limbTint,horizonTint,pow(rim,5.)*.24);float glow=rim*(.14+1.25*day);
-  gl_FragColor=vec4(color*(1.3+1.8*rim),glow);
-  #include <colorspace_fragment>
+// Integrate sunlight through a fixed world-space atmospheric shell. Unlike a
+// silhouette-only rim, the near-side haze also covers the existing Earth map.
+// Night-side samples contribute no reflected atmospheric light.
+function globeAtmosphere(){
+ const sunDirection=new T.Vector3(7,8,14).normalize();
+ return new T.Mesh(new T.SphereGeometry(ENTRY_ATMOSPHERE_RADIUS,96,64),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.FrontSide,blending:T.NormalBlending,toneMapped:false,
+  uniforms:{sunDirection:{value:sunDirection},skyTint:{value:new T.Color('#70adfb')},planetCenter:{value:new T.Vector3()},planetRadius:{value:1},outerRatio:{value:ENTRY_ATMOSPHERE_RADIUS}},
+  vertexShader:`varying vec3 worldPoint;void main(){worldPoint=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 sunDirection,skyTint,planetCenter;uniform float planetRadius,outerRatio;varying vec3 worldPoint;
+  void main(){
+   vec3 ray=normalize(worldPoint-cameraPosition),eye=(cameraPosition-planetCenter)/planetRadius;
+   float along=-dot(eye,ray),impact2=max(0.,dot(eye,eye)-along*along);
+   float outerDisc=outerRatio*outerRatio-impact2;
+   if(outerDisc<=0.)discard;
+   float outerRoot=sqrt(outerDisc),start=max(0.,along-outerRoot),end=along+outerRoot;
+   bool surfaceHit=impact2<1.;
+   if(surfaceHit)end=min(end,along-sqrt(max(0.,1.-impact2)));
+   float span=max(0.,end-start),stepLength=span/12.,optical=0.;
+   for(int i=0;i<12;i++){
+    vec3 samplePoint=eye+ray*(start+(float(i)+.5)*stepLength);
+    float altitude=max(0.,length(samplePoint)-1.);
+    float sunlight=smoothstep(0.,.32,dot(normalize(samplePoint),sunDirection));
+    float density=exp(-altitude/.018)*(1.-smoothstep(.06,.08,altitude));
+    optical+=density*sunlight*stepLength;
+   }
+   float opacity=1.-exp(-optical*(surfaceHit?18.:25.));
+   if(opacity<.002)discard;
+   // A sky-blue daylight veil on the disk, stronger blue scattering at its limb.
+   vec3 color=skyTint*(surfaceHit?1.04:1.28);
+   gl_FragColor=vec4(color,clamp(opacity,0.,.95));
+   #include <colorspace_fragment>
   }`
  }));
 }
@@ -63,17 +78,18 @@ export function createLoginScene(root){
  const mobile=win.matchMedia('(pointer: coarse)').matches;
  const renderer=new T.WebGLRenderer({alpha:false,antialias:!mobile,powerPreference:'low-power'});
  renderer.outputColorSpace=T.SRGBColorSpace;
- renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=1.28;renderer.autoClear=false;
+ renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=1.28;
  const canvas=renderer.domElement;
  canvas.className='entryBackdrop';canvas.setAttribute('aria-hidden','true');
  const hit=doc.createElement('div');hit.className='entryBackdropDrag';hit.setAttribute('aria-hidden','true');
  root.prepend(hit,canvas);
- const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.1,240);
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(45,1,.25,12000);
  camera.position.z=24;
- const skyScene=new T.Scene(),skyCamera=new T.OrthographicCamera(-1,1,1,-1,.1,10);
- skyCamera.position.z=2;
- const sky=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0xffffff,depthWrite:false,toneMapped:false}));
- skyScene.add(sky);
+ // The same perspective camera sees the entire fixed workspace, including
+ // this high-resolution equirectangular Milky Way sky sphere.
+ const sky=new T.Mesh(new T.SphereGeometry(10000,64,40),new T.MeshBasicMaterial({color:0xffffff,side:T.BackSide,depthWrite:false,toneMapped:false}));
+ sky.name='Login world-space Milky Way skybox';sky.position.set(0,0,24);
+ sky.rotation.set(.12,Math.PI*.5,.28,'YXZ');sky.renderOrder=-100;sky.frustumCulled=false;scene.add(sky);
  const light=new T.DirectionalLight(0xfff4de,2.55);
  light.position.set(7,8,14);scene.add(light,new T.AmbientLight(0xcbdfff,1.25));
  const owned=new Set(),loader=new T.TextureLoader();
@@ -119,13 +135,13 @@ export function createLoginScene(root){
  // Replace only Earth's distant-world rim, retaining the existing cloud mesh.
  const oldRim=earth.mesh.children.find(o=>o.material?.isShaderMaterial);
  if(oldRim){earth.mesh.remove(oldRim);oldRim.geometry.dispose();oldRim.material.dispose()}
- const limb=globeLimb(earth.data);earth.mesh.add(limb);
+ const limb=globeAtmosphere();earth.mesh.add(limb);
  if(earth.data.clouds)earth.data.clouds.visible=false;
  // Keep the in-game stellar effects, adding a local luminous corona and hot core.
  sun.mesh.material.color.set(0xfff5cb);
  const corona=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffa72e,transparent:true,opacity:.9,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
  corona.scale.setScalar(sun.mesh.userData.renderRadius*5.8);sun.mesh.add(corona);
- const hotCore=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff4bd,transparent:true,opacity:.94,blending:T.AdditiveBlending,depthWrite:false,depthTest:false,toneMapped:false}));
+ const hotCore=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff4bd,transparent:true,opacity:.94,blending:T.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false}));
  hotCore.scale.setScalar(sun.mesh.userData.renderRadius*2.5);sun.mesh.add(hotCore);
  const rig=makeShip();rig.ship.name='Login SolarFlare';scene.add(rig.ship);
  rig.ship.visible=false;rig.ship.rotation.set(SHIP_POSE.pitch,SHIP_POSE.yaw,SHIP_POSE.roll,'YXZ');
@@ -151,7 +167,7 @@ export function createLoginScene(root){
   if(!w||!h)return;
   camera.aspect=w/h;camera.updateProjectionMatrix();
   const layout=entryLayout(camera.aspect);
-  for(const [body,key,z] of [[earth,'earth',0],[moon,'moon',-24],[sun,'sun',-92]]){
+  for(const [body,key,z] of [[earth,'earth',ENTRY_DEPTHS.earth],[moon,'moon',ENTRY_DEPTHS.moon],[sun,'sun',ENTRY_DEPTHS.sun]]){
    const p=layout[key],height=heightAt(z);
    place(body.mesh,p,z);
    let r=p.diameter*height/2;
@@ -159,23 +175,18 @@ export function createLoginScene(root){
     // Project the sphere's tangent, not its center, to preserve the requested
     // left gap and diameter even for an off-axis perspective camera.
     const depth=camera.position.z-z,tan=Math.tan(T.MathUtils.degToRad(camera.fov/2));
-    const k=p.diameter*tan;r=depth*k/Math.sqrt(1+k*k)/1.045;
-    const left=(2*.025-1)*camera.aspect*tan;
-    body.mesh.position.x=left*depth+r*1.045*Math.sqrt(1+left*left);
+    const k=p.diameter*tan;r=depth*k/Math.sqrt(1+k*k)/ENTRY_ATMOSPHERE_RADIUS;
+    const left=(2*ENTRY_EARTH_GAP-1)*camera.aspect*tan;
+    body.mesh.position.x=left*depth+r*ENTRY_ATMOSPHERE_RADIUS*Math.sqrt(1+left*left);
    }
    body.mesh.scale.setScalar(r/(key==='sun'?body.mesh.userData.renderRadius:1));
   }
   limb.material.uniforms.planetCenter.value.copy(earth.mesh.position);limb.material.uniforms.planetRadius.value=earth.mesh.scale.x;
-  place(rig.ship,layout.ship,7);shipBase.copy(rig.ship.position);
-  const shipHeight=heightAt(7),scale=Math.min(layout.ship.width*shipHeight/modelWidth,layout.ship.height*shipHeight/modelHeight);
+  place(rig.ship,layout.ship,ENTRY_DEPTHS.ship);shipBase.copy(rig.ship.position);
+  const shipHeight=heightAt(ENTRY_DEPTHS.ship),scale=Math.min(layout.ship.width*shipHeight/modelWidth,layout.ship.height*shipHeight/modelHeight);
   rig.ship.scale.setScalar(scale);
   rig.model.position.copy(modelCenter).negate();
   rig.exhaust.position.copy(rig.model.position);
-  // Independent fixed background camera: use the higher-resolution game sky
-  // photograph at its native aspect, with no crop from camera overscan or spin.
-  const a=sky.material.map?.image?.width/sky.material.map?.image?.height||2;
-  skyCamera.left=-camera.aspect;skyCamera.right=camera.aspect;skyCamera.updateProjectionMatrix();
-  sky.scale.set(2.28*Math.max(a,camera.aspect),2.28*Math.max(1,camera.aspect/a),1);
   renderer.setPixelRatio(Math.min(win.devicePixelRatio||1,mobile?1.5:2,2560/w,1440/h));
   renderer.setSize(w,h,false);
   for(const ribbon of ribbons){
@@ -183,7 +194,7 @@ export function createLoginScene(root){
    ribbon.material.uniforms.trailLength.value=ribbon===wingRibbons[0]||ribbon===wingRibbons[1]?Math.max(55,length*1.7):Math.max(36,length*1.1);
   }
  }
- load(SKY_ART,map=>{sky.material.map=map;sky.material.needsUpdate=true;skyReady=true;resize()});
+ load(SKY_ART,map=>{configureSkyTexture(map);sky.material.map=map;sky.material.needsUpdate=true;skyReady=true});
  rig.ready.then(ok=>{
   if(disposed){disposeTree(rig.ship);return}
   if(!ok)return; // Never reveal the temporary fallback hull.
@@ -229,7 +240,7 @@ export function createLoginScene(root){
    for(let i=0;i<points;i++){const p=particles[i],age=(p.phase+elapsed*p.speed)%1,spread=.12+age*.42;positions[i*3]=p.side*.7+p.x*spread;positions[i*3+1]=-.58+p.y*spread;positions[i*3+2]=4.2+age*8;}
    particleGeo.attributes.position.needsUpdate=true;
   }
-  renderer.clear();renderer.render(skyScene,skyCamera);renderer.clearDepth();renderer.render(scene,camera);
+  renderer.render(scene,camera);
   if(!ready&&skyReady&&worldReady===2&&shipReady){ready=true;canvas.classList.add('ready')}
  };
  const loop=gameLifecycle(win,doc).frameLoop('login space scene',render,()=>{last=null;resetDrag()});
@@ -240,7 +251,7 @@ export function createLoginScene(root){
  loop.start();
  return {dispose(){
   if(disposed)return;disposed=true;loop.dispose();resetDrag();win.removeEventListener('resize',resize);
-  disposeTree(skyScene);disposeTree(scene);for(const map of owned)map.dispose();
+  disposeTree(scene);for(const map of owned)map.dispose();
   // Shared model/glow/stellar maps remain valid for the gameplay renderer.
   canvas.removeEventListener('webglcontextlost',contextLost);canvas.removeEventListener('webglcontextrestored',contextRestored);
   renderer.dispose();renderer.forceContextLoss();canvas.remove();hit.remove();

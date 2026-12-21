@@ -1,3 +1,4 @@
-v0.0.321
-- Optional RBXM-inspired multiplayer menu under Settings → Experiments → New Guis (off by default).
-- New server cards, live online/server/ping counts, and Party Chat-sized menu; multiplayer functionality is unchanged.
+v0.0.322
+- Redesigned the login menu background with a real-time animated Earth, Moon, Sun and SolarFlare spaceship.
+- Added Music Unlimited – Space as looping login background music.
+- Replaced Home Page background music with Nastelbom – Space Galaxy Universe Music.

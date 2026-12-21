@@ -3,7 +3,7 @@ import {robloxAssets} from './roblox-assets.js?v=97';
 export const soundAssets={tntFuse:'Beep',ambient1:'Ambient1',ambient2:'Ambient2',ambient3:'Ambient3',countdown:'Beep',boom:'Boom',burn:'Burn',complete:'Complete',currencyAdded:'CurrencyAdded',currencyRemoved:'CurrencyRemoved',dig:'Digged',explosion:'Explosion',launch:'Launch',land:'Lift',pickup:'PickUp',received:'Recieved_v1',stop:'Stop',swing:'Swing',ui:'UIClick',uiClose:'UIClose',uiOpen:'UIOpen',error:'Warn_v1',hit:'normalPickaxeHit',break:'Complete'};
 export const sources={treeCut:'tree-cut',treeFall:'tree-fall',explosion:'tnt-explosion.wav',tntFuse:'countdown',place:'place.wav',delete:'delete.wav',ui:'ui',equip:'equip',swing:'swing',hit:'hit',break:'break',pickup:'pickup',sell:'sell',discover:'discover',warp:'warp',countdown:'countdown',launch:'launch',land:'land',footstep:'footstep',error:'error',boom:'tnt-explosion.wav',burn:'error',complete:'pickup',currencyAdded:'sell',currencyRemoved:'ui',dig:'hit',received:'discover',stop:'ui',uiClose:'ui',uiOpen:'ui'};
 export const ambienceTracks={home:'Home Page music',space:'Space background',spaceDeep:'Other bodies background',day:'Daytime background',night:'Earth night',nightDeep:'Other habitable worlds at night',hazard:'Extreme environment',reentry:'Reentry background'};
-export function ambienceFile(name){if(name==='home')return './sounds/ambience-home.m4a';return './sounds/ambience-'+(name==='reentry'?'hazard':name)+'.ogg'}
+export function ambienceFile(name){if(name==='home'||name==='login')return './sounds/ambience-'+name+'.mp3';return './sounds/ambience-'+(name==='reentry'?'hazard':name)+'.ogg'}
 export const BACKGROUND_GAIN=.2;
 export function ambienceFor(surface,flight){if(flight?.active?.some(b=>b.type==='BLACK HOLE'&&(!flight.system||b.system===flight.system)))return 'hazard';if(!surface?.active)return 'space';const body=surface.body,air=hasAtmosphere(body);if(body?.solid===false&&air)return 'reentry';if((air||hasGlobeMode(body))&&atmosphereAltitude(surface)>=1000)return 'reentry';if(body?.name==='Earth'){const hour=surface.earthEnvironment?.hour??12;return hour>=6&&hour<18?'day':'night'}return 'spaceDeep'}
 export class GameSound{
@@ -34,3 +34,35 @@ export class GameSound{
 }
 
 export function installAudioSettings(sound){const master=document.getElementById('sfxVolume'),section=master?.closest('section');if(!section)return;const heading=section.querySelector('h3');if(heading)heading.textContent='Audio';const rows=(parent,items,store)=>{for(const [key,title]of Object.entries(items)){const label=document.createElement('label'),input=document.createElement('input'),value=document.createElement('output');label.append(document.createTextNode(title+' '));input.type='range';input.min='0';input.max='1';input.step='.05';input.value=store[key]??1;input.setAttribute('aria-label',title+' volume');value.textContent=Math.round(input.value*100)+'%';input.oninput=()=>{store[key]=+input.value;value.textContent=Math.round(input.value*100)+'%';sound.refresh();sound.save()};label.append(input,value);parent.append(label)}};rows(section,{ambience:'Background ambience',effects:'Sound effects',weather:'Rain and thunder',wind:'Airflow',engine:'Ship engine'},sound.mix);const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Individual sound volumes';details.append(summary);rows(details,ambienceTracks,sound.levels);const effects=Object.fromEntries([...new Set([...Object.keys(soundAssets),...Object.keys(sources),'rain','thunder','wind',...['step','jump','land'].flatMap(event=>['grass','sand','snow','water','wood','stone'].map(material=>event+'-'+material))])].filter(key=>!/^ambient[123]$/.test(key)).map(key=>[key,key.replace(/([A-Z])/g,' $1').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase())]));rows(details,effects,sound.levels);section.append(details);}
+
+// The login and game scenes share one Web Audio mixer, rather than a media player.
+const documentSounds=new WeakMap();
+export function getGameSound(doc=globalThis.document){
+ if(!doc)return new GameSound();
+ if(!documentSounds.has(doc))documentSounds.set(doc,new GameSound());
+ return documentSounds.get(doc);
+}
+export function loginMusicVisible(root){return !!root&&!root.hidden&&!root.ownerDocument.hidden&&!root.ownerDocument.getElementById('startupIntro')}
+export function installLoginMusic(root){
+ if(root.loginMusicController)return root.loginMusicController;
+ const doc=root.ownerDocument,win=doc.defaultView;
+ if(!win?.requestAnimationFrame)return null;
+ const sound=getGameSound(doc);let frame=0,disposed=false;
+ const sync=()=>{
+  if(disposed)return;
+  const visible=loginMusicVisible(root);
+  if(!visible){win.cancelAnimationFrame?.(frame);frame=0;sound.stopAmbience('login');return}
+  if(win.navigator?.userActivation?.hasBeenActive&&!sound.unlocked)sound.unlock();
+  if(!frame)frame=win.requestAnimationFrame(tick);
+ };
+ const tick=()=>{frame=0;if(!loginMusicVisible(root)){sync();return}sound.ambience(true,'login');frame=win.requestAnimationFrame(tick)};
+ const unlock=()=>{if(!root.hidden){sound.unlock();sync()}};
+ const observer=win.MutationObserver?new win.MutationObserver(sync):null;
+ observer?.observe(root,{attributes:true,attributeFilter:['hidden']});
+ const intro=doc.getElementById('startupIntro');if(intro)observer?.observe(doc.body,{childList:true});
+ doc.addEventListener('pointerdown',unlock,true);doc.addEventListener('keydown',unlock,true);doc.addEventListener('visibilitychange',sync);
+ const pause=()=>{win.cancelAnimationFrame?.(frame);frame=0;sound.stopAmbience('login')};
+ win.addEventListener('pageshow',sync);win.addEventListener('pagehide',pause);
+ const dispose=()=>{disposed=true;observer?.disconnect();doc.removeEventListener('pointerdown',unlock,true);doc.removeEventListener('keydown',unlock,true);doc.removeEventListener('visibilitychange',sync);win.removeEventListener('pageshow',sync);win.removeEventListener('pagehide',pause);pause()};
+ sync();return root.loginMusicController={dispose};
+}

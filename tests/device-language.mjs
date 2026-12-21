@@ -16,3 +16,27 @@ assert.match(systemText('Ready · Earth / Pad 01','my'),/အသင့်/);
 // Longer built-in descriptions are translated without touching player-generated text.
 for(const language of ['my','fr','ja','th'])for(const message of ['Welcome and account thank-you messages stay forever. Other messages expire 7 days after claiming rewards or after reading if they have no rewards.','With this setting off, your account is deleted after 30 days of inactivity.','Could not load Home Page. Please try again.'])assert.notEqual(systemText(message,language),message);
 const denied={getItem(){return null},setItem(){throw Error('blocked')}};installDeviceSettings(document,denied);assert(!document.getElementById('deviceSettingsStatus').hidden);console.log('PASS: immediate per-device persistence/reload independently of flight state, zero volume, restored handlers, Myanmar UI, English restoration, five offline language choices, private-text exclusion and storage-failure feedback.');
+// Burmese grammar uses the destination/number before the action or unit.
+assert.equal(systemText('Leaving Earth','my'),'Earth မှထွက်ခွာနေသည်');
+assert.equal(systemText('Entering Mars...','my'),'Mars သို့ဝင်ရောက်နေသည်...');
+assert.equal(systemText('Leaving Proto Earth…','my'),'Proto Earth မှထွက်ခွာနေသည်…');
+assert.equal(systemText('Day 7','my'),'7 ရက်');
+assert.equal(systemText('Day 12','my'),'12 ရက်');
+assert.equal(systemText('Day 7 is ready now.','my'),'7 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။');
+assert.equal(systemText('7-Day Cycle','my'),'7 ရက် စက်ဝန်း');
+assert.equal(systemText('1. Respect Other Players','my'),'1. အခြားကစားသူများကို လေးစားခြင်း');
+assert.equal(systemText('Getting started 2 / 8','my'),'စတင်လေ့လာခြင်း 2 / 8');
+assert.equal(systemText('Leaving Earth','fr'),'Départ : Earth');
+const {GAME_RULES}=await import('../public/entry-menu.js');
+for(const [title,lines] of GAME_RULES)for(const line of [title,...lines])assert.notEqual(systemText(line,'my'),line);
+const {ACHIEVEMENTS}=await import('../public/achievement-catalog.js');
+for(const a of ACHIEVEMENTS)for(const label of [a.name,a.requirement,a.category,a.rarity])assert.notEqual(systemText(label,'my'),label);
+{
+ const {document:doc}=make(),root=doc.createElement('section');root.id='beginnerTutorial';
+ root.innerHTML='<p>Leaving Earth</p><p>Day 7</p><p>Getting started 2 / 8</p><p>Welcome, explorer</p><p>1. Respect Other Players</p><span translate="no">Day 7</span>';
+ doc.body.append(root);const controller=installLocalization(doc,{storage,observe:false});controller.setLanguage('my');
+ assert.deepEqual([...root.querySelectorAll('p')].map(x=>x.textContent),['Earth မှထွက်ခွာနေသည်','7 ရက်','စတင်လေ့လာခြင်း 2 / 8','စူးစမ်းလေ့လာသူ ကြိုဆိုပါတယ်','1. အခြားကစားသူများကို လေးစားခြင်း']);
+ assert.equal(root.querySelector('span').textContent,'Day 7');
+ controller.setLanguage('en');assert.deepEqual([...root.querySelectorAll('p')].map(x=>x.textContent),['Leaving Earth','Day 7','Getting started 2 / 8','Welcome, explorer','1. Respect Other Players']);controller.dispose();
+}
+console.log('PASS: natural Burmese travel/day order, all rules and 80 achievement translations, beginner tutorial, protected text and English fallback.');

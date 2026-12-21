@@ -99,7 +99,7 @@ Close announcement inbox|ကြေညာချက်စာပုံး ပိတ
 Rewards|ဆုများ|Récompenses|報酬|รางวัล
 Claiming rewards…|ဆုများ ထုတ်ယူနေသည်…|Récupération des récompenses…|報酬を受領中…|กำลังรับรางวัล…
 EXPLORER SUPPLIES|စူးစမ်းသူ အသုံးအဆောင်များ|PROVISIONS D’EXPLORATION|探検者の物資|เสบียงนักสำรวจ
-7-Day Cycle|၇ ရက်စက်ဝန်း|Cycle de 7 jours|7日間サイクル|รอบ 7 วัน
+7-Day Cycle|7 ရက် စက်ဝန်း|Cycle de 7 jours|7日間サイクル|รอบ 7 วัน
 Resets at 00:00 UTC|00:00 UTC တွင် ပြန်စသည်|Réinitialisation à 00:00 UTC|00:00 UTCにリセット|รีเซ็ตเวลา 00:00 UTC
 ✓ Collected|✓ ထုတ်ယူပြီး|✓ Récupérée|✓ 受取済み|✓ รับแล้ว
 Ready to Claim|ထုတ်ယူရန် အသင့်|Prête à récupérer|受取可能|พร้อมรับ
@@ -173,20 +173,20 @@ Server:|ဆာဗာ:|Serveur :|サーバー:|เซิร์ฟเวอร์:
 Time Left|ကျန်ချိန်|Temps restant|残り時間|เวลาที่เหลือ
 Global Servers|ကမ္ဘာလုံးဆိုင်ရာ ဆာဗာများ|Serveurs mondiaux|グローバルサーバー|เซิร์ฟเวอร์ทั่วโลก
 Sign in to earn and track. Guests can browse only.|ရယူရန်နှင့် ခြေရာခံရန် အကောင့်ဝင်ပါ။ ဧည့်သည်များ ကြည့်ရှုနိုင်ရုံသာ။|Connectez-vous pour obtenir et suivre les succès. Les invités peuvent seulement consulter.|実績の取得と追跡にはログインが必要です。ゲストは閲覧のみ可能です。|เข้าสู่ระบบเพื่อรับและติดตามความสำเร็จ ผู้เยี่ยมชมดูได้เท่านั้น
-Day 1|နေ့ 1|Jour 1|1日目|วันที่ 1
-Day 1 is ready now.|နေ့ 1 ဆုထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 1 est prête.|1日目の報酬を受取可能です。|รางวัลวันที่ 1 พร้อมรับแล้ว
-Day 2|နေ့ 2|Jour 2|2日目|วันที่ 2
-Day 2 is ready now.|နေ့ 2 ဆုထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 2 est prête.|2日目の報酬を受取可能です。|รางวัลวันที่ 2 พร้อมรับแล้ว
-Day 3|နေ့ 3|Jour 3|3日目|วันที่ 3
-Day 3 is ready now.|နေ့ 3 ဆုထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 3 est prête.|3日目の報酬を受取可能です。|รางวัลวันที่ 3 พร้อมรับแล้ว
-Day 4|နေ့ 4|Jour 4|4日目|วันที่ 4
-Day 4 is ready now.|နေ့ 4 ဆုထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 4 est prête.|4日目の報酬を受取可能です。|รางวัลวันที่ 4 พร้อมรับแล้ว
-Day 5|နေ့ 5|Jour 5|5日目|วันที่ 5
-Day 5 is ready now.|နေ့ 5 ဆုထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 5 est prête.|5日目の報酬を受取可能です。|รางวัลวันที่ 5 พร้อมรับแล้ว
-Day 6|နေ့ 6|Jour 6|6日目|วันที่ 6
-Day 6 is ready now.|နေ့ 6 ဆုထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 6 est prête.|6日目の報酬を受取可能です。|รางวัลวันที่ 6 พร้อมรับแล้ว
-Day 7|နေ့ 7|Jour 7|7日目|วันที่ 7
-Day 7 is ready now.|နေ့ 7 ဆုထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 7 est prête.|7日目の報酬を受取可能です。|รางวัลวันที่ 7 พร้อมรับแล้ว
+Day 1|1 ရက်|Jour 1|1日目|วันที่ 1
+Day 1 is ready now.|1 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 1 est prête.|1日目の報酬を受取可能です。|รางวัลวันที่ 1 พร้อมรับแล้ว
+Day 2|2 ရက်|Jour 2|2日目|วันที่ 2
+Day 2 is ready now.|2 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 2 est prête.|2日目の報酬を受取可能です。|รางวัลวันที่ 2 พร้อมรับแล้ว
+Day 3|3 ရက်|Jour 3|3日目|วันที่ 3
+Day 3 is ready now.|3 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 3 est prête.|3日目の報酬を受取可能です。|รางวัลวันที่ 3 พร้อมรับแล้ว
+Day 4|4 ရက်|Jour 4|4日目|วันที่ 4
+Day 4 is ready now.|4 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 4 est prête.|4日目の報酬を受取可能です。|รางวัลวันที่ 4 พร้อมรับแล้ว
+Day 5|5 ရက်|Jour 5|5日目|วันที่ 5
+Day 5 is ready now.|5 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 5 est prête.|5日目の報酬を受取可能です。|รางวัลวันที่ 5 พร้อมรับแล้ว
+Day 6|6 ရက်|Jour 6|6日目|วันที่ 6
+Day 6 is ready now.|6 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 6 est prête.|6日目の報酬を受取可能です。|รางวัลวันที่ 6 พร้อมรับแล้ว
+Day 7|7 ရက်|Jour 7|7日目|วันที่ 7
+Day 7 is ready now.|7 ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။|La récompense du jour 7 est prête.|7日目の報酬を受取可能です。|รางวัลวันที่ 7 พร้อมรับแล้ว
 Add|ထည့်ရန်|Ajouter|追加|เพิ่ม
 Close help|အကူအညီ ပိတ်ရန်|Fermer l’aide|ヘルプを閉じる|ปิดความช่วยเหลือ
 Skip|ကျော်ရန်|Passer|スキップ|ข้าม
@@ -268,4 +268,255 @@ Friends for direct and group chats. The message ⋯ menu contains edit/delete/re
 Loading Game…|ဂိမ်း ဖွင့်နေသည်…|Chargement du jeu…|ゲームを読み込み中…|กำลังโหลดเกม…
 Entering|ဝင်ရောက်နေသည်|Entrée :|進入中：|กำลังเข้าสู่
 Leaving|ထွက်ခွာနေသည်|Départ :|離脱中：|กำลังออกจาก`;
-for(const row of rows.split('\n')){const[s,m,f,j,t]=row.split('|');my[s]=m;other.fr[s]=f;other.ja[s]=j;other.th[s]=t}}
+for(const row of rows.split('\n')){const[s,m,f,j,t]=row.split('|');my[s]=m;other.fr[s]=f;other.ja[s]=j;other.th[s]=t}
+// Burmese-only additions for built-in tutorial, rules, and achievement requirements.
+const burmeseRows=`Respect Other Players|အခြားကစားသူများကို လေးစားခြင်း
+Treat everyone with respect.|လူတိုင်းကို လေးလေးစားစား ဆက်ဆံပါ။
+Harassment, bullying, discrimination, threats, and hate speech are prohibited.|နှောင့်ယှက်ခြင်း၊ အနိုင်ကျင့်ခြင်း၊ ခွဲခြားဆက်ဆံခြင်း၊ ခြိမ်းခြောက်ခြင်းနှင့် အမုန်းစကားပြောခြင်းတို့ကို တားမြစ်ထားသည်။
+Do not intentionally disturb or ruin other players’ experiences.|အခြားကစားသူများ၏ ကစားရသည့်အတွေ့အကြုံကို တမင်မနှောင့်ယှက်ပါနှင့်။
+Chat & Communication|စကားပြောခြင်းနှင့် ဆက်သွယ်ခြင်း
+No spamming, flooding, or excessive repeated messages.|စာများ ဆက်တိုက်အများအပြား ပို့ခြင်းနှင့် ထပ်တလဲလဲ ပို့ခြင်း မပြုရ။
+No inappropriate, sexual, hateful, or extremely offensive content.|မသင့်လျော်သော၊ လိင်ပိုင်းဆိုင်ရာ၊ အမုန်းပွားစေသော သို့မဟုတ် အလွန်စော်ကားသော အကြောင်းအရာများ မပို့ရ။
+Do not advertise unrelated websites, games, or services without permission.|ခွင့်ပြုချက်မရှိဘဲ မသက်ဆိုင်သော ဝက်ဘ်ဆိုက်၊ ဂိမ်း သို့မဟုတ် ဝန်ဆောင်မှုများကို ကြော်ငြာခြင်း မပြုရ။
+Do not share anyone’s private information.|မည်သူ့ကိုမျှ ကိုယ်ရေးကိုယ်တာအချက်အလက်များ မျှဝေခြင်း မပြုရ။
+Impersonating developers, moderators, or other players is prohibited.|ဂိမ်းဖန်တီးသူ၊ ကြီးကြပ်သူ သို့မဟုတ် အခြားကစားသူအဖြစ် ဟန်ဆောင်ခြင်းကို တားမြစ်သည်။
+Cheating & Exploiting|မသမာမှုနှင့် ချို့ယွင်းချက် အသုံးချခြင်း
+Using cheats, exploits, unauthorized scripts, or modified clients to gain unfair advantages is prohibited.|မမျှတသော အသာစီးရယူရန် လိမ်လည်ကစားနည်းများ၊ ချို့ယွင်းချက်များ၊ ခွင့်မပြုထားသော script များ သို့မဟုတ် ပြင်ဆင်ထားသော client များကို အသုံးပြုခြင်း တားမြစ်သည်။
+Do not abuse bugs to duplicate items, currencies, or rewards.|ပစ္စည်း၊ ငွေကြေး သို့မဟုတ် ဆုများ ပွားယူရန် ဂိမ်းချို့ယွင်းချက်များကို အလွဲသုံးစားမပြုရ။
+Report serious vulnerabilities instead of exploiting them.|ပြင်းထန်သော လုံခြုံရေးချို့ယွင်းချက်များကို အသုံးမချဘဲ တိုင်ကြားပါ။
+Accounts & Security|အကောင့်နှင့် လုံခြုံရေး
+You are responsible for keeping your account secure.|သင့်အကောင့် လုံခြုံရေးအတွက် သင်ကိုယ်တိုင် တာဝန်ရှိသည်။
+Do not attempt to access another player’s account.|အခြားကစားသူ၏ အကောင့်ကို ဝင်ရောက်ရန် မကြိုးစားပါနှင့်။
+Account stealing, phishing, and impersonation are prohibited.|အကောင့်ခိုးယူခြင်း၊ လိမ်လည်၍ အချက်အလက်ရယူခြင်းနှင့် အယောင်ဆောင်ခြင်းကို တားမြစ်သည်။
+Do not sell, purchase, or trade game accounts.|ဂိမ်းအကောင့်များကို ရောင်းဝယ်ခြင်း၊ လဲလှယ်ခြင်း မပြုရ။
+Creating alternative accounts to evade bans is prohibited.|ပိတ်ပင်မှုကို ရှောင်လွှဲရန် အခြားအကောင့်များ ဖန်တီးခြင်းကို တားမြစ်သည်။
+Game Economy & Trading|ဂိမ်းငွေကြေးနှင့် ကုန်သွယ်ရေး
+Scamming players during trades is prohibited.|ကုန်သွယ်ရာတွင် ကစားသူများကို လိမ်လည်ခြင်းကို တားမြစ်သည်။
+Do not exploit the FlightPoints, RocketCoin, or GalaxyToken systems.|FlightPoints၊ RocketCoin သို့မဟုတ် GalaxyToken စနစ်များကို အလွဲသုံးစား မပြုရ။
+Using unauthorized methods to generate currencies or items is prohibited.|ခွင့်မပြုထားသော နည်းလမ်းများဖြင့် ငွေကြေး သို့မဟုတ် ပစ္စည်းများ ထုတ်ယူခြင်းကို တားမြစ်သည်။
+Trades must follow the game’s supported trading system.|ဂိမ်းက သတ်မှတ်ထားသော ကုန်သွယ်ရေးစနစ်အတိုင်းသာ ကုန်သွယ်ရမည်။
+Multiplayer & Social Features|ကစားသူအများအပြားနှင့် လူမှုဆက်သွယ်ရေး
+Respect other players in global chat, friendships, and groups.|အများသုံးစကားပြောခန်း၊ သူငယ်ချင်းများနှင့် အဖွဲ့များတွင် အခြားကစားသူများကို လေးစားပါ။
+Do not abuse reports or submit intentionally false accusations.|တိုင်ကြားမှုစနစ်ကို အလွဲသုံးစားမပြုရ၊ မမှန်သောစွပ်စွဲချက်များ တမင်မပို့ရ။
+Do not use social features to harass, threaten, or scam others.|အခြားသူများကို နှောင့်ယှက်ရန်၊ ခြိမ်းခြောက်ရန် သို့မဟုတ် လိမ်လည်ရန် လူမှုဆက်သွယ်ရေးစနစ်ကို မသုံးရ။
+Bugs & Glitches|ဂိမ်းချို့ယွင်းချက်များ
+Report major bugs to the development team.|ကြီးမားသော ဂိမ်းချို့ယွင်းချက်များကို ဖန်တီးရေးအဖွဲ့ထံ တိုင်ကြားပါ။
+Do not intentionally crash, overload, or disrupt game servers.|ဂိမ်းဆာဗာများကို တမင်ပျက်စီးစေခြင်း၊ ဝန်ပိစေခြင်း သို့မဟုတ် နှောင့်ယှက်ခြင်း မပြုရ။
+Exploiting bugs for personal gain may result in penalties.|ကိုယ်ကျိုးအတွက် ချို့ယွင်းချက်များကို အသုံးချပါက ပြစ်ဒဏ်ချမှတ်ခံရနိုင်သည်။
+Moderation & Enforcement|စည်းကမ်းကြီးကြပ်ခြင်းနှင့် အရေးယူခြင်း
+Warning|သတိပေးချက်
+Temporary communication restrictions|ဆက်သွယ်ခွင့် ယာယီကန့်သတ်ခြင်း
+Temporary account suspension|အကောင့် ယာယီပိတ်ခြင်း
+Permanent account ban|အကောင့် အမြဲတမ်းပိတ်ပင်ခြင်း
+Updates & Changes|အပ်ဒိတ်များနှင့် အပြောင်းအလဲများ
+Game rules may be updated as new features are introduced.|လုပ်ဆောင်ချက်အသစ်များ ထည့်သွင်းသည့်အခါ ဂိမ်းစည်းကမ်းများကို ပြင်ဆင်နိုင်သည်။
+Players are expected to follow the latest published rules.|ကစားသူများသည် နောက်ဆုံးထုတ်ပြန်ထားသော စည်းကမ်းများကို လိုက်နာရမည်။
+Continued use of the game after updated rules take effect constitutes acceptance of those rules.|ပြင်ဆင်ထားသောစည်းကမ်းများ အကျိုးသက်ရောက်ပြီးနောက် ဆက်လက်ကစားပါက ထိုစည်းကမ်းများကို သဘောတူသည်ဟု သတ်မှတ်သည်။
+Beginner tutorial|စတင်ကစားသူ လမ်းညွှန်
+Welcome, explorer|စူးစမ်းလေ့လာသူ ကြိုဆိုပါတယ်
+FP means FlightPoints. RC means RocketCoins. Mine and sell resources to fund tools and travel.|FP သည် FlightPoints ဖြစ်ပြီး RC သည် RocketCoins ဖြစ်သည်။ ကိရိယာများနှင့် ခရီးစရိတ်အတွက် သယံဇာတများ တူးဖော်ရောင်းချပါ။
+Fly your ship|အာကာသယာဉ် မောင်းနှင်ခြင်း
+Use Space for thrust, Left Ctrl to slow down, WASD to steer and Q/E to roll. Launch from the pad first.|တွန်းအားပေးရန် Space၊ အရှိန်လျှော့ရန် Left Ctrl၊ ဦးတည်ချက်ပြောင်းရန် WASD နှင့် ယာဉ်လှည့်ရန် Q/E ကို သုံးပါ။ ပထမဆုံး ပစ်လွှတ်စင်မှ ပျံတက်ပါ။
+Tap Launch, use the ship control sticks to steer, then use Thrust and Slower to change speed.|ပျံတက်ရန် နှိပ်ပြီး ထိန်းချုပ်တံများဖြင့် ယာဉ်ကို ဦးတည်ပါ။ ထို့နောက် တွန်းအားနှင့် အရှိန်လျှော့ခလုတ်များဖြင့် အမြန်နှုန်းပြောင်းပါ။
+Use boost|အရှိန်မြှင့်စနစ် သုံးခြင်း
+In space, press B or tap Boost for a short burst. Boost needs time to recharge and is unavailable inside a body.|အာကာသထဲတွင် ခဏတာ အရှိန်မြှင့်ရန် B သို့မဟုတ် အရှိန်မြှင့်ခလုတ်ကို နှိပ်ပါ။ ပြန်အားဖြည့်ရန် အချိန်လိုပြီး ဂြိုဟ်အတွင်း၌ အသုံးမပြုနိုင်ပါ။
+After leaving the atmosphere, tap Boost for a short burst. Wait for it to recharge.|လေထုမှ ထွက်ခွာပြီးနောက် ခဏတာ အရှိန်မြှင့်ရန် အရှိန်မြှင့်ခလုတ်ကို နှိပ်ပါ။ ပြန်အားပြည့်သည်အထိ စောင့်ပါ။
+Find a world and land|ဂြိုဟ်ရှာ၍ ဆင်းသက်ခြင်း
+Open Universe with M, select a destination and approach or warp. Inside a solid world, choose Land for guided descent.|M ဖြင့် စကြဝဠာမြေပုံဖွင့်၍ ခရီးဆုံးနေရာရွေးပြီး ချဉ်းကပ်ပါ သို့မဟုတ် Warp လုပ်ပါ။ မြေပြင်ရှိသော ဂြိုဟ်အတွင်း ဆင်းသက်ရန် ခလုတ်ရွေးပါ။
+Open Universe, choose a destination, then Approach or Warp. Inside a solid world, tap Land.|စကြဝဠာမြေပုံဖွင့်၍ ခရီးဆုံးရွေးပြီး ချဉ်းကပ်ပါ သို့မဟုတ် Warp လုပ်ပါ။ မြေပြင်ရှိသော ဂြိုဟ်အတွင်း ဆင်းသက်ရန် နှိပ်ပါ။
+Mine resources|သယံဇာတ တူးဖော်ခြင်း
+After landing, press F to leave the ship. Equip Pickaxe, walk within 6 m of a mineral and press R or click to mine.|ဆင်းသက်ပြီးနောက် ယာဉ်မှဆင်းရန် F နှိပ်ပါ။ တူးရွင်းတပ်ဆင်၍ သတ္တုနှင့် 6 မီတာအတွင်း ချဉ်းကပ်ပြီး တူးဖော်ရန် R သို့မဟုတ် သတ္တုကို နှိပ်ပါ။
+After landing, tap Leave ship and equip Pickaxe. Walk within 6 m of a mineral and tap it to mine.|ဆင်းသက်ပြီးနောက် ယာဉ်မှဆင်း၍ တူးရွင်းတပ်ဆင်ပါ။ သတ္တုနှင့် 6 မီတာအတွင်း ချဉ်းကပ်ပြီး တူးဖော်ရန် သတ္တုကို နှိပ်ပါ။
+Open your inventory|ပစ္စည်းသိုလှောင်ခန်း ဖွင့်ခြင်း
+Press I while on foot. Select items or use keys 1 to 7 to equip a hotbar slot.|လမ်းလျှောက်နေစဉ် I နှိပ်ပါ။ ပစ္စည်းရွေးပါ သို့မဟုတ် အမြန်သုံးအကန့်မှ တပ်ဆင်ရန် 1 မှ 7 အထိ ခလုတ်များကို သုံးပါ။
+While on foot, tap Inventory. Tap a tool or hotbar slot to equip it.|လမ်းလျှောက်နေစဉ် ပစ္စည်းသိုလှောင်ခန်းကို နှိပ်ပါ။ ကိရိယာ သို့မဟုတ် အမြန်သုံးအကန့်ကို နှိပ်၍ တပ်ဆင်ပါ။
+Craft something|ပစ္စည်းဖန်တီးခြင်း
+Walk to the Crafting Center near the launch pad and press E. Choose a recipe and check its ingredients.|ပစ်လွှတ်စင်အနီးရှိ ပစ္စည်းဖန်တီးရေးဌာနသို့ လျှောက်သွားပြီး E နှိပ်ပါ။ ဖန်တီးနည်းရွေး၍ လိုအပ်သောပစ္စည်းများ စစ်ဆေးပါ။
+Walk to the Crafting Center near the launch pad and tap its prompt. Choose a recipe and check the ingredients.|ပစ်လွှတ်စင်အနီးရှိ ပစ္စည်းဖန်တီးရေးဌာနသို့ လျှောက်သွားပြီး ပြသထားသောခလုတ်ကို နှိပ်ပါ။ ဖန်တီးနည်းရွေး၍ လိုအပ်သောပစ္စည်းများ စစ်ဆေးပါ။
+Sell your resources|သယံဇာတ ရောင်းချခြင်း
+On Earth, walk to Earth Trade and press E. Choose your resources and sell them for FP and RC.|Earth ပေါ်တွင် ကုန်သွယ်ရေးဌာနသို့ လျှောက်သွားပြီး E နှိပ်ပါ။ သယံဇာတများကို ရွေးပြီး FP နှင့် RC ရရှိရန် ရောင်းချပါ။
+On Earth, walk to Earth Trade and tap Sell minerals. Select resources and confirm your sale.|Earth ပေါ်ရှိ ကုန်သွယ်ရေးဌာနသို့ လျှောက်သွားပြီး သတ္တုရောင်းရန် နှိပ်ပါ။ သယံဇာတများ ရွေးချယ်ပြီး ရောင်းချမှုကို အတည်ပြုပါ။
+Skip tutorial|လမ်းညွှန်ကို ကျော်ရန်
+Beginner Tips: On|စတင်ကစားသူ အကြံပြုချက်များ: ဖွင့်ထားသည်
+Beginner Tips: Off|စတင်ကစားသူ အကြံပြုချက်များ: ပိတ်ထားသည်
+Tutorial completed. Completion will sync when you reconnect.|လမ်းညွှန်ပြီးဆုံးပါပြီ။ ပြန်လည်ချိတ်ဆက်သည့်အခါ ရလဒ်ကို သိမ်းဆည်းပါမည်။
+Reconnect to save your tips setting.|အကြံပြုချက် ဆက်တင်ကို သိမ်းရန် ပြန်လည်ချိတ်ဆက်ပါ။
+Your daily reward is ready!|သင့်နေ့စဉ်ဆုကို ထုတ်ယူနိုင်ပါပြီ။
+Flight & Piloting|ပျံသန်းခြင်းနှင့် ယာဉ်မောင်းနှင်ခြင်း
+Warp & Space Travel|Warp နှင့် အာကာသခရီးသွားခြင်း
+Planetary Exploration|ဂြိုဟ်စူးစမ်းလေ့လာခြင်း
+Mining & Resources|တူးဖော်ခြင်းနှင့် သယံဇာတများ
+Crafting & Inventory|ပစ္စည်းဖန်တီးခြင်းနှင့် သိုလှောင်ခန်း
+Economy & Trading|စီးပွားရေးနှင့် ကုန်သွယ်ရေး
+XP & Leveling|XP နှင့် အဆင့်မြှင့်တင်ခြင်း
+Social & Loyalty|လူမှုဆက်သွယ်ရေးနှင့် ပုံမှန်ကစားခြင်း
+First Ignition|ပထမဆုံး စက်နှိုးခြင်း
+Launch a spaceship|အာကာသယာဉ်တစ်စင်း ပျံတက်ပါ
+Atmospheric Flyer|လေထုပျံသန်းသူ
+Fly 100 km in atmospheres|လေထုအတွင်း 100 km ပျံသန်းပါ
+Cloud Surfer|တိမ်တိုက်ဖြတ်သန်းသူ
+Fly 500 km in atmospheres|လေထုအတွင်း 500 km ပျံသန်းပါ
+Reentry Rookie|လေထုပြန်ဝင်သူအသစ်
+Complete 10 atmospheric reentries|လေထုထဲသို့ 10 ကြိမ် ပြန်ဝင်ပါ
+Surface Navigator|မြေပြင်အနီး လမ်းပြသူ
+Fly 250 km below 800 m altitude|အမြင့် 800 m အောက်တွင် 250 km ပျံသန်းပါ
+Landing Expert|ဆင်းသက်ရေးကျွမ်းကျင်သူ
+Complete 100 successful landings|အောင်မြင်စွာ 100 ကြိမ် ဆင်းသက်ပါ
+Reentry Veteran|လေထုပြန်ဝင်ရေး ဝါရင့်သူ
+Complete 250 atmospheric reentries|လေထုထဲသို့ 250 ကြိမ် ပြန်ဝင်ပါ
+Boost Veteran|အရှိန်မြှင့်စနစ် ဝါရင့်သူ
+Accumulate 10 hours of active boost use|အရှိန်မြှင့်စနစ်ကို စုစုပေါင်း 10 နာရီ အသုံးပြုပါ
+Master Pilot|ယာဉ်မောင်းဆရာကြီး
+Accumulate 150 hours of active manual flight|ကိုယ်တိုင် စုစုပေါင်း 150 နာရီ ပျံသန်းပါ
+Eternal Aviator|ထာဝရပျံသန်းသူ
+Accumulate 500 hours of active manual flight|ကိုယ်တိုင် စုစုပေါင်း 500 နာရီ ပျံသန်းပါ
+First Warp|ပထမဆုံး Warp
+Complete your first successful warp|ပထမဆုံး Warp ကို အောင်မြင်စွာ ပြုလုပ်ပါ
+Warp Apprentice|Warp သင်ယူသူ
+Complete 25 successful warps|Warp 25 ကြိမ် အောင်မြင်စွာ ပြုလုပ်ပါ
+Warp Specialist|Warp ကျွမ်းကျင်သူ
+Complete 100 successful warps|Warp 100 ကြိမ် အောင်မြင်စွာ ပြုလုပ်ပါ
+Interstellar Traveler|ကြယ်စနစ်ကူး ခရီးသည်
+Complete 25 interstellar warps|ကြယ်စနစ်ကူး Warp 25 ကြိမ် ပြုလုပ်ပါ
+Warp Commander|Warp တပ်မှူး
+Complete 500 successful warps|Warp 500 ကြိမ် အောင်မြင်စွာ ပြုလုပ်ပါ
+Void Drifter|အာကာသလွင့်မျောသူ
+Spend 24 active hours in deep space|အာကာသအဝေးတွင် 24 နာရီ တက်ကြွစွာ ကစားပါ
+Starway Veteran|ကြယ်လမ်း ဝါရင့်သူ
+Complete 250 interstellar warps|ကြယ်စနစ်ကူး Warp 250 ကြိမ် ပြုလုပ်ပါ
+Warp Legend|Warp ဒဏ္ဍာရီ
+Complete 2500 successful warps|Warp 2500 ကြိမ် အောင်မြင်စွာ ပြုလုပ်ပါ
+Interstellar Master|ကြယ်စနစ်ကူး ဆရာကြီး
+Unlock every public star system|အများသုံး ကြယ်စနစ်အားလုံးကို သော့ဖွင့်ပါ
+Eternal Warp|ထာဝရ Warp
+Complete 10000 successful warps|Warp 10000 ကြိမ် အောင်မြင်စွာ ပြုလုပ်ပါ
+First Landing|ပထမဆုံး ဆင်းသက်ခြင်း
+Land on a planet|ဂြိုဟ်တစ်လုံးပေါ် ဆင်းသက်ပါ
+Moon Walker|လပေါ်လမ်းလျှောက်သူ
+Land on a moon|လတစ်စင်းပေါ် ဆင်းသက်ပါ
+Planet Hopper|ဂြိုဟ်ကူး ခရီးသည်
+Land on 3 unique planets|မတူညီသော ဂြိုဟ် 3 လုံးပေါ် ဆင်းသက်ပါ
+Lunar Tourist|လခရီးသွား
+Land on 5 unique moons|မတူညီသော လ 5 စင်းပေါ် ဆင်းသက်ပါ
+Alien Explorer|ဂြိုဟ်သစ် စူးစမ်းသူ
+Land on an exoplanet|နေအဖွဲ့အစည်းပြင်ပ ဂြိုဟ်တစ်လုံးပေါ် ဆင်းသက်ပါ
+World Surveyor|ဂြိုဟ်များ လေ့လာသူ
+Visit 10 unique landable bodies|ဆင်းသက်နိုင်သော မတူညီသည့် အာကာသကိုယ်ထည် 10 ခုသို့ သွားပါ
+Atmosphere Expert|လေထုကျွမ်းကျင်သူ
+Land on 10 different atmospheric worlds|လေထုရှိသော မတူညီသည့် ဂြိုဟ် 10 လုံးပေါ် ဆင်းသက်ပါ
+System Surveyor|ကြယ်စနစ်လေ့လာသူ
+Visit every landable body in one public system|အများသုံး ကြယ်စနစ်တစ်ခုရှိ ဆင်းသက်နိုင်သော ကိုယ်ထည်အားလုံးသို့ သွားပါ
+Celestial Pathfinder|အာကာသလမ်းရှာသူ
+Visit 30 distinct landable bodies|ဆင်းသက်နိုင်သော မတူညီသည့် အာကာသကိုယ်ထည် 30 ခုသို့ သွားပါ
+Universal Explorer|စကြဝဠာစူးစမ်းသူ
+Visit all public landable bodies|အများသုံး ဆင်းသက်နိုင်သော အာကာသကိုယ်ထည်အားလုံးသို့ သွားပါ
+First Mineral|ပထမဆုံး သတ္တု
+Mine your first resource|သင်၏ ပထမဆုံး သယံဇာတကို တူးဖော်ပါ
+Ore Collector|သတ္တုစုဆောင်းသူ
+Mine 250 resource units|သယံဇာတ 250 ယူနစ် တူးဖော်ပါ
+Miner Apprentice|တူးဖော်ရေး သင်ယူသူ
+Mine 1000 resource units|သယံဇာတ 1000 ယူနစ် တူးဖော်ပါ
+Resource Hunter|သယံဇာတရှာဖွေသူ
+Mine on 5 different celestial bodies|မတူညီသော အာကာသကိုယ်ထည် 5 ခုတွင် တူးဖော်ပါ
+Rare Find|ရှားပါးသတ္တု ရှာဖွေသူ
+Mine 50 rare resource units|ရှားပါးသယံဇာတ 50 ယူနစ် တူးဖော်ပါ
+Industrial Miner|စက်မှုတူးဖော်သူ
+Mine 10000 resource units|သယံဇာတ 10000 ယူနစ် တူးဖော်ပါ
+Interstellar Miner|ကြယ်စနစ်ကူး တူးဖော်သူ
+Mine in 3 different public star systems|မတူညီသော အများသုံး ကြယ်စနစ် 3 ခုတွင် တူးဖော်ပါ
+Mining Tycoon|တူးဖော်ရေး သူဌေး
+Mine 50000 resource units|သယံဇာတ 50000 ယူနစ် တူးဖော်ပါ
+Universal Geologist|စကြဝဠာ ဘူမိဗေဒပညာရှင်
+Collect every currently obtainable mineral type|လက်ရှိရရှိနိုင်သော သတ္တုအမျိုးအစားအားလုံး စုဆောင်းပါ
+Mining Legend|တူးဖော်ရေး ဒဏ္ဍာရီ
+Mine 250000 resource units|သယံဇာတ 250000 ယူနစ် တူးဖော်ပါ
+First Creation|ပထမဆုံး ဖန်တီးမှု
+Craft your first item|ပထမဆုံး ပစ္စည်းကို ဖန်တီးပါ
+Workshop Beginner|အလုပ်ရုံ သင်ယူသူ
+Craft 25 items|ပစ္စည်း 25 ခု ဖန်တီးပါ
+Tool Maker|ကိရိယာဖန်တီးသူ
+Craft 5 distinct tool types|မတူညီသော ကိရိယာ 5 မျိုး ဖန်တီးပါ
+Skilled Crafter|ဖန်တီးရေး ကျွမ်းကျင်သူ
+Craft 100 items|ပစ္စည်း 100 ခု ဖန်တီးပါ
+Self-Sufficient|ကိုယ်တိုင်ရပ်တည်သူ
+Craft 100 items using self-mined materials|ကိုယ်တိုင်တူးဖော်ထားသော ပစ္စည်းများဖြင့် ပစ္စည်း 100 ခု ဖန်တီးပါ
+Production Expert|ထုတ်လုပ်ရေး ကျွမ်းကျင်သူ
+Craft 1000 items|ပစ္စည်း 1000 ခု ဖန်တီးပါ
+Interplanetary Crafter|ဂြိုဟ်ကူး ဖန်တီးသူ
+Craft using resources from 3 planets|ဂြိုဟ် 3 လုံးမှ သယံဇာတများဖြင့် ပစ္စည်းဖန်တီးပါ
+Master Craftsman|ဖန်တီးရေး ဆရာကြီး
+Craft 5000 items|ပစ္စည်း 5000 ခု ဖန်တီးပါ
+Recipe Collector|ဖန်တီးနည်း စုဆောင်းသူ
+Craft every currently available recipe|လက်ရှိရရှိနိုင်သော ဖန်တီးနည်းအားလုံးဖြင့် ပစ္စည်းဖန်တီးပါ
+Creation Legend|ဖန်တီးရေး ဒဏ္ဍာရီ
+Craft 25000 items|ပစ္စည်း 25000 ခု ဖန်တီးပါ
+First Earnings|ပထမဆုံး ဝင်ငွေ
+Earn 100 FP from gameplay|ဂိမ်းကစား၍ 100 FP ရယူပါ
+First RocketCoin|ပထမဆုံး RocketCoin
+Earn 1 RC from gameplay|ဂိမ်းကစား၍ 1 RC ရယူပါ
+First Trade|ပထမဆုံး ကုန်သွယ်မှု
+Complete a legitimate trade|စည်းကမ်းနှင့်အညီ ကုန်သွယ်မှုတစ်ကြိမ် ပြီးမြောက်ပါ
+Space Merchant|အာကာသ ကုန်သည်
+Complete 25 legitimate trades|စည်းကမ်းနှင့်အညီ 25 ကြိမ် ကုန်သွယ်ပါ
+Wealth Builder|ကြွယ်ဝမှု တည်ဆောက်သူ
+Earn 25000 FP from gameplay|ဂိမ်းကစား၍ 25000 FP ရယူပါ
+Trading Expert|ကုန်သွယ်ရေး ကျွမ်းကျင်သူ
+Complete 250 legitimate trades|စည်းကမ်းနှင့်အညီ 250 ကြိမ် ကုန်သွယ်ပါ
+RC Collector|RC စုဆောင်းသူ
+Earn 500 RC from gameplay|ဂိမ်းကစား၍ 500 RC ရယူပါ
+Space Tycoon|အာကာသ သူဌေး
+Earn 250000 FP from gameplay|ဂိမ်းကစား၍ 250000 FP ရယူပါ
+Master Merchant|ကုန်သည် ဆရာကြီး
+Complete 2000 legitimate trades|စည်းကမ်းနှင့်အညီ 2000 ကြိမ် ကုန်သွယ်ပါ
+Economic Legend|စီးပွားရေး ဒဏ္ဍာရီ
+Earn 1000000 FP from gameplay|ဂိမ်းကစား၍ 1000000 FP ရယူပါ
+Newcomer|အသစ်ရောက်လာသူ
+Reach Level 5|အဆင့် 5 သို့ ရောက်ပါ
+Space Traveler|အာကာသ ခရီးသည်
+Reach Level 10|အဆင့် 10 သို့ ရောက်ပါ
+Star Explorer|ကြယ်များ စူးစမ်းသူ
+Reach Level 20|အဆင့် 20 သို့ ရောက်ပါ
+Experienced Voyager|အတွေ့အကြုံရှိ ခရီးသည်
+Reach Level 30|အဆင့် 30 သို့ ရောက်ပါ
+Elite Pilot|ထူးချွန် ယာဉ်မောင်း
+Reach Level 40|အဆင့် 40 သို့ ရောက်ပါ
+Star Commander|ကြယ် တပ်မှူး
+Reach Level 50|အဆင့် 50 သို့ ရောက်ပါ
+Cosmic Veteran|စကြဝဠာ ဝါရင့်သူ
+Reach Level 60|အဆင့် 60 သို့ ရောက်ပါ
+Master Navigator|လမ်းပြ ဆရာကြီး
+Reach Level 75|အဆင့် 75 သို့ ရောက်ပါ
+Universe Veteran|စကြဝဠာ ဝါရင့်ခရီးသည်
+Reach Level 90|အဆင့် 90 သို့ ရောက်ပါ
+Level Master|အဆင့်မြှင့် ဆရာကြီး
+Reach Level 100|အဆင့် 100 သို့ ရောက်ပါ
+First Friend|ပထမဆုံး သူငယ်ချင်း
+Make your first accepted friendship|ပထမဆုံး သူငယ်ချင်းတစ်ဦးနှင့် အပြန်အလှန် လက်ခံပါ
+First Party|ပထမဆုံး အဖွဲ့
+Join or create a party|အဖွဲ့တစ်ခု ဖန်တီးပါ သို့မဟုတ် ပါဝင်ပါ
+Party Explorer|အဖွဲ့လိုက် စူးစမ်းသူ
+Visit 3 planets while in a party|အဖွဲ့နှင့်အတူ ဂြိုဟ် 3 လုံးသို့ သွားပါ
+Returning Astronaut|ပြန်လာသော အာကာသယာဉ်မှူး
+Play on 7 different days|မတူညီသော 7 ရက်တွင် ကစားပါ
+Space Companion|အာကာသ အဖော်
+Spend 10 active hours in parties|အဖွဲ့များနှင့်အတူ 10 နာရီ တက်ကြွစွာ ကစားပါ
+Loyal Explorer|သစ္စာရှိ စူးစမ်းသူ
+Play on 30 different days|မတူညီသော 30 ရက်တွင် ကစားပါ
+Team Voyager|အဖွဲ့လိုက် ခရီးသည်
+Visit 15 different bodies with a party|အဖွဲ့နှင့်အတူ မတူညီသော အာကာသကိုယ်ထည် 15 ခုသို့ သွားပါ
+Community Veteran|အသိုင်းအဝိုင်း ဝါရင့်သူ
+Play on 100 different days|မတူညီသော 100 ရက်တွင် ကစားပါ
+Dedicated Astronaut|စိတ်အားထက်သန်သော အာကာသယာဉ်မှူး
+Play on 365 different days|မတူညီသော 365 ရက်တွင် ကစားပါ
+Community Legend|အသိုင်းအဝိုင်း ဒဏ္ဍာရီ
+Play on 730 different days|မတူညီသော 730 ရက်တွင် ကစားပါ
+Common|သာမန်
+Uncommon|အတွေ့ရနည်း
+Rare|ရှားပါး
+Epic|အထူး
+Legendary|ဒဏ္ဍာရီ
+Mythic|ဒဏ္ဍာရီလာ
+Celestial|ကောင်းကင်ဆိုင်ရာ
+Cosmic|စကြဝဠာဆိုင်ရာ`;
+for(const row of burmeseRows.split('\n')){const [source,value]=row.split('|');my[source]=value}
+}

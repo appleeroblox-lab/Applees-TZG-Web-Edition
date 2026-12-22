@@ -1,3 +1,4 @@
+import { liquidPalette } from './liquid-palette.js'
 import { graphicsPolicy } from '../graphics-policy.js?v=182'
 import { cloudField } from './clouds.js'
 import { terrainMaterial, addTerrainDetail } from '../terrain-detail.js?v=122'
@@ -75,6 +76,7 @@ function roadLighting(boxes) {
   return pools
 }
 function liquid(P) {
+  const palette = liquidPalette(P)
   const mat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -85,7 +87,8 @@ function liquid(P) {
       clock: { value: 0 },
       wind: { value: 1 },
       daylight: { value: 1 },
-      tint: { value: new T.Vector3(...(P.methane ? [0.12, 0.29, 0.31] : [0.05, 0.52, 0.79])) },
+      tint: { value: new T.Vector3(...palette.surface) },
+      horizon: { value: new T.Vector3(...palette.horizon) },
     },
     vertexShader: `
  #include <common>
@@ -99,7 +102,7 @@ function liquid(P) {
     fragmentShader: `
  #include <common>
  #include <logdepthbuf_pars_fragment>
- uniform float limit,clock,wind,daylight; uniform vec3 tint; varying vec3 p;
+ uniform float limit,clock,wind,daylight; uniform vec3 tint,horizon; varying vec3 p;
  void main(){
  #include <logdepthbuf_fragment>
  vec2 delta=p.xz-cameraPosition.xz;
@@ -112,7 +115,7 @@ function liquid(P) {
  float light=pow(max(dot(reflect(-normalize(vec3(.4,.65,-.8)),n),v),0.),46.);
  float f=pow(1.-abs(v.y),3.);
 
- vec3 water=mix(tint,vec3(.51,.76,.92),f)+a*.25;
+ vec3 water=mix(tint,horizon,f)+a*.25;
  gl_FragColor=vec4(water*mix(vec3(.08,.14,.24),vec3(1.),daylight)+light*.85*daylight,(.64+.24*f)*visibility);}`,
   })
   return new T.Mesh(new T.BufferGeometry(), mat)

@@ -64,6 +64,22 @@ for (const b of all) {
     }
   }
   if (world.water) {
+    const {tint,horizon}=world.water.material.uniforms
+    const expected={
+      Earth:[[.05,.52,.79],[.51,.76,.92],0x106785],
+      Titan:[[.49,.34,.045],[.79,.60,.18],0x514010],
+      'Proto Mars':[[.14,.39,.36],[.51,.69,.59],0x184541]
+    }[b.name]
+    assert.deepEqual(tint.value.toArray(),expected[0])
+    assert.deepEqual(horizon.value.toArray(),expected[1])
+    const waterScene=new T.Scene()
+    const original=waterScene.fog=new T.Fog(0xffffff,1,500)
+    const {basinX,basinZ}=session.drift
+    const position=new T.Vector3(basinX,-5,basinZ)
+    while(position.x<basinX+220 && height(position.x,position.z,session.drift)>=-5)position.x+=4
+    assert.ok(height(position.x,position.z,session.drift)<-5)
+    underwater({scene:waterScene,session},{position},()=>assert.equal(waterScene.fog.color.getHex(),expected[2],b.name))
+    assert.equal(waterScene.fog,original)
     wet.push(b.name)
     const plane = world.water.geometry.parameters
     assert.ok(plane.width / 2 >= world.water.material.uniforms.limit.value + 48)

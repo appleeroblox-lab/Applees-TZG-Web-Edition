@@ -1,6 +1,6 @@
 v0.0.323
 - Added New Terrains in Settings → Experiments for single-player exploration.
 - Explore redesigned bases, varied mountains and caves, plus islands and sandy shores on ocean worlds.
-- Swim and dive in water on Earth and Proto Mars or in methane lakes on Titan.
+- Swim and dive in Earth’s blue oceans, Proto Mars’s muted teal water and Titan’s dark golden methane lakes.
 - Reduced repeated tree and mineral checks while walking.
 - Fixed hands staying uneven after swimming, including when switching tools.

@@ -1,3 +1,4 @@
+import { liquidPalette } from './liquid-palette.js'
 import { terrain, savePreference, selectBody } from './state.js'
 import { height, SEA } from './land.js'
 import { surfaceHeight } from '../surface.js?v=170'
@@ -176,7 +177,7 @@ export function underwater(view, camera, render) {
     bg = scene.background,
     sky = view.skyDome,
     visible = sky?.visible
-  const color = p.methane ? 0x24504e : 0x106785
+  const color = liquidPalette(p).fog
   scene.fog = new fog.constructor(color, 0.2, p.methane ? 14 : 29)
   scene.background = scene.fog.color
   if (sky) sky.visible = false

@@ -770,4 +770,160 @@ Mythic|Mythique|ミシック|เทพนิยาย
 Celestial|Céleste|セレスティアル|สวรรค์
 Cosmic|Cosmique|コズミック|จักรวาล`;
 for(const row of localeRows.split('\n')){const [source,fr,ja,th]=row.split('|');other.fr[source]=fr;other.ja[source]=ja;other.th[source]=th}
+
+// Explicit interface sentences from login, rules, chat and photo flows.
+const missingRows=`Read and accept the game rules|ဂိမ်းစည်းကမ်းများကို ဖတ်ပြီး သဘောတူပါ|Lire et accepter les règles du jeu|ゲームのルールを読んで同意する|อ่านและยอมรับกฎเกม
+Privacy and terms|ကိုယ်ရေးအချက်အလက်နှင့် စည်းကမ်းချက်များ|Confidentialité et conditions|プライバシーと利用規約|ความเป็นส่วนตัวและข้อกำหนด
+Violations may result in:|စည်းကမ်းချိုးဖောက်ပါက အောက်ပါအရေးယူမှုများ ခံရနိုင်သည်။|Les infractions peuvent entraîner :|違反した場合、次の処分が科されることがあります。|การฝ่าฝืนอาจส่งผลให้:
+Penalties depend on the severity and frequency of violations. Serious violations may result in an immediate permanent ban.|ပြစ်ဒဏ်များသည် ချိုးဖောက်မှု၏ ပြင်းထန်မှုနှင့် အကြိမ်ရေပေါ် မူတည်သည်။ ပြင်းထန်သော ချိုးဖောက်မှုများအတွက် ချက်ချင်း အမြဲတမ်းပိတ်ပင်ခံရနိုင်သည်။|Les sanctions dépendent de la gravité et de la fréquence des infractions. Une infraction grave peut entraîner un bannissement définitif immédiat.|処分は違反の重大さと頻度によって異なります。重大な違反は即時永久停止となる場合があります。|บทลงโทษขึ้นอยู่กับความรุนแรงและความถี่ของการฝ่าฝืน การฝ่าฝืนร้ายแรงอาจถูกแบนถาวรทันที
+Scroll through the game rules|ဂိမ်းစည်းကမ်းများကို အောက်သို့ဆွဲ၍ ဖတ်ပါ|Faire défiler les règles du jeu|ゲームのルールをスクロールして読む|เลื่อนอ่านกฎเกม
+You have reached the end of the rules.|စည်းကမ်းများ၏ အဆုံးသို့ ရောက်ရှိပါပြီ။|Vous avez atteint la fin des règles.|ルールの最後まで読み進めました。|คุณเลื่อนมาถึงท้ายกฎแล้ว
+By playing The Zero Gravity – Web Edition, you agree to follow these rules to help maintain a safe, friendly, and fair gaming environment.|The Zero Gravity – Web Edition ကို ကစားခြင်းဖြင့် လုံခြုံ၍ ဖော်ရွေမျှတသော ဂိမ်းပတ်ဝန်းကျင်ကို ထိန်းသိမ်းရန် ဤစည်းကမ်းများကို လိုက်နာမည်ဟု သဘောတူပါသည်။|En jouant à The Zero Gravity – Web Edition, vous acceptez de respecter ces règles pour préserver un environnement de jeu sûr, convivial et équitable.|The Zero Gravity – Web Edition をプレイすることで、安全で友好的かつ公平な環境を維持するためにこのルールに従うことに同意します。|เมื่อเล่น The Zero Gravity – Web Edition คุณตกลงปฏิบัติตามกฎเพื่อรักษาสภาพแวดล้อมเกมที่ปลอดภัย เป็นมิตร และยุติธรรม
+By selecting “I have read and agree to the rules,” you acknowledge that you have read and agree to follow these Game Rules.|“စည်းကမ်းများကို ဖတ်ပြီး သဘောတူပါသည်” ကို ရွေးချယ်ခြင်းဖြင့် ဂိမ်းစည်းကမ်းများကို ဖတ်ပြီး လိုက်နာမည်ဟု အတည်ပြုပါသည်။|En sélectionnant « J’ai lu et j’accepte les règles », vous confirmez avoir lu et accepté de respecter les règles du jeu.|「ルールを読み、同意しました」を選択すると、ゲームのルールを読み、従うことに同意したと確認されます。|เมื่อเลือก “ฉันได้อ่านและยอมรับกฎ” คุณยืนยันว่าได้อ่านและตกลงปฏิบัติตามกฎเกมแล้ว
+Game: The Zero Gravity – Web Edition|ဂိမ်း: The Zero Gravity – Web Edition|Jeu : The Zero Gravity – Web Edition|ゲーム：The Zero Gravity – Web Edition|เกม: The Zero Gravity – Web Edition
+Developer: Applee Studios|ဖန်တီးသူ: Applee Studios|Développeur : Applee Studios|開発元：Applee Studios|ผู้พัฒนา: Applee Studios
+Select a conversation|စကားပြောခန်းတစ်ခုကို ရွေးချယ်ပါ|Sélectionnez une conversation|会話を選択してください|เลือกการสนทนา
+Select a conversation to start chatting|စကားစတင်ပြောရန် စကားပြောခန်းတစ်ခုကို ရွေးချယ်ပါ။|Sélectionnez une conversation pour commencer à discuter.|チャットを始めるには会話を選択してください。|เลือกการสนทนาเพื่อเริ่มแชต
+Select a conversation to start chatting.|စကားစတင်ပြောရန် စကားပြောခန်းတစ်ခုကို ရွေးချယ်ပါ။|Sélectionnez une conversation pour commencer à discuter.|チャットを始めるには会話を選択してください。|เลือกการสนทนาเพื่อเริ่มแชต
+Choose a chat on the left or find a player to start a new one.|ဘယ်ဘက်ရှိ စကားပြောခန်းကို ရွေးချယ်ပါ သို့မဟုတ် စကားပြောခန်းအသစ် စတင်ရန် ကစားသူတစ်ဦးကို ရှာပါ။|Choisissez une conversation à gauche ou recherchez un joueur pour en commencer une nouvelle.|左側の会話を選ぶか、プレイヤーを探して新しい会話を始めましょう。|เลือกแชตทางด้านซ้ายหรือค้นหาผู้เล่นเพื่อเริ่มแชตใหม่
+Username or Player ID…|အသုံးပြုသူအမည် သို့မဟုတ် ကစားသူ ID…|Nom d’utilisateur ou ID du joueur…|ユーザー名またはプレイヤーID…|ชื่อผู้ใช้หรือ ID ผู้เล่น…
+Voice recording cancelled while the game was in the background.|ဂိမ်းနောက်ခံတွင် ရှိနေစဉ် အသံသွင်းခြင်းကို ပယ်ဖျက်ခဲ့သည်။|L’enregistrement vocal a été annulé pendant que le jeu était en arrière-plan.|ゲームがバックグラウンドにある間、録音がキャンセルされました。|ยกเลิกการบันทึกเสียงขณะเกมอยู่เบื้องหลัง
+Please retry.|ထပ်မံကြိုးစားပါ။|Veuillez réessayer.|もう一度お試しください。|โปรดลองอีกครั้ง
+Session changed. Reopen Friends.|ချိတ်ဆက်မှု ပြောင်းလဲသွားပါသည်။ သူငယ်ချင်းမီနူးကို ပြန်ဖွင့်ပါ။|La session a changé. Rouvrez le menu Amis.|セッションが変更されました。フレンドを開き直してください。|เซสชันเปลี่ยนแล้ว โปรดเปิดเมนูเพื่อนใหม่
+Friends setup needs the latest SQL migration.|သူငယ်ချင်းစနစ်အတွက် နောက်ဆုံး SQL migration လိုအပ်ပါသည်။|Le système d’amis nécessite la dernière migration SQL.|フレンド機能には最新の SQL マイグレーションが必要です。|ระบบเพื่อนต้องใช้การย้าย SQL ล่าสุด
+Received|လက်ခံရရှိသော|Reçues|受信|ได้รับ
+Sent|ပေးပို့ထားသော|Envoyées|送信済み|ส่งแล้ว
+Conversations|စကားပြောခန်းများ|Conversations|会話一覧|การสนทนา
+Player|ကစားသူ|Joueur|プレイヤー|ผู้เล่น
+Photo|ဓာတ်ပုံ|Photo|写真|รูปภาพ
+Enter a Player ID or at least 2 username characters.|ကစားသူ ID သို့မဟုတ် အသုံးပြုသူအမည်၏ အနည်းဆုံး အက္ခရာ 2 လုံး ထည့်ပါ။|Saisissez un ID de joueur ou au moins 2 caractères du nom d’utilisateur.|プレイヤー ID またはユーザー名を 2 文字以上入力してください。|กรอก ID ผู้เล่นหรือชื่อผู้ใช้อย่างน้อย 2 ตัวอักษร
+Search needs SQL migration 011.|ရှာဖွေရေးအတွက် SQL migration 011 လိုအပ်ပါသည်။|La recherche nécessite la migration SQL 011.|検索には SQL マイグレーション 011 が必要です。|การค้นหาต้องใช้การย้าย SQL 011
+No bio yet.|ကိုယ်ရေးအကျဉ်း မရှိသေးပါ။|Aucune bio pour le moment.|自己紹介はまだありません。|ยังไม่มีประวัติย่อ
+Back to chats|စကားပြောခန်းများသို့ ပြန်သွားရန်|Retour aux discussions|チャット一覧へ戻る|กลับไปยังแชต
+Friend chat|သူငယ်ချင်းနှင့် စကားပြောခန်း|Discussion avec un ami|フレンドチャット|แชตกับเพื่อน
+Sent to server|ဆာဗာသို့ ပေးပို့ပြီးပါပြီ|Envoyé au serveur|サーバーに送信済み|ส่งไปยังเซิร์ฟเวอร์แล้ว
+Message|စာတို|Message|メッセージ|ข้อความ
+Message…|စာတို ရိုက်ပါ…|Message…|メッセージ…|ข้อความ…
+Close group details|အဖွဲ့အချက်အလက်ကို ပိတ်ရန်|Fermer les détails du groupe|グループ情報を閉じる|ปิดรายละเอียดกลุ่ม
+Public: players can find and join this group (10 members maximum).|အများသုံး: ကစားသူများ ဤအဖွဲ့ကို ရှာဖွေ၍ ဝင်ရောက်နိုင်သည် (အများဆုံး အဖွဲ့ဝင် 10 ဦး)။|Public : les joueurs peuvent trouver et rejoindre ce groupe (10 membres maximum).|公開：プレイヤーはこのグループを検索して参加できます（最大 10 人）。|สาธารณะ: ผู้เล่นค้นหาและเข้าร่วมกลุ่มนี้ได้ (สูงสุด 10 คน)
+Private. Making public lets new members join and read this group’s chat history.|သီးသန့်အဖွဲ့။ အများသုံးအဖြစ် ပြောင်းလဲပါက အဖွဲ့ဝင်အသစ်များ ဝင်ရောက်၍ ယခင်စာများကို ဖတ်နိုင်ပါမည်။|Privé. En rendant ce groupe public, les nouveaux membres pourront le rejoindre et lire l’historique du chat.|非公開。公開にすると、新しいメンバーが参加し、チャット履歴を読めるようになります。|ส่วนตัว หากเปลี่ยนเป็นสาธารณะ สมาชิกใหม่จะเข้าร่วมและอ่านประวัติแชตได้
+Party Chat|အဖွဲ့ စကားပြောခန်း|Chat de groupe|パーティーチャット|แชตปาร์ตี้
+New message in your party chat|သင့်အဖွဲ့ စကားပြောခန်းတွင် စာအသစ် ရှိပါသည်|Nouveau message dans votre groupe|パーティーチャットに新着メッセージがあります|มีข้อความใหม่ในแชตปาร์ตี้
+New friend request|သူငယ်ချင်း တောင်းဆိုမှုအသစ်|Nouvelle demande d’amitié|新しいフレンド申請|คำขอเป็นเพื่อนใหม่
+Party chats support text only.|အဖွဲ့စကားပြောခန်းများတွင် စာသားသာ ပေးပို့နိုင်ပါသည်။|Les chats de groupe ne prennent en charge que le texte.|パーティーチャットはテキストのみ対応しています。|แชตปาร์ตี้รองรับเฉพาะข้อความ
+Reopen the chat before choosing an image.|ပုံမရွေးမီ စကားပြောခန်းကို ပြန်ဖွင့်ပါ။|Rouvrez la discussion avant de choisir une image.|画像を選ぶ前にチャットを開き直してください。|เปิดแชตใหม่ก่อนเลือกรูปภาพ
+Crop group photo|အဖွဲ့ဓာတ်ပုံ ဖြတ်ညှိရန်|Recadrer la photo du groupe|グループ写真を切り抜く|ครอบตัดรูปกลุ่ม
+Chat changed. Select the image again.|စကားပြောခန်း ပြောင်းလဲသွားပါသည်။ ပုံကို ပြန်ရွေးပါ။|La discussion a changé. Sélectionnez de nouveau l’image.|チャットが変更されました。画像を選び直してください。|แชตเปลี่ยนแล้ว โปรดเลือกรูปภาพอีกครั้ง
+Chat changed. Select the GIF again.|စကားပြောခန်း ပြောင်းလဲသွားပါသည်။ GIF ကို ပြန်ရွေးပါ။|La discussion a changé. Sélectionnez de nouveau le GIF.|チャットが変更されました。GIF を選び直してください。|แชตเปลี่ยนแล้ว โปรดเลือก GIF อีกครั้ง
+GIF ready.|GIF ပေးပို့ရန် အသင့်ဖြစ်ပါပြီ။|GIF prêt.|GIF の準備ができました。|GIF พร้อมแล้ว
+Choose a smaller screenshot.|အရွယ်အစား ပိုငယ်သော ဖန်သားပြင်ပုံကို ရွေးပါ။|Choisissez une capture d’écran plus petite.|より小さいスクリーンショットを選んでください。|เลือกภาพหน้าจอที่มีขนาดเล็กลง
+Image ready.|ပုံပေးပို့ရန် အသင့်ဖြစ်ပါပြီ။|Image prête.|画像の準備ができました。|รูปภาพพร้อมแล้ว
+Profile image|ပရိုဖိုင်ပုံ|Photo de profil|プロフィール画像|รูปโปรไฟล์
+Profile image preview|ပရိုဖိုင်ပုံ အစမ်းကြည့်ရန်|Aperçu de la photo de profil|プロフィール画像のプレビュー|ตัวอย่างรูปโปรไฟล์
+Could not read the selected photo.|ရွေးထားသော ဓာတ်ပုံကို ဖတ်၍မရပါ။|Impossible de lire la photo sélectionnée.|選択した写真を読み込めませんでした。|อ่านรูปภาพที่เลือกไม่ได้
+Reading the photo timed out. Please select it again.|ဓာတ်ပုံဖတ်ရန် အချိန်ကုန်သွားပါသည်။ ပြန်ရွေးပါ။|La lecture de la photo a expiré. Sélectionnez-la de nouveau.|写真の読み込みがタイムアウトしました。選択し直してください。|หมดเวลาอ่านรูปภาพ โปรดเลือกใหม่
+This browser could not open that image format. Try a JPG, PNG or WebP image.|ဤဘရောက်ဇာတွင် ထိုပုံဖိုင်အမျိုးအစားကို ဖွင့်၍မရပါ။ JPG၊ PNG သို့မဟုတ် WebP ပုံကို သုံးကြည့်ပါ။|Ce navigateur ne peut pas ouvrir ce format d’image. Essayez un fichier JPG, PNG ou WebP.|このブラウザーでは画像形式を開けませんでした。JPG、PNG、WebP をお試しください。|เบราว์เซอร์นี้เปิดรูปแบบภาพดังกล่าวไม่ได้ ลองใช้ JPG, PNG หรือ WebP
+Opening the photo timed out. Please try a smaller JPG or PNG.|ဓာတ်ပုံဖွင့်ရန် အချိန်ကုန်သွားပါသည်။ ပိုငယ်သော JPG သို့မဟုတ် PNG ကို စမ်းပါ။|L’ouverture de la photo a expiré. Essayez un JPG ou PNG plus petit.|写真を開く処理がタイムアウトしました。小さい JPG または PNG をお試しください。|หมดเวลาเปิดรูปภาพ ลองใช้ JPG หรือ PNG ที่เล็กลง
+Choose an image of 5 MB or smaller (JPG, PNG or another supported format).|5 MB သို့မဟုတ် ထို့ထက်သေးသော ပုံကို ရွေးပါ (JPG၊ PNG သို့မဟုတ် အခြားပံ့ပိုးထားသော ပုံစံ)။|Choisissez une image de 5 Mo maximum (JPG, PNG ou autre format pris en charge).|5 MB 以下の画像を選択してください（JPG、PNG、その他の対応形式）。|เลือกรูปภาพขนาดไม่เกิน 5 MB (JPG, PNG หรือรูปแบบที่รองรับ)
+Reading selected photo…|ရွေးထားသော ဓာတ်ပုံကို ဖတ်နေသည်…|Lecture de la photo sélectionnée…|選択した写真を読み込み中…|กำลังอ่านรูปภาพที่เลือก…
+Photo resizing timed out.|ပုံအရွယ်အစား ပြောင်းရန် အချိန်ကုန်သွားပါသည်။|Le redimensionnement de la photo a expiré.|写真のサイズ変更がタイムアウトしました。|หมดเวลาปรับขนาดรูปภาพ
+Photo decoder timed out.|ပုံဖိုင်ဖတ်ရန် အချိန်ကုန်သွားပါသည်။|Le décodage de la photo a expiré.|写真のデコードがタイムアウトしました。|หมดเวลาถอดรหัสรูปภาพ
+Choose an image smaller than 8192 × 8192 pixels.|8192 × 8192 pixels ထက်သေးသော ပုံကို ရွေးပါ။|Choisissez une image de moins de 8192 × 8192 pixels.|8192 × 8192 ピクセル未満の画像を選んでください。|เลือกรูปขนาดเล็กกว่า 8192 × 8192 พิกเซล
+Photo processing is unavailable in this browser.|ဤဘရောက်ဇာတွင် ဓာတ်ပုံပြင်ဆင်ခြင်း မရရှိနိုင်ပါ။|Le traitement des photos n’est pas disponible dans ce navigateur.|このブラウザーでは写真の処理を利用できません。|เบราว์เซอร์นี้ไม่รองรับการประมวลผลรูปภาพ
+Unable to prepare this photo. Try a smaller JPG or PNG.|ဤဓာတ်ပုံကို ပြင်ဆင်၍မရပါ။ ပိုငယ်သော JPG သို့မဟုတ် PNG ကို စမ်းပါ။|Impossible de préparer cette photo. Essayez un JPG ou PNG plus petit.|写真を準備できませんでした。小さい JPG または PNG をお試しください。|เตรียมรูปภาพนี้ไม่ได้ ลองใช้ JPG หรือ PNG ที่เล็กลง
+Report a chat message|စကားပြောခန်းရှိ စာတိုကို တိုင်ကြားရန်|Signaler un message de chat|チャットメッセージを通報する|รายงานข้อความแชต
+Report a message|စာတိုကို တိုင်ကြားရန်|Signaler un message|メッセージを通報する|รายงานข้อความ
+Close chat|စကားပြောခန်း ပိတ်ရန်|Fermer le chat|チャットを閉じる|ปิดแชต
+Global messages|အများသုံး စာတိုများ|Messages publics|全体メッセージ|ข้อความสาธารณะ
+Screenshot ready to send|ဖန်သားပြင်ပုံ ပေးပို့ရန် အသင့်ဖြစ်ပါပြီ|Capture d’écran prête à envoyer|スクリーンショットを送信できます|ภาพหน้าจอพร้อมส่ง
+Attach screenshot|ဖန်သားပြင်ပုံ ထည့်ရန်|Joindre une capture d’écran|スクリーンショットを添付する|แนบภาพหน้าจอ
+Chat message|စကားပြောခန်း စာတို|Message de chat|チャットメッセージ|ข้อความแชต
+Send message|စာတို ပေးပို့ရန်|Envoyer le message|メッセージを送信|ส่งข้อความ
+Close player profile|ကစားသူပရိုဖိုင် ပိတ်ရန်|Fermer le profil du joueur|プレイヤープロフィールを閉じる|ปิดโปรไฟล์ผู้เล่น
+Chat connection interrupted. Retrying…|စကားပြောခန်း ချိတ်ဆက်မှု ပြတ်တောက်သွားပါသည်။ ပြန်ချိတ်ဆက်နေသည်…|Connexion au chat interrompue. Nouvelle tentative…|チャットの接続が切断されました。再接続中…|การเชื่อมต่อแชตขาดหาย กำลังลองใหม่…
+Shared screenshot|မျှဝေထားသော ဖန်သားပြင်ပုံ|Capture d’écran partagée|共有されたスクリーンショット|ภาพหน้าจอที่แชร์
+Screenshot unavailable|ဖန်သားပြင်ပုံ မရရှိနိုင်ပါ|Capture d’écran indisponible|スクリーンショットを利用できません|ไม่สามารถดูภาพหน้าจอได้
+Explorer|စူးစမ်းလေ့လာသူ|Explorateur|探検家|นักสำรวจ
+Unavailable|မရရှိနိုင်ပါ|Indisponible|利用不可|ไม่พร้อมใช้งาน
+Guests can send text and emoji messages.|ဧည့်သည်များသည် စာသားနှင့် အီမိုဂျီများ ပေးပို့နိုင်ပါသည်။|Les invités peuvent envoyer des messages texte et des emojis.|ゲストはテキストと絵文字を送信できます。|ผู้เยี่ยมชมส่งข้อความและอีโมจิได้
+Screenshot is too large. Try a smaller image.|ဖန်သားပြင်ပုံ အရွယ်အစား ကြီးလွန်းပါသည်။ ပိုငယ်သောပုံကို စမ်းပါ။|La capture d’écran est trop volumineuse. Essayez une image plus petite.|スクリーンショットが大きすぎます。小さい画像をお試しください。|ภาพหน้าจอใหญ่เกินไป ลองใช้ภาพที่เล็กลง
+Report reason|တိုင်ကြားရသည့် အကြောင်းရင်း|Motif du signalement|通報理由|เหตุผลที่รายงาน
+Tell us what happened…|ဖြစ်ပျက်ခဲ့သည်ကို ပြောပြပါ…|Décrivez ce qui s’est passé…|何が起きたか教えてください…|บอกเราว่าเกิดอะไรขึ้น…
+Invalid KLIPY GIF.|KLIPY GIF မမှန်ကန်ပါ။|GIF KLIPY invalide.|無効な KLIPY GIF です。|KLIPY GIF ไม่ถูกต้อง
+GIFs must be 1 MB or smaller.|GIF များသည် 1 MB သို့မဟုတ် ထို့ထက် သေးရမည်။|Les GIF doivent faire 1 Mo maximum.|GIF は 1 MB 以下にしてください。|GIF ต้องมีขนาดไม่เกิน 1 MB
+Choose a valid GIF up to 1024 × 1024.|1024 × 1024 အထိရှိသော မှန်ကန်သည့် GIF ကို ရွေးပါ။|Choisissez un GIF valide de 1024 × 1024 maximum.|1024 × 1024 以下の有効な GIF を選んでください。|เลือก GIF ที่ถูกต้องขนาดไม่เกิน 1024 × 1024
+Close photo library|ဓာတ်ပုံ စုစည်းမှု ပိတ်ရန်|Fermer la photothèque|フォトライブラリを閉じる|ปิดคลังรูปภาพ
+Messages expire automatically. No edit or delete history is saved.|စာတိုများသည် အလိုအလျောက် သက်တမ်းကုန်မည်။ ပြင်ဆင်ခြင်း သို့မဟုတ် ဖျက်ခြင်းမှတ်တမ်းကို မသိမ်းဆည်းပါ။|Les messages expirent automatiquement. Aucun historique de modification ou de suppression n’est conservé.|メッセージは自動的に期限切れになります。編集・削除履歴は保存されません。|ข้อความหมดอายุโดยอัตโนมัติ ไม่มีการบันทึกประวัติการแก้ไขหรือลบ
+Month|လ|Mois|月|เดือน
+Day|ရက်|Jour|日|วัน
+Year|နှစ်|Année|年|ปี
+Moderation warning|စည်းကမ်းကြီးကြပ်ရေး သတိပေးချက်|Avertissement de modération|モデレーション警告|คำเตือนจากผู้ดูแล
+You can sign in again after reading this warning.|ဤသတိပေးချက်ကို ဖတ်ပြီးနောက် ပြန်လည်ဝင်ရောက်နိုင်ပါသည်။|Vous pouvez vous reconnecter après avoir lu cet avertissement.|この警告を読んだ後、再度ログインできます。|คุณเข้าสู่ระบบอีกครั้งได้หลังจากอ่านคำเตือนนี้
+The Zero Gravity account|The Zero Gravity အကောင့်|Compte The Zero Gravity|The Zero Gravity アカウント|บัญชี The Zero Gravity
+Account request failed. Please retry.|အကောင့် တောင်းဆိုမှု မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။|La demande de compte a échoué. Veuillez réessayer.|アカウントのリクエストに失敗しました。再試行してください。|คำขอบัญชีล้มเหลว โปรดลองใหม่
+This email is already registered. Sign in or use Forgot password.|ဤအီးမေးလ်ကို မှတ်ပုံတင်ပြီးသား ဖြစ်ပါသည်။ ဝင်ရောက်ပါ သို့မဟုတ် စကားဝှက်မေ့နေပါသလားကို သုံးပါ။|Cette adresse e-mail est déjà inscrite. Connectez-vous ou utilisez Mot de passe oublié.|このメールアドレスは登録済みです。ログインするか、パスワードを忘れた場合の機能を使ってください。|อีเมลนี้ลงทะเบียนแล้ว เข้าสู่ระบบหรือใช้ลืมรหัสผ่าน
+Username already taken. Choose a different username.|အသုံးပြုသူအမည်ကို သုံးထားပြီးဖြစ်ပါသည်။ အခြားအမည် ရွေးပါ။|Ce nom d’utilisateur est déjà pris. Choisissez-en un autre.|このユーザー名は使用済みです。別の名前を選んでください。|ชื่อผู้ใช้นี้ถูกใช้แล้ว เลือกชื่ออื่น
+Account not found or wrong password. Check your email or username and try again.|အကောင့်ရှာမတွေ့ပါ သို့မဟုတ် စကားဝှက်မှားနေပါသည်။ အီးမေးလ် သို့မဟုတ် အသုံးပြုသူအမည် စစ်ဆေးပြီး ထပ်ကြိုးစားပါ။|Compte introuvable ou mot de passe incorrect. Vérifiez votre e-mail ou nom d’utilisateur et réessayez.|アカウントが見つからないか、パスワードが違います。メールアドレスかユーザー名を確認して再試行してください。|ไม่พบบัญชีหรือรหัสผ่านไม่ถูกต้อง ตรวจสอบอีเมลหรือชื่อผู้ใช้แล้วลองใหม่
+Too many attempts. Please wait a while, then try again.|ကြိုးစားမှု အကြိမ်ရေ များလွန်းပါသည်။ ခဏစောင့်ပြီး ထပ်ကြိုးစားပါ။|Trop de tentatives. Patientez un moment, puis réessayez.|試行回数が多すぎます。しばらく待ってから再試行してください。|พยายามหลายครั้งเกินไป โปรดรอสักครู่แล้วลองใหม่
+Could not send the email right now. Please try again later.|ယခု အီးမေးလ် ပေးပို့၍မရပါ။ နောက်မှ ထပ်ကြိုးစားပါ။|Impossible d’envoyer l’e-mail pour le moment. Réessayez plus tard.|現在メールを送信できません。後でもう一度お試しください。|ส่งอีเมลในขณะนี้ไม่ได้ โปรดลองใหม่ภายหลัง
+Six-digit code|ဂဏန်း 6 လုံးပါ ကုဒ်|Code à six chiffres|6 桁のコード|รหัส 6 หลัก
+Email verification code|အီးမေးလ် အတည်ပြုကုဒ်|Code de vérification par e-mail|メール認証コード|รหัสยืนยันอีเมล
+Verify code|ကုဒ် အတည်ပြုရန်|Vérifier le code|コードを確認|ยืนยันรหัส
+Verify|အတည်ပြုရန်|Vérifier|確認する|ยืนยัน
+Set new password|စကားဝှက်အသစ် သတ်မှတ်ရန်|Définir un nouveau mot de passe|新しいパスワードを設定|ตั้งรหัสผ่านใหม่
+When is your birthday?|သင့်မွေးနေ့က ဘယ်နေ့လဲ။|Quelle est votre date de naissance ?|誕生日はいつですか？|วันเกิดของคุณคือวันไหน?
+Add your email|သင့်အီးမေးလ် ထည့်ရန်|Ajouter votre e-mail|メールアドレスを追加|เพิ่มอีเมลของคุณ
+Create your profile|သင့်ပရိုဖိုင် ဖန်တီးရန်|Créer votre profil|プロフィールを作成|สร้างโปรไฟล์ของคุณ
+Enter Verification Code|အတည်ပြုကုဒ် ထည့်ပါ|Saisir le code de vérification|認証コードを入力|กรอกรหัสยืนยัน
+Reset your password|စကားဝှက် ပြန်လည်သတ်မှတ်ရန်|Réinitialiser votre mot de passe|パスワードをリセット|รีเซ็ตรหัสผ่าน
+Choose your month, day and year.|မွေးသက္ကရာဇ်၏ လ၊ ရက်နှင့် နှစ်ကို ရွေးပါ။|Choisissez le mois, le jour et l’année.|月、日、年を選択してください。|เลือกเดือน วัน และปีเกิดของคุณ
+Choose a valid birthday.|မှန်ကန်သော မွေးနေ့ကို ရွေးပါ။|Choisissez une date de naissance valide.|有効な誕生日を選択してください。|เลือกวันเกิดที่ถูกต้อง
+Choice|ရွေးချယ်မှု|Choix|選択|ตัวเลือก
+Account connection is still starting. Please retry.|အကောင့်စနစ် ချိတ်ဆက်နေဆဲ ဖြစ်ပါသည်။ ထပ်ကြိုးစားပါ။|La connexion au compte démarre encore. Réessayez.|アカウントへの接続を開始しています。再試行してください。|ระบบบัญชีกำลังเชื่อมต่อ โปรดลองใหม่
+Could not check username. Try again.|အသုံးပြုသူအမည်ကို စစ်ဆေး၍မရပါ။ ထပ်ကြိုးစားပါ။|Impossible de vérifier le nom d’utilisateur. Réessayez.|ユーザー名を確認できませんでした。再試行してください。|ตรวจสอบชื่อผู้ใช้ไม่ได้ ลองใหม่
+Username available.|ဤအသုံးပြုသူအမည်ကို သုံးနိုင်ပါသည်။|Nom d’utilisateur disponible.|ユーザー名を使用できます。|ชื่อผู้ใช้นี้ใช้ได้
+Username already taken.|ဤအသုံးပြုသူအမည်ကို သုံးထားပြီးဖြစ်ပါသည်။|Nom d’utilisateur déjà pris.|ユーザー名は使用済みです。|ชื่อผู้ใช้นี้ถูกใช้แล้ว
+Profile image ready.|ပရိုဖိုင်ပုံ အသင့်ဖြစ်ပါပြီ။|Photo de profil prête.|プロフィール画像の準備ができました。|รูปโปรไฟล์พร้อมแล้ว
+Could not open image chooser.|ပုံရွေးချယ်ရန် မဖွင့်နိုင်ပါ။|Impossible d’ouvrir le sélecteur d’images.|画像選択画面を開けませんでした。|เปิดตัวเลือกรูปภาพไม่ได้
+Account connection is still starting.|အကောင့်စနစ် ချိတ်ဆက်နေဆဲ ဖြစ်ပါသည်။|La connexion au compte démarre encore.|アカウントへの接続を開始しています。|ระบบบัญชีกำลังเชื่อมต่อ
+Use a display name with 1–32 characters.|ပြသမည့်အမည်တွင် အက္ခရာ 1–32 လုံး သုံးပါ။|Utilisez un nom affiché de 1 à 32 caractères.|表示名は 1～32 文字にしてください。|ใช้ชื่อที่แสดง 1–32 ตัวอักษร
+Choose an available username.|အသုံးပြုနိုင်သော အသုံးပြုသူအမည်ကို ရွေးပါ။|Choisissez un nom d’utilisateur disponible.|使用可能なユーザー名を選択してください。|เลือกชื่อผู้ใช้ที่ยังว่าง
+Use a password with 12–128 characters.|စကားဝှက်တွင် အက္ခရာ 12–128 လုံး သုံးပါ။|Utilisez un mot de passe de 12 à 128 caractères.|パスワードは 12～128 文字にしてください。|ใช้รหัสผ่าน 12–128 ตัวอักษร
+Passwords do not match.|စကားဝှက်များ မကိုက်ညီပါ။|Les mots de passe ne correspondent pas.|パスワードが一致しません。|รหัสผ่านไม่ตรงกัน
+Enter your password.|သင့်စကားဝှက်ကို ထည့်ပါ။|Saisissez votre mot de passe.|パスワードを入力してください。|กรอกรหัสผ่านของคุณ
+Enter your email or username.|သင့်အီးမေးလ် သို့မဟုတ် အသုံးပြုသူအမည်ကို ထည့်ပါ။|Saisissez votre e-mail ou nom d’utilisateur.|メールアドレスまたはユーザー名を入力してください。|กรอกอีเมลหรือชื่อผู้ใช้ของคุณ
+Account request failed.|အကောင့် တောင်းဆိုမှု မအောင်မြင်ပါ။|La demande de compte a échoué.|アカウントのリクエストに失敗しました。|คำขอบัญชีล้มเหลว
+Account not found. Check your email or username.|အကောင့် ရှာမတွေ့ပါ။ အီးမေးလ် သို့မဟုတ် အသုံးပြုသူအမည် စစ်ဆေးပါ။|Compte introuvable. Vérifiez votre e-mail ou nom d’utilisateur.|アカウントが見つかりません。メールアドレスかユーザー名を確認してください。|ไม่พบบัญชี ตรวจสอบอีเมลหรือชื่อผู้ใช้
+Account not found or wrong password. Check your email, username and password.|အကောင့်ရှာမတွေ့ပါ သို့မဟုတ် စကားဝှက်မှားနေပါသည်။ အီးမေးလ်၊ အသုံးပြုသူအမည်နှင့် စကားဝှက် စစ်ဆေးပါ။|Compte introuvable ou mot de passe incorrect. Vérifiez votre e-mail, nom d’utilisateur et mot de passe.|アカウントが見つからないか、パスワードが違います。メール、ユーザー名、パスワードを確認してください。|ไม่พบบัญชีหรือรหัสผ่านผิด ตรวจสอบอีเมล ชื่อผู้ใช้ และรหัสผ่าน
+Birthday Confirmation|မွေးနေ့ အတည်ပြုခြင်း|Confirmation de la date de naissance|誕生日の確認|ยืนยันวันเกิด
+Add a recovery email, or choose Maybe later. Without an email, password recovery is unavailable.|အကောင့်ပြန်ယူရန် အီးမေးလ်ထည့်ပါ သို့မဟုတ် နောက်မှလုပ်မည်ကို ရွေးပါ။ အီးမေးလ်မရှိပါက စကားဝှက် ပြန်ယူ၍မရပါ။|Ajoutez un e-mail de récupération ou choisissez Plus tard. Sans e-mail, vous ne pourrez pas récupérer votre mot de passe.|復旧用メールを追加するか、後でを選んでください。メールがない場合、パスワードを復旧できません。|เพิ่มอีเมลสำหรับกู้คืนหรือเลือกไว้ภายหลัง หากไม่มีอีเมลจะกู้คืนรหัสผ่านไม่ได้
+Enter a valid email address, or choose Maybe later.|မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ သို့မဟုတ် နောက်မှလုပ်မည်ကို ရွေးပါ။|Saisissez une adresse e-mail valide ou choisissez Plus tard.|有効なメールアドレスを入力するか、後でを選んでください。|กรอกอีเมลที่ถูกต้องหรือเลือกไว้ภายหลัง
+Enter a valid email address.|မှန်ကန်သော အီးမေးလ်လိပ်စာ ထည့်ပါ။|Saisissez une adresse e-mail valide.|有効なメールアドレスを入力してください。|กรอกอีเมลที่ถูกต้อง
+Verification sent. Enter the six-digit code from your email within 10 minutes, or verify later from Account settings.|အတည်ပြုကုဒ် ပေးပို့ပြီးပါပြီ။ အီးမေးလ်မှ ဂဏန်း 6 လုံးပါ ကုဒ်ကို 10 မိနစ်အတွင်း ထည့်ပါ သို့မဟုတ် အကောင့်ဆက်တင်မှ နောက်မှ အတည်ပြုပါ။|Vérification envoyée. Saisissez le code à six chiffres reçu par e-mail dans les 10 minutes, ou vérifiez plus tard dans les paramètres du compte.|認証コードを送信しました。メールの 6 桁コードを 10 分以内に入力するか、後でアカウント設定から認証してください。|ส่งรหัสยืนยันแล้ว กรอกรหัส 6 หลักจากอีเมลภายใน 10 นาที หรือยืนยันภายหลังจากการตั้งค่าบัญชี
+Enter the six-digit code from your email.|အီးမေးလ်မှ ဂဏန်း 6 လုံးပါ ကုဒ်ကို ထည့်ပါ။|Saisissez le code à six chiffres reçu par e-mail.|メールに届いた 6 桁のコードを入力してください。|กรอกรหัส 6 หลักจากอีเมลของคุณ
+Email verified.|အီးမေးလ် အတည်ပြုပြီးပါပြီ။|E-mail vérifié.|メール認証が完了しました。|ยืนยันอีเมลแล้ว
+Verification is still pending. Enter the latest code from your email.|အတည်ပြုမှု မပြီးသေးပါ။ အီးမေးလ်မှ နောက်ဆုံးကုဒ်ကို ထည့်ပါ။|La vérification est toujours en attente. Saisissez le dernier code reçu par e-mail.|認証がまだ完了していません。最新のメールコードを入力してください。|ยังรอการยืนยัน กรอกรหัสล่าสุดจากอีเมลของคุณ
+Opening Google sign-in…|Google ဖြင့် ဝင်ရောက်ရန် ဖွင့်နေသည်…|Ouverture de la connexion Google…|Google ログインを開いています…|กำลังเปิดการเข้าสู่ระบบ Google…
+Google sign-in is not configured yet. Please use Email or Username for now.|Google ဖြင့် ဝင်ရောက်မှုကို မပြင်ဆင်ရသေးပါ။ လောလောဆယ် အီးမေးလ် သို့မဟုတ် အသုံးပြုသူအမည်ဖြင့် ဝင်ပါ။|La connexion Google n’est pas encore configurée. Utilisez l’e-mail ou le nom d’utilisateur pour le moment.|Google ログインはまだ設定されていません。現在はメールかユーザー名をお使いください。|ยังไม่ได้ตั้งค่าการเข้าสู่ระบบ Google โปรดใช้อีเมลหรือชื่อผู้ใช้ในตอนนี้
+Complete your profile to continue. Your Google email is already verified.|ဆက်ရန် သင့်ပရိုဖိုင်ကို ဖြည့်ပါ။ Google အီးမေးလ်ကို အတည်ပြုပြီးသား ဖြစ်ပါသည်။|Complétez votre profil pour continuer. Votre e-mail Google est déjà vérifié.|続行するにはプロフィールを完成させてください。Google メールは認証済みです。|กรอกโปรไฟล์ให้เสร็จเพื่อดำเนินการต่อ อีเมล Google ของคุณยืนยันแล้ว
+Resend code|ကုဒ် ပြန်ပို့ရန်|Renvoyer le code|コードを再送|ส่งรหัสอีกครั้ง
+Checking your code…|သင့်ကုဒ်ကို စစ်ဆေးနေသည်…|Vérification de votre code…|コードを確認中…|กำลังตรวจสอบรหัสของคุณ…
+Could not verify the code. Please retry.|ကုဒ် အတည်ပြု၍မရပါ။ ထပ်ကြိုးစားပါ။|Impossible de vérifier le code. Réessayez.|コードを確認できませんでした。再試行してください。|ยืนยันรหัสไม่ได้ โปรดลองใหม่
+Code verified. Choose a new password.|ကုဒ် အတည်ပြုပြီးပါပြီ။ စကားဝှက်အသစ် ရွေးပါ။|Code vérifié. Choisissez un nouveau mot de passe.|コードを確認しました。新しいパスワードを設定してください。|ยืนยันรหัสแล้ว เลือกรหัสผ่านใหม่
+Enter your email or username above, then choose Forgot password.|အပေါ်တွင် သင့်အီးမေးလ် သို့မဟုတ် အသုံးပြုသူအမည် ထည့်ပြီး စကားဝှက်မေ့နေပါသလားကို ရွေးပါ။|Saisissez votre e-mail ou nom d’utilisateur ci-dessus, puis sélectionnez Mot de passe oublié.|上にメールアドレスまたはユーザー名を入力し、パスワードを忘れた場合を選んでください。|กรอกอีเมลหรือชื่อผู้ใช้ด้านบน แล้วเลือกลืมรหัสผ่าน
+Requesting a reset code…|စကားဝှက် ပြန်သတ်မှတ်ရန် ကုဒ် တောင်းနေသည်…|Demande d’un code de réinitialisation…|再設定コードをリクエスト中…|กำลังขอรหัสรีเซ็ต…
+If eligible, a new code has been sent.|သတ်မှတ်ချက်နှင့် ကိုက်ညီပါက ကုဒ်အသစ် ပေးပို့ထားပါသည်။|Si les conditions sont remplies, un nouveau code a été envoyé.|条件を満たしている場合、新しいコードが送信されました。|หากตรงตามเงื่อนไข ระบบส่งรหัสใหม่แล้ว
+If the account has a verified email, check your inbox for a six-digit code. It expires in 10 minutes.|အကောင့်တွင် အတည်ပြုထားသော အီးမေးလ်ရှိပါက စာဝင်ပုံးထဲရှိ ဂဏန်း 6 လုံးပါ ကုဒ်ကို စစ်ဆေးပါ။ 10 မိနစ်အတွင်း သက်တမ်းကုန်ပါမည်။|Si le compte possède une adresse vérifiée, consultez votre boîte de réception pour le code à six chiffres. Il expire dans 10 minutes.|認証済みメールがある場合は、受信箱の 6 桁コードを確認してください。10 分で期限切れになります。|หากบัญชีมีอีเมลที่ยืนยันแล้ว ให้ตรวจสอบรหัส 6 หลักในกล่องจดหมาย รหัสหมดอายุใน 10 นาที
+Verification code|အတည်ပြုကုဒ်|Code de vérification|認証コード|รหัสยืนยัน
+Replay Tutorial|လမ်းညွှန်ကို ပြန်လည်ကြည့်ရန်|Rejouer le tutoriel|チュートリアルをもう一度|เล่นบทสอนอีกครั้ง
+Finish|ပြီးဆုံးရန်|Terminer|完了|เสร็จสิ้น
+Off|ပိတ်ထားသည်|Désactivé|オフ|ปิด
+Reward pending. Open Daily Rewards to retry.|ဆုရယူရန် စောင့်ဆိုင်းနေပါသည်။ ထပ်ကြိုးစားရန် နေ့စဉ်ဆုများကို ဖွင့်ပါ။|Récompense en attente. Ouvrez Récompenses quotidiennes pour réessayer.|報酬は保留中です。デイリー報酬を開いて再試行してください。|รางวัลรอดำเนินการ เปิดรางวัลประจำวันเพื่อลองใหม่
+Welcome reward|ကြိုဆိုဆု|Récompense de bienvenue|歓迎報酬|รางวัลต้อนรับ
+Daily reward|နေ့စဉ်ဆု|Récompense quotidienne|デイリー報酬|รางวัลประจำวัน
+First landing|ပထမဆုံး ဆင်းသက်မှု|Premier atterrissage|初着陸|การลงจอดครั้งแรก
+Daily Rewards — reward ready|နေ့စဉ်ဆုများ — ထုတ်ယူရန် အသင့်ဖြစ်ပါပြီ|Récompenses quotidiennes — récompense disponible|デイリー報酬 — 受け取り可能|รางวัลประจำวัน — พร้อมรับ
+Close daily rewards|နေ့စဉ်ဆုများ ပိတ်ရန်|Fermer les récompenses quotidiennes|デイリー報酬を閉じる|ปิดรางวัลประจำวัน
+Retry pending reward|စောင့်ဆိုင်းနေသော ဆုကို ထပ်မံရယူရန်|Réessayer la récompense en attente|保留中の報酬を再試行|ลองรับรางวัลที่รอดำเนินการอีกครั้ง`;
+for(const row of missingRows.split('\n')){const [source,m,fr,ja,th]=row.split('|');my[source]=m;other.fr[source]=fr;other.ja[source]=ja;other.th[source]=th}
 }

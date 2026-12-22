@@ -58,3 +58,20 @@ for(const [locale,expected] of Object.entries(examples)){
  controller.setLanguage('en');assert.deepEqual([...root.querySelectorAll('p')].slice(0,5).map(x=>x.textContent),english);controller.dispose();
 }
 console.log('PASS: French, Japanese and Thai natural dynamic phrases, all rules and achievements, and reversible language switches.');
+// Long login and chat sentences must localize, including text added after initial render.
+const sentences=['You have reached the end of the rules.','Select a conversation','Select a conversation to start chatting','Choose a chat on the left or find a player to start a new one.','Penalties depend on the severity and frequency of violations. Serious violations may result in an immediate permanent ban.','Enter the six-digit code from your email.','Messages expire automatically. No edit or delete history is saved.'];
+for(const locale of ['my','fr','ja','th'])for(const sentence of sentences)assert.notEqual(systemText(sentence,locale),sentence,locale+': '+sentence);
+{
+ const {document:doc}=make(),gate=doc.createElement('section');gate.id='accountGate';gate.innerHTML='<dialog id="gameRulesDialog"><p id="rulesScrollHint">Scroll to the end to accept the rules.</p></dialog>';doc.body.append(gate);
+ const friends=doc.createElement('section');friends.id='friendsPanel';friends.innerHTML='<div class="chatPrompt"><strong>Select a conversation</strong><p>Choose a chat on the left or find a player to start a new one.</p></div><p class="friendMessage">You have reached the end of the rules.</p><article class="friendCard"><strong>Select a conversation</strong><p>Choose a chat on the left or find a player to start a new one.</p></article>';doc.body.append(friends);
+ const controller=installLocalization(doc,{storage,observe:false});controller.setLanguage('my');
+ gate.querySelector('#rulesScrollHint').textContent=sentences[0];controller.flush();
+ assert.equal(gate.querySelector('#rulesScrollHint').textContent,'စည်းကမ်းများ၏ အဆုံးသို့ ရောက်ရှိပါပြီ။');
+ for(const locale of ['fr','ja','th','en','my']){
+  controller.setLanguage(locale);assert.equal(gate.querySelector('#rulesScrollHint').textContent,systemText(sentences[0],locale));
+  assert.equal(friends.querySelector('.chatPrompt strong').textContent,systemText(sentences[1],locale));assert.equal(friends.querySelector('.chatPrompt p').textContent,systemText(sentences[3],locale));
+  assert.equal(friends.querySelector('.friendMessage').textContent,sentences[0]);assert.equal(friends.querySelector('.friendCard strong').textContent,sentences[1]);assert.equal(friends.querySelector('.friendCard p').textContent,sentences[3]);
+ }
+ controller.dispose();
+}
+console.log('PASS: rules completion and conversation prompt localization in all five languages, dynamic text and player-written text protection.');

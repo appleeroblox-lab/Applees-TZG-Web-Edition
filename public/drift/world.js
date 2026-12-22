@@ -1,3 +1,4 @@
+import { graphicsPolicy } from '../graphics-policy.js?v=182'
 import { cloudField } from './clouds.js'
 import { terrainMaterial, addTerrainDetail } from '../terrain-detail.js?v=122'
 import * as T from '../vendor/three.module.js'
@@ -83,6 +84,7 @@ function liquid(P) {
       limit: { value: 160 },
       clock: { value: 0 },
       wind: { value: 1 },
+      daylight: { value: 1 },
       tint: { value: new T.Vector3(...(P.methane ? [0.12, 0.29, 0.31] : [0.05, 0.52, 0.79])) },
     },
     vertexShader: `
@@ -97,7 +99,7 @@ function liquid(P) {
     fragmentShader: `
  #include <common>
  #include <logdepthbuf_pars_fragment>
- uniform float limit,clock,wind; uniform vec3 tint; varying vec3 p;
+ uniform float limit,clock,wind,daylight; uniform vec3 tint; varying vec3 p;
  void main(){
  #include <logdepthbuf_fragment>
  vec2 delta=p.xz-cameraPosition.xz;
@@ -110,7 +112,8 @@ function liquid(P) {
  float light=pow(max(dot(reflect(-normalize(vec3(.4,.65,-.8)),n),v),0.),46.);
  float f=pow(1.-abs(v.y),3.);
 
- gl_FragColor=vec4(mix(tint,vec3(.51,.76,.92),f)+light*.85+a*.25,(.64+.24*f)*visibility);}`,
+ vec3 water=mix(tint,vec3(.51,.76,.92),f)+a*.25;
+ gl_FragColor=vec4(water*mix(vec3(.08,.14,.24),vec3(1.),daylight)+light*.85*daylight,(.64+.24*f)*visibility);}`,
   })
   return new T.Mesh(new T.BufferGeometry(), mat)
 }
@@ -136,7 +139,9 @@ export class DriftWorld {
     this.cache = new Map()
     this.queue = []
     this.wanted = new Map()
-    this.radius = 3
+    this.radius = 4
+    this.exiting = new Map()
+    this.fadePool = new Map()
     this.slow = 0
     this.clock = 0
     const palette = surfacePalette(body)
@@ -244,6 +249,12 @@ export class DriftWorld {
       d.updateMatrix()
       m.setMatrixAt(i, d.matrix)
     }
+    if (part === 3) {
+      m.userData.blades = points.length
+      m.computeBoundingSphere()
+      m.count = Math.round(points.length * this.stream.grassAmount / 100)
+    }
+    m.userData.tree = part < 3
     m.castShadow = part < 3
     m.receiveShadow = true
     g.add(m)
@@ -261,9 +272,35 @@ export class DriftWorld {
     land.userData.terrain = true
     land.receiveShadow = true
     g.add(land)
+    const previous = this.chunks.get(key)
+    g.userData.job = job
+    g.userData.data = data
+    this.decorate(g)
+    this.drop(key)
+    this.chunks.set(key, g)
+    this.root.add(g)
+    const distant = Math.hypot(x - this.centerX, z - this.centerZ) > 1
+    if (this.animate && !previous && distant && (this.stream.animations.loading || this.stream.animations.fade)) {
+      g.userData.enter = 0
+      this.paint(g, 0)
+    }
+    if (this.animate && previous && this.stream.animations.trees) {
+      g.userData.treeBlend = 0
+      this.paintTrees(g, 0)
+    }
+    this.refreshTrees()
+  }
+  decorate(g) {
+    const {job: {x, z, step, key}, data} = g.userData
+    for (let i = g.children.length - 1; i > 0; i--) {
+      const m = g.children[i]
+      this.restoreMaterial(m)
+      g.remove(m)
+      m.dispose()
+    }
     const colliders = [],
       s = this.stream
-    g.name = id
+    g.name = g.userData.job.id
     g.userData.trees = []
     if (s.decorations) {
       if (this.P.earth) {
@@ -284,7 +321,7 @@ export class DriftWorld {
           this.instances(
             g,
             3,
-            data.grass.slice(0, Math.round((data.grass.length * s.grassAmount) / 100)),
+            data.grass,
             0.16,
           )
       }
@@ -292,23 +329,80 @@ export class DriftWorld {
       for (const [a, y, b, r] of data.rocks)
         colliders.push(box('rock', a, b, r * 0.81, r * 0.81, y - 0.6, r * 0.9 + 0.6))
     }
-    this.drop(key)
-    this.chunks.set(key, g)
-    this.root.add(g)
     s.collisionChunks.set(key, { colliders })
     s.collisionRevision++
-    this.refreshTrees()
+  }
+  // Only transitioning meshes get a private material. Never fade shared neighbours.
+  restoreMaterial(m) {
+    if (!m.userData.shared) return
+    const pool = this.fadePool.get(m.userData.shared)
+    if (pool && pool.length < 8) pool.push(m.material)
+    else m.material.dispose()
+    m.material = m.userData.shared
+    delete m.userData.shared
+  }
+  fade(m, opacity) {
+    if (opacity >= 1) return this.restoreMaterial(m)
+    if (!m.userData.shared) {
+      const source = m.material
+      m.userData.shared = source
+      if (!this.fadePool.has(source)) this.fadePool.set(source, [])
+      m.material = this.fadePool.get(source).pop() ?? source.clone()
+      // The surface view installs its fog hook on every new material once.
+      m.material.transparent = true
+      m.material.depthWrite = false
+    }
+    m.material.color.copy(m.userData.shared.color)
+    if (m.material.emissive) m.material.emissive.copy(m.userData.shared.emissive)
+    m.material.opacity = opacity
+  }
+  paint(g, t, leaving = false) {
+    const options = this.stream.animations
+    g.position.y = t < 1 && (leaving || options.loading) ? -0.65 * (1-t)**2 : 0
+    this.fade(g.children[0], options.fade ? t : 1)
+  }
+  paintTrees(g, t) {
+    for (const m of g.children) if (m.userData.tree) this.fade(m, t)
+  }
+  animateChunks(dt) {
+    const options = this.stream.animations
+    for (const g of this.chunks.values()) {
+      const d = g.userData
+      if (d.enter < 1) {
+        d.enter = Math.min(1, d.enter + dt / .28)
+        this.paint(g, d.enter)
+      }
+      if (d.treeBlend < 1) {
+        d.treeBlend = options.trees ? Math.min(1,d.treeBlend + dt / .22) : 1
+        this.paintTrees(g, d.treeBlend)
+      }
+    }
+    for (const [key, g] of this.exiting) {
+      g.userData.exit -= dt / .22
+      if (!options.unloading || g.userData.exit <= 0 || this.wanted.has(key)) {
+        this.free(g)
+        this.exiting.delete(key)
+      } else this.paint(g, g.userData.exit, true)
+    }
   }
   refreshTrees() {
     this.stream.treeCache = Array.from(this.chunks.values()).flatMap((g) => g.userData.trees)
   }
-  drop(key) {
-    const g = this.chunks.get(key)
-    if (!g) return
+  free(g) {
     g.removeFromParent()
-    for (const m of g.children)
+    for (const m of g.children) {
+      this.restoreMaterial(m)
       if (m.isInstancedMesh) m.dispose()
       else m.geometry.dispose()
+    }
+  }
+  drop(key, retiring = false) {
+    const g = this.chunks.get(key)
+    if (!g) return
+    if (retiring && this.animate && this.stream.animations.unloading && this.exiting.size < 18) {
+      g.userData.exit = g.userData.enter ?? 1
+      this.exiting.set(key, g)
+    } else this.free(g)
     this.chunks.delete(key)
     this.stream.collisionChunks.delete(key)
     this.stream.collisionRevision++
@@ -324,11 +418,20 @@ export class DriftWorld {
       cz = Math.round(pos.z / SIZE)
     s.viewStreaming = true
     s.body = this.body
-    const cap = s.radius ?? (/low/i.test(quality) ? 2 : /ultra/i.test(quality) ? 4 : mobile ? 2 : 3)
-    if (dt > 0) {
-      this.slow += dt > 0.041 ? dt : dt < 0.025 ? -dt : 0
+    this.centerX = cx
+    this.centerZ = cz
+    this.animate = dt > 0 && this.siteReady
+    const cap = graphicsPolicy(quality).terrainRadius
+    if (this.cap !== cap || this.manual !== s.radius) {
+      this.cap = cap
+      this.manual = s.radius
+      this.radius = cap
+      this.slow = 0
+    }
+    if (s.radius == null && dt > 0) {
+      this.slow = dt > .041 ? Math.max(0,this.slow) + dt : dt < .025 ? Math.min(0,this.slow) - dt : 0
       if (this.slow > 2) {
-        this.radius = Math.max(1, this.radius - 1)
+        this.radius = Math.max(1, Math.min(cap, this.radius) - 1)
         this.slow = 0
       }
       if (this.slow < -5) {
@@ -336,12 +439,21 @@ export class DriftWorld {
         this.slow = 0
       }
     }
-    const radius = Math.min(cap, this.radius)
+    const radius = s.radius ?? Math.min(cap, this.radius)
     const lightLOD = mobile || quality === "Low"
-    const style = [lightLOD, s.grassAmount, s.decorations, this.session.prospecting?.economy?.treeRevision].join('/')
-    const key = [cx, cz, radius, style].join()
+    if (s.grassAmount !== this.density) {
+      this.density = s.grassAmount
+      for (const g of this.chunks.values())
+        for (const m of g.children)
+          if (m.userData.blades) m.count = Math.round(m.userData.blades * this.density / 100)
+    }
+    const style = [s.decorations, this.session.prospecting?.economy?.treeRevision].join('/')
+    const key = [cx, cz, radius, lightLOD, style].join()
     if (key !== this.key) {
-      if (style !== this.style) for (const k of this.chunks.keys()) this.drop(k)
+      if (style !== this.style) {
+        // Retain the heightfield and its collision surface during settings changes.
+        for (const g of this.chunks.values()) this.decorate(g)
+      }
       this.style = style
       this.key = key
       this.wanted.clear()
@@ -359,9 +471,10 @@ export class DriftWorld {
             this.queue.push({ x, z, key: k, id, d, step })
         }
       this.queue.sort((a, b) => a.d - b.d)
-      for (const k of this.chunks.keys()) if (!this.wanted.has(k)) this.drop(k)
+      for (const k of this.chunks.keys()) if (!this.wanted.has(k)) this.drop(k, true)
       this.refreshTrees()
     }
+    this.animateChunks(dt)
     this.pump()
     s.loadingVisible = this.progress < 1
     this.session.terrainRadius = radius
@@ -383,7 +496,7 @@ export class DriftWorld {
       )
     }
     if (weather && this.mat.color) {
-      const snow = Math.min(0.68, (weather.snow || 0) * 0.5 + (weather.snowCover || 0) * 0.38)
+      const snow = (.12 + .88 * (weather.day ?? 1)) * Math.min(0.68, (weather.snow || 0) * 0.5 + (weather.snowCover || 0) * 0.38)
       const wet = 1 - Math.min(0.32, (weather.wetness || 0) * 0.22 + (weather.rain || 0) * 0.13)
       this.mat.color.setRGB(0.83 * wet, 0.91 * wet, 0.78 * wet)
       this.mat.emissive.setRGB(0.32 * snow, 0.37 * snow, 0.42 * snow)
@@ -396,14 +509,19 @@ export class DriftWorld {
       u.limit.value = Math.min(510, radius * 91)
       fitLiquid(this.water, u.limit.value)
       u.clock.value = this.clock
+      u.daylight.value = weather?.day ?? 1
       u.wind.value = (this.P.methane ? 0.52 : 1) + 0.55 * (this.session.earthEnvironment?.wind || 0)
     }
   }
   dispose() {
     this.dead = true
     this.worker?.terminate()
+    for (const g of this.exiting.values()) this.free(g)
+    this.exiting.clear()
     for (const key of this.chunks.keys()) this.drop(key)
     for (const pair of this.parts) for (const part of pair) part.dispose()
+    for (const pool of this.fadePool.values()) for (const mat of pool) mat.dispose()
+    this.fadePool.clear()
     this.mat.dispose()
     dispose(this.root)
     this.cache.clear()

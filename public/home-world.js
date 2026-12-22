@@ -45,7 +45,7 @@ export class HomeWorld{
   this.view=new SurfaceView(this.session,context.bodies);this.scene=this.view.scene;
   this.view.environment=context.view.environment;this.view.quality=context.quality;this.view.mobile=context.mobile;
   if(context.sky)this.view.setSky(context.sky);
-  this.stream=new SurfaceStream(this.view);this.stream.radius=context.stream.radius;
+  this.stream=new SurfaceStream(this.view);this.stream.animations=context.stream.animations??this.stream.animations;this.stream.radius=context.stream.radius;
   this.stream.decorations=context.stream.decorations;this.stream.grassAmount=context.stream.grassAmount;
   this.weather=new GroundWeather(this.view);
   this.scene.add(this.rig.ship,character.group);

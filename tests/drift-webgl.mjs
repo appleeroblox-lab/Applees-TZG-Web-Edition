@@ -168,6 +168,28 @@ try {
         throw Error('progress or ship state changed')
       if (!crew.leave()) throw Error('cannot exit ship')
       const spawn = crew.pos.toArray()
+      // Replay a steady walk with short frames, stalls and recovery.
+      const oldDelta = game.clock.getDelta, oldStep = crew.step
+      const startYaw = crew.yaw
+      crew.yaw = 0
+      crew.pos.set(-14, 0, -29)
+      crew.previousPos.copy(crew.pos)
+      crew.step = dt => oldStep.call(crew, dt, {x: 1})
+      let prior = -14, backwards = 0
+      for (const delta of [1/32, .31, .008, .032, .05, .017, .012, .09, .03, .32, .012, .031]) {
+        game.clock.getDelta = () => delta
+        tick()
+        const x = game.capsuleCharacter.group.position.x
+        backwards = Math.max(backwards, prior - x)
+        if (Math.abs(x - crew.pos.x) > .068) throw Error('avatar out of sync ' + [x,crew.pos.x])
+        prior = x
+      }
+      if (backwards > .0001 || prior < -13) throw Error('walk rollback ' + [backwards,prior])
+      crew.step = oldStep
+      game.clock.getDelta = oldDelta
+      crew.yaw = startYaw
+      crew.pos.set(...spawn)
+      crew.previousPos.copy(crew.pos)
       const { denyJoin, warning } = await import('/drift/state.js')
       const { MultiplayerNetwork } = await import('/multiplayer-network.js')
       for (const type of ['create', 'join', 'quick']) {
@@ -266,12 +288,30 @@ try {
         view.build()
         building.sync()
         prospecting.sync()
-        stream.radius = 4
+        const slider = document.getElementById('terrainSize')
+        for (const radius of [1,4]) {
+          slider.value = radius
+          slider.dispatchEvent(new Event('input', {bubbles:true}))
+          stream.update(surface.pos, 'Low', {mobile:true,dt:0})
+          if (stream.drift.wanted.size !== (2*radius+1)**2) throw Error('terrain slider ignored')
+        }
         view.environment.hour = 0
         view.environment.restore({ weather: 'Clear', hour: 0 })
         view.update(0, shipRig, 0)
         await prepare(stream, surface.pos, 'High', { mobile: true, dt: 0 }, () => {})
         view.update(0, shipRig, 0)
+        if (stream.drift.chunks.size !== 81) throw Error('missing chunks at max radius')
+        if (name === 'Earth') {
+          const cloud = stream.drift.root.children.find(o=>o.userData.clouds)
+          if (cloud.material.color.r>.04 || view.scene.fog.color.r>.04) throw Error('bright midnight fog/cloud')
+          view.environment.hour = 12
+          view.update(0,shipRig,0)
+          stream.update(surface.pos,'High',{mobile:true,dt:0})
+          if (cloud.material.color.r<.3 || view.scene.fog.color.r<.2) throw Error('daylight failed')
+          view.environment.hour = 0
+          view.update(0,shipRig,0)
+          stream.update(surface.pos,'High',{mobile:true,dt:0})
+        }
         if (!surface.baseModel || prospecting.trader || building.hall?.children.length)
           throw Error('Overlapping centers')
         const cam = new T.PerspectiveCamera(50, 16 / 9, 0.08, 22000)

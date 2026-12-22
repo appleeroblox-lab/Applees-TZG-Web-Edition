@@ -27,8 +27,14 @@ export function cloudField(scene) {
     mesh.visible = !under
     if (under) return
     const cover = weather?.cloud ?? 0.25
-    const light = (0.42 + 0.58 * (weather?.day ?? 1)) * (1 - 0.54 * cover)
-    material.color.setRGB(light, light, light * 1.04)
+    // MeshBasicMaterial bypasses sunlight. Match the sky in linear colour space.
+    const day = weather?.day ?? 1
+    const light = 1 - 0.54 * cover
+    material.color.setRGB(
+      light * (.013 + .987 * day),
+      light * (.026 + .974 * day),
+      light * (.055 + .985 * day)
+    )
     const wind = time * 0.0019,
       ix = Math.floor((x - wind) / 92),
       iz = Math.floor(z / 92)

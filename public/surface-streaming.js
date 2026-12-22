@@ -52,7 +52,7 @@ export class SurfaceStream{
   this.view.session.terrainFog={near:Math.min(115,distance*.52),far:distance*1.05};
   this.view.cloudField?.sync(this.drift.chunks,pos,this.view.cloudTime||0,graphicsPolicy(quality).clouds);
   return
- }if(camera)return this.updateVisible(pos,quality,{mobile,compatibility,deferOuter,camera,dt});if(this.viewStreaming){this.clear();this.viewStreaming=false;if(this.view.baseGround)this.view.baseGround.visible=true}const body=this.view.session.body,budget=sceneryBudget(quality,mobile,compatibility),policy=quality+':'+mobile+':'+compatibility+':'+this.decorations+':'+this.grassAmount;if(body!==this.body||policy!==this.policy){this.clear();this.body=body;this.policy=policy;this.last=''}if(!body?.solid){this.distant.clear();return}this.distant.update(body,pos);this.grassCount=Math.round((mobile||compatibility?graphicsPolicy(quality).mobileGrass*.55:graphicsPolicy(quality).grass)*this.grassAmount/100);const [cx,cz]=chunkKey(pos.x,pos.z).split(',').map(Number),radius=airlessTerrainRadius(body,this.radius??graphicsPolicy(quality).terrainRadius,Math.max(0,pos.y-surfaceHeight(pos.x,pos.z)),this.radius===null&&(mobile||compatibility)?3:4),key=body.id+cx+','+cz+radius;this.view.session.terrainFog=terrainFog(radius);this.view.session.terrainRadius=radius;if(key!==this.last){
+ }if(camera)return this.updateVisible(pos,quality,{mobile,compatibility,deferOuter,camera,dt});if(this.viewStreaming){this.clear();this.viewStreaming=false;if(this.view.baseGround)this.view.baseGround.visible=true}const body=this.view.session.body,budget=sceneryBudget(quality,mobile,compatibility),policy=quality+':'+mobile+':'+compatibility+':'+this.decorations+':'+this.grassAmount;if(body!==this.body||policy!==this.policy){this.clear();this.body=body;this.policy=policy;this.last=''}if(!body?.solid){this.distant.clear();return}this.distant.update(body,pos);this.grassCount=Math.round((mobile||compatibility?graphicsPolicy(quality).mobileGrass*.55:graphicsPolicy(quality).grass)*this.grassAmount/100);const [cx,cz]=chunkKey(pos.x,pos.z).split(',').map(Number),radius=this.radius??airlessTerrainRadius(body,graphicsPolicy(quality).terrainRadius,Math.max(0,pos.y-surfaceHeight(pos.x,pos.z)),(mobile||compatibility)?3:4),key=body.id+cx+','+cz+radius;this.view.session.terrainFog=terrainFog(radius);this.view.session.terrainRadius=radius;if(key!==this.last){
   this.last=key;
   const needed=new Map();
   for(let z=cz-radius;z<=cz+radius;z++)for(let x=cx-radius;x<=cx+radius;x++)needed.set(x+','+z,[x,z]);
@@ -88,7 +88,7 @@ export class SurfaceStream{
   const horizonRebuilt=oldHorizon&&oldHorizon!==this.distant.mesh?.geometry;
   const groundHeight=surfaceHeight(pos.x,pos.z),height=Math.max(0,pos.y-groundHeight);
   const graphics=graphicsPolicy(quality), budget=sceneryBudget(quality,mobile,compatibility);
-  const radius=airlessTerrainRadius(body,this.radius??graphics.terrainRadius,height,this.radius===null&&(mobile||compatibility)?3:4);
+  const radius=this.radius??airlessTerrainRadius(body,graphics.terrainRadius,height,(mobile||compatibility)?3:4);
   this.view.session.terrainFog=terrainFog(radius);this.view.session.terrainRadius=radius;
   const economy=this.view.session.prospecting?.economy;
   const [cx,cz]=chunkKey(pos.x,pos.z).split(',').map(Number);

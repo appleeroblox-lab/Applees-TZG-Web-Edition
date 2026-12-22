@@ -1,4 +1,6 @@
-v0.0.322
-- Redesigned the login menu background with a real-time animated Earth, Moon, Sun and SolarFlare spaceship.
-- Added Music Unlimited – Space as looping login background music.
-- Replaced Home Page background music with Nastelbom – Space Galaxy Universe Music.
+v0.0.323
+- Added New Terrains in Settings → Experiments for single-player exploration.
+- Explore redesigned bases, varied mountains and caves, plus islands and sandy shores on ocean worlds.
+- Swim and dive in water on Earth and Proto Mars or in methane lakes on Titan.
+- Reduced repeated tree and mineral checks while walking.
+- Fixed hands staying uneven after swimming, including when switching tools.

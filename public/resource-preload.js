@@ -1,7 +1,7 @@
 import {accountGate} from './account-gate.js?v=163';
 import {installEntryPresentation} from './entry-presentation.js?v=213';
 
-export const RESOURCE_MANIFEST='./source-manifest.json?v=322.8';
+export const RESOURCE_MANIFEST='./source-manifest.json?v=323';
 // Use the same cache keys as the release import map and asset references.
 export function resourceURLs(manifest){
  const versions=manifest.fileVersions||{},versioned=new Set(manifest.versionedFiles||[]);

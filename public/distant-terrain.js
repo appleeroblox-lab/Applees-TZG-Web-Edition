@@ -1,3 +1,4 @@
+import {terrain} from './drift/state.js'
 import {hasAtmosphere} from './atmospheric-flight.js?v=168';
 import {addTerrainDetail,terrainMaterial} from './terrain-detail.js?v=122';
 import * as T from './vendor/three.module.js';
@@ -31,7 +32,7 @@ export class DistantTerrain{
   for(const radius of ringList){
    for(let i=0;i<=segments;i++){
     const angle=i/segments*Math.PI*2,x=cx+Math.cos(angle)*radius,z=cz+Math.sin(angle)*radius;
-    positions.push(x,surfaceHeight(x,z)-(airless?.04:2),z);
+    positions.push(x,surfaceHeight(x,z)-(terrain.field?Math.max(2,Math.min(75,radius*.14)):airless?.04:2),z);
     const color=body.name==='Earth'?new T.Color(biomeColor(x,z)):terrainColor(body,x,z);
     colors.push(color.r,color.g,color.b);
    }

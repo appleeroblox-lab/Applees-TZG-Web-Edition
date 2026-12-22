@@ -80,6 +80,16 @@ export class BodyTransition{
  }
  setTerrainFade(opacity){this.terrain.style.opacity=String(opacity)}
  get loading(){return !!this.job&&!this.job.fading}
+ terrainProgress(enabled){
+  this.play('leave',{name:'Terrain'})
+  const root=this.job?.root
+  if(!root)return ()=>{}
+  root.querySelector('.travelCaption').textContent=enabled?'Loading New Terrain...':'Restoring Original Terrain...'
+  const fill=root.querySelector('.travelFill')
+  fill.style.animation='none'
+  let done=0
+  return fraction=>{done=Math.max(done,Math.min(1,fraction));fill.style.transform='scaleX('+done+')'}
+ }
  play(direction,body){
   this.dispose();
   this.element.dataset.direction=direction;

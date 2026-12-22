@@ -1,3 +1,4 @@
+import {denyJoin} from './drift/state.js'
 import {WormholeVisual} from './proto-visuals.js?v=195';
 import {setAvatar} from './social-ui.js?v=187';
 import {setVerifiedName} from './identity-ui.js?v=91';
@@ -407,6 +408,7 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
   finally{refresh.disabled=false}
  }
  async function start(action,id){
+  if(denyJoin())return;
   if(busy||!approved||approved!==memberId()||home.leaving||!home.active)return;
   loading.hidden=true;busy=true;operation=action;roomId=id;
   try{

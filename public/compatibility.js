@@ -1,3 +1,4 @@
+import {height,SEA} from './drift/land.js'
 import {drawStarEffects,StarCameraMotion} from './star-effects.js?v=194';
 import {airlessFogRange} from './atmosphere-effects.js?v=170';
 import {atmosphereProfile} from './atmosphere-profiles.js?v=119';
@@ -85,10 +86,26 @@ export class CompatibilityRenderer {
  renderLocal(s,camera){this.skyRotation=s.body?.name==='Earth'&&s.planetView?.cover.mode!=='orbit'?(s.earthSkyRotation||0):0;const x=this.ctx,w=this.w,h=this.h,air=atmosphere(s.body),earth=s.body.name==='Earth',q=camera.quaternion.clone().invert(),scale=h/(2*Math.tan(camera.fov*Math.PI/360)),view=p=>p.clone().sub(camera.position).applyQuaternion(q),project=p=>({x:w/2+p.x/-p.z*scale,y:h/2-p.y/-p.z*scale});x.setTransform(this.ratio,0,0,this.ratio,0,0);const sky=x.createLinearGradient(0,0,0,h);sky.addColorStop(0,earth&&s.earthEnvironment?s.earthEnvironment.top.getStyle():earth?'#2b68a7':air?air[0]:'#02040b');sky.addColorStop(1,earth&&s.earthEnvironment?s.earthEnvironment.horizon.getStyle():earth?'#c0e3ee':air?air[1]:'#030610');x.fillStyle=sky;x.fillRect(0,0,w,h);if(!air)this.drawSky(camera,w,h);if(earth&&s.earthEnvironment){x.globalAlpha=s.earthEnvironment.night*(1-s.earthEnvironment.cloud)*.65;this.drawSky(camera,w,h);x.globalAlpha=1;}this.drawAtmosphereClouds(s,camera);this.drawSurfaceBodies(s,camera,w,h);this.drawAurora(s,camera);const forward=new T.Vector3(0,0,-1).applyQuaternion(camera.quaternion),horizon=Math.max(-h,Math.min(h*2,h/2+forward.y*scale)),yaw=Math.atan2(forward.x,-forward.z);x.fillStyle=earth?earthBiome(camera.position.x,camera.position.z).color:earth?'#6b8e78':surfacePalette(s.body).ground;x.beginPath();x.moveTo(0,horizon);for(let i=0;i<=40;i++)x.lineTo(i*w/40,horizon-20-Math.sin(i*.7+yaw*4)*14-Math.cos(i*.3+yaw*3)*12);x.lineTo(w,h);x.lineTo(0,h);x.fill();x.fillStyle=earth?earthBiome(camera.position.x,camera.position.z).color:earth?'#638266':surfacePalette(s.body).accent;x.fillRect(0,horizon+20,w,h);
 if(air){const fog=x.createLinearGradient(0,horizon-35,0,horizon+180);const c=s.earthEnvironment?.horizon||new T.Color(air[1]);fog.addColorStop(0,'transparent');fog.addColorStop(.22,c.getStyle());fog.addColorStop(1,'transparent');x.fillStyle=fog;x.globalAlpha=.6;x.fillRect(0,horizon-35,w,215);x.globalAlpha=1}
  const polygon=(points,color,stroke)=>{let p=points.map(view);const clipped=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],av=a.z<-.08,bv=b.z<-.08;if(av)clipped.push(a);if(av!==bv){const t=(-.08-a.z)/(b.z-a.z);clipped.push(a.clone().lerp(b,t))}}if(clipped.length<3)return;const pp=clipped.map(project);x.fillStyle=color;x.beginPath();x.moveTo(pp[0].x,pp[0].y);for(const p of pp.slice(1))x.lineTo(p.x,p.y);x.closePath();x.fill();if(stroke){x.strokeStyle=stroke;x.lineWidth=1.4;x.stroke()}};
+ if(s.drift){
+  const field=s.drift,baseX=Math.round(camera.position.x/6)*6,baseZ=Math.round(camera.position.z/6)*6
+  const cells=[]
+  for(let i=-17;i<17;i++)for(let j=-17;j<17;j++){
+   const a=baseX+i*6,b=baseZ+j*6
+   const y=height(a+3,b+3,field)
+   const center=view(new T.Vector3(a+3,y,b+3))
+   if(center.z>8)continue
+   const water=field.wet&&y<SEA
+   const sample=(u,v)=>new T.Vector3(u,Math.max(field.wet?SEA:-Infinity,height(u,v,field)),v)
+   cells.push([center.z,[sample(a,b),sample(a+6,b),sample(a+6,b+6),sample(a,b+6)],water?(field.methane?'#275456':'#308cc2'):field.wet&&y<-.6?'#d7bd8a':earth?earthBiome(a,b).color:surfacePalette(s.body).ground])
+  }
+  cells.sort((a,b)=>a[0]-b[0])
+  for(const [,corners,color]of cells)polygon(corners,color,color)
+ }else{
  if(earth){polygon([new T.Vector3(-3.5,.08,-PAD_RADIUS),new T.Vector3(3.5,.08,-PAD_RADIUS),new T.Vector3(3.5,.08,-42),new T.Vector3(-3.5,.08,-42)],'#354451','#91a6b3');for(let z=-15;z>=-39;z-=4)polygon([new T.Vector3(-.1,.1,z),new T.Vector3(.1,.1,z),new T.Vector3(.1,.1,z-1.8),new T.Vector3(-.1,.1,z-1.8)],'#f6c35f')}
  const pad=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2;pad.push(new T.Vector3(Math.cos(a)*PAD_RADIUS,.55,Math.sin(a)*PAD_RADIUS))}polygon(pad,'#2d3c49','#627c89');const ring=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2;ring.push(new T.Vector3(Math.cos(a)*(PAD_RADIUS*.71),.56,Math.sin(a)*(PAD_RADIUS*.71)))}polygon(ring,'#34434b','#e8c47b');for(let z=-100;z<=100;z+=10){const a=view(new T.Vector3(-100,.01,z)),b=view(new T.Vector3(100,.01,z));if(a.z<-.1&&b.z<-.1){const pa=project(a),pb=project(b);x.strokeStyle='#95b5a71c';x.beginPath();x.moveTo(pa.x,pa.y);x.lineTo(pb.x,pb.y);x.stroke()}}
  const box=(cx,cy,cz,ww,hh,dd,color)=>{const p=(a,b,c)=>new T.Vector3(cx+a*ww/2,cy+b*hh/2,cz+c*dd/2);polygon([p(-1,-1,1),p(1,-1,1),p(1,1,1),p(-1,1,1)],color,'#a3bbc633');polygon([p(-1,-1,-1),p(-1,-1,1),p(-1,1,1),p(-1,1,-1)],color);polygon([p(-1,1,-1),p(1,1,-1),p(1,1,1),p(-1,1,1)],'#8da6b3');};if(earth){for(let i=0;i<5;i++)box(80+i*35,6+i,25,25,12+i*2,40,'#657b8d');box(-32,25,-15,6,50,6,'#647e8d');box(-20,40,-15,27,2,3,'#b4a57e')}
- this.drawModel([s.baseModel,s.building?.group,s.building?.shovel,s.building?.preview,s.stream?.group,s.weatherGround?.group,s.shipRig?.model,s.prospecting?.trader,...(s.prospecting?.meshes||[])],camera);s.weatherGround?.drawReflections?.(this.ctx,camera,this.w,this.h);
+ }
+ this.drawModel([s.drift?null:s.baseModel,s.building?.group,s.building?.shovel,s.building?.preview,s.stream?.group,s.weatherGround?.group,s.shipRig?.model,s.prospecting?.trader,...(s.prospecting?.meshes||[])],camera);s.weatherGround?.drawReflections?.(this.ctx,camera,this.w,this.h);
  if(s.building)for(const b of s.building.blasts||[])if(b.group.visible)this.drawModel(b.group,camera);if(s.crew.onFoot){if(s.building?.heldItem?.group.visible)this.drawModel(s.building.heldItem.group,camera);if(s.prospecting?.pickaxe?.visible)this.drawModel(s.prospecting.pickaxe,camera);if(s.prospecting?.heldRock?.visible)this.drawModel(s.prospecting.heldRock,camera);}
  this.drawPadSign(s,camera);this.drawTorchGlows(s,camera);this.info.render.calls=1;
  }

@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import * as T from '../public/vendor/three.module.js'
+import { bodies, earth } from '../public/catalog.js'
+import { createProtoBodies } from '../public/proto-data.js'
+import { build, profile, height } from '../public/drift/land.js'
+import { decode } from '../public/drift/models.js'
+import { terrain, selectBody, denyJoin, warning } from '../public/drift/state.js'
+import { seatPlayers, underwater } from '../public/drift/switch.js'
+import { MultiplayerNetwork } from '../public/multiplayer-network.js'
+import { SurfaceSession, surfaceHeight } from '../public/surface.js?v=170'
+import { Flight } from '../public/flight.js'
+import { Crew } from '../public/crew.js'
+import { SurfaceCollisions } from '../public/surface-collision.js'
+import { SurfaceStream } from '../public/surface-streaming.js'
+import { performance } from 'node:perf_hooks'
+const all = [...bodies, ...createProtoBodies(bodies)].filter((b) => b.solid && b.landable !== false)
+assert.equal(terrain.enabled, false)
+const old = surfaceHeight(124, -25)
+terrain.enabled = true
+globalThis.fetch = async (url) => new Response(fs.readFileSync(url))
+const session = new SurfaceSession(new Flight(bodies)),
+  crew = new Crew(session),
+  collisions = new SurfaceCollisions(session)
+const stream = new SurfaceStream({ session, scene: new T.Scene() })
+const wet = [],
+  samples = []
+for (const name of ['earth', 'base']) {
+  const mesh = decode(new Uint8Array(fs.readFileSync('public/drift/' + name + '.glb')).buffer)
+  console.log(
+    name,
+    mesh.children.reduce((n, m) => n + m.geometry.index.count / 3, 0),
+    'triangles',
+  )
+}
+for (const b of all) {
+  session.body = b
+  session.drift = selectBody(b)
+  stream.update(session.pos, 'Low', { mobile: true })
+  const world = stream.drift
+  await world.site
+  if (world.error) throw world.error
+  assert.equal(session.baseModel.children.length, b.name === 'Earth' ? 7 : 6)
+  if (world.water) {
+    wet.push(b.name)
+    const plane = world.water.geometry.parameters
+    assert.ok(plane.width / 2 >= world.water.material.uniforms.limit.value + 48)
+    assert.equal(plane.width / plane.widthSegments, 12)
+    assert.equal(world.water.material.forceSinglePass, true)
+  }
+  if (world.clouds) {
+    const cloud = world.root.children.find(m => m.userData.clouds)
+    world.clouds(0, 0, 0, false, {}, true)
+    const version = cloud.instanceMatrix.version
+    world.clouds(0, 0, 100, false, {}, true)
+    assert.equal(cloud.instanceMatrix.version, version)
+    assert.ok(cloud.position.x > 0)
+    world.clouds(96, 0, 100, false, {}, true)
+    assert.ok(cloud.instanceMatrix.version > version)
+  }
+  const t = performance.now(),
+    mesh = build(0, 0, 2, world.P)
+  samples.push(performance.now() - t)
+  assert.ok(mesh.p.every(Number.isFinite) && mesh.c.every(Number.isFinite), b.id)
+  assert.equal(Math.abs(height(0, 0, world.P)), 0)
+  const edge = build(1, 0, 4, world.P)
+  for (let i = 0; i <= 24; i++) assert.equal(edge.p[i * 25 * 3 + 1], mesh.p[(i * 98 + 48) * 3 + 1])
+  if (b.name !== 'Earth') assert.equal(mesh.grass.length, 0)
+  stream.clear()
+  assert.equal(stream.group.children.length, 0)
+  assert.equal(session.baseColliders.length, 0)
+}
+console.log(
+  'Tested',
+  all.length,
+  'solid landable bodies, liquid on',
+  wet,
+  'mean gen',
+  samples.reduce((a, b) => a + b) / samples.length,
+)
+assert.deepEqual(wet.sort(), ['Earth', 'Proto Mars', 'Titan'])
+session.enter(earth, true)
+session.drift = selectBody(earth)
+for (let k = 0; k < 40; k++) stream.update(session.pos, 'Low', { mobile: true })
+await stream.drift.site
+assert.equal(stream.drift.progress, 1)
+assert(collisions.blockedCrew(-14, -39, 0))
+assert(!collisions.blockedCrew(-114, -38, 0))
+assert(collisions.blockedCrew(-119, -38, 0))
+assert(collisions.ceiling(-114, -38, 0, 7) < 5)
+assert(collisions.safeLanding(124, -25).y > 0)
+session.shipRig = { contactHeight: 4.23 }
+session.pos.set(124, 36, -25)
+session.phase = 'flying'
+assert(session.requestLand(true))
+for (let i = 0; i < 1800 && session.phase !== 'parked'; i++) session.step(1 / 60, {})
+assert.equal(session.phase, 'parked')
+assert(surfaceHeight(session.pos.x, session.pos.z) > -1.7)
+crew.onFoot = true
+crew.pos.set(124, -8, -25)
+seatPlayers(session, crew)
+assert(crew.pos.y >= -1.7)
+const scene = new T.Scene()
+scene.fog = new T.Fog(0xffffff, 1, 500)
+underwater({ scene, session }, { position: new T.Vector3(124, -5, -25) }, () =>
+  assert.equal(scene.fog.far, 29),
+)
+assert.equal(scene.fog.far, 500)
+for (let n = 0; n < 16; n++) {
+  for (let k = 0; k < 32; k++) stream.update(new T.Vector3(n * 105, 0, 3), 'Low', { mobile: true })
+  assert(stream.drift.cache.size <= 90)
+  assert(stream.drift.chunks.size <= 25)
+  assert(stream.collisionChunks.size <= 25)
+}
+assert(denyJoin())
+for (const type of ['join', 'quick', 'create']) {
+  const net = {
+    send() {
+      throw Error('Unexpected connection')
+    },
+    connect() {
+      throw Error('Unexpected connection')
+    },
+  }
+  await assert.rejects(
+    MultiplayerNetwork.prototype.enter.call(net, type, 'friend-room'),
+    (e) => e.message === warning,
+  )
+  assert.equal(MultiplayerNetwork.prototype.send.call(net, { type }), false)
+}
+terrain.multiplayer = true
+assert.equal(selectBody(earth), null)
+assert.equal(terrain.enabled, true)
+terrain.enabled = false
+terrain.multiplayer = false
+selectBody(earth)
+assert.equal(surfaceHeight(124, -25), old)
+console.log('PASS streaming bounds, GLB, collision, spawn, water, LOD seams and multiplayer restrictions')

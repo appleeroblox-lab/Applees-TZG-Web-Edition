@@ -1,3 +1,4 @@
+import {terrain} from './drift/state.js'
 import * as T from './vendor/three.module.js';
 import {surfaceHeight} from './surface.js?v=170';
 import {padHeightAt} from './surface-layout.js';
@@ -6,7 +7,7 @@ import {precipitationCeiling} from './weather-state.js?v=170';
 export const WEATHER_CELL=32,WEATHER_LAYER=48;
 export const wrapWeather=(x,n)=>(x%n+n)%n;
 const seed=(x,z,i)=>{const n=Math.sin(x*127.1+z*311.7+i*78.233)*43758.5453;return n-Math.floor(n)};
-export const weatherGroundHeight=(x,z)=>surfaceHeight(x,z)+padHeightAt(x,z);
+export const weatherGroundHeight=(x,z)=>Math.max(terrain.field?.wet?-2:-Infinity,surfaceHeight(x,z)+padHeightAt(x,z));
 // Origin is a fixed WORLD cell, never a camera position or orientation.
 export function precipitationSegment(i,time,origin,boxes,snow=false,wind=0,out={}){const cx=Math.floor(origin.x/WEATHER_CELL),cz=Math.floor(origin.z/WEATHER_CELL),layer=Math.floor(origin.y/WEATHER_LAYER),x=cx*WEATHER_CELL+seed(cx,cz,i*3)*WEATHER_CELL+Math.sin(time*.16+i)*.18,z=cz*WEATHER_CELL+seed(cx,cz,i*3+1)*WEATHER_CELL+Math.cos(time*.13+i)*.18,ground=Math.max(weatherGroundHeight(x,z),boxes.roofAt?boxes.roofAt(x,z):rainRoof(x,z,boxes)),bottom=Math.max(ground+.015,layer*WEATHER_LAYER),top=Math.min(precipitationCeiling(),(layer+1)*WEATHER_LAYER);if(top<=bottom+.05)return null;const speed=snow?1.1+seed(cx,cz,i+5)*.6:16+seed(cx,cz,i+5)*5,phase=wrapWeather(seed(cx,cz,i*3+2)+time*speed/(top-bottom),1),y=top-phase*(top-bottom),fall=snow?.075:1.05;out.x=x;out.y=y;out.z=z;out.endX=x+(.025+wind*.07)*Math.cos(time*.07+i*.3);out.endZ=z+(.025+wind*.07)*Math.sin(time*.06+i*.3);out.endY=Math.max(bottom,y-fall);out.phase=phase;out.ground=ground+.015;return out}
 function snowMap(){if(typeof document==='undefined')return null;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.clearRect(0,0,32,32);x.strokeStyle='#fff';x.lineWidth=2.8;x.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;x.moveTo(16,16);x.lineTo(16+Math.cos(a)*13,16+Math.sin(a)*13)}x.stroke();return new T.CanvasTexture(c)}

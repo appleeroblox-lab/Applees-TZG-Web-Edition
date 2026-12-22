@@ -76,14 +76,14 @@ export class HomeWorld{
    for(const child of building.group.children)if(child!==building.hall)this.placements.add(child.clone(true));
    this.placements.visible=true;this.scene.add(this.placements);
   }
-  if(this.session.body?.name==='Earth'&&!this.centers){
+  if(!this.session.drift&&this.session.body?.name==='Earth'&&!this.centers){
    const trade=new T.Group(),craft=new T.Group();
    trade.name='Trade Center';trade.position.copy(TRADER);
    craft.name='Crafting Center';craft.position.set(CRAFT_LAYOUT.x,0,CRAFT_LAYOUT.z);craft.rotation.y=CRAFT_LAYOUT.yaw;
    loadBlenderModel(trade,'trading-hall');loadBlenderModel(craft,'crafting-center-v96');
    this.centers=new T.Group();this.centers.add(trade,craft);this.scene.add(this.centers);
   }
-  if(this.centers)this.centers.visible=this.session.body?.name==='Earth';
+  if(this.centers)this.centers.visible=!this.session.drift&&this.session.body?.name==='Earth';
   this.stream.update(this.session.crew.pos,this.context.quality,{mobile:this.context.mobile,compatibility:this.context.compatibility});
  }
  prepareShipDetails(){
@@ -161,6 +161,7 @@ export class HomeWorld{
    else light.color.copy(material.emissive);
   }
   this.view.environment.step(dt);
+  if(this.session.drift)this.stream.update(this.session.crew.pos,this.context.quality,{mobile:this.context.mobile,compatibility:this.context.compatibility,dt});
   if(this.flightPreview){this.spaceSky.position.copy(camera.position);return;}
   if(this.lastViewUpdate===undefined||now-this.lastViewUpdate>=1/15){
    this.view.update(now,this.rig,this.lastViewUpdate===undefined?dt:Math.min(.1,now-this.lastViewUpdate));

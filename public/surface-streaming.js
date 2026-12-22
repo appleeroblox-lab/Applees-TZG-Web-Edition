@@ -1,3 +1,4 @@
+import {DriftWorld} from './drift/world.js'
 import {hasAtmosphere} from './atmospheric-flight.js?v=168';
 import {DistantTerrain} from './distant-terrain.js?v=301';
 import {addTerrainDetail,terrainMaterial,setTerrainDetailEnabled} from './terrain-detail.js?v=122';
@@ -43,8 +44,15 @@ export class SurfaceStream{
  setDecorations(value){this.collisionRevision++;this.decorations=!!value;setTerrainDetailEnabled(this.decorations);if(this.viewStreaming){this.viewSceneryPolicy=null;return}for(const group of this.chunks.values()){const mesh=group.userData.scenery;if(mesh){disposeChunk(mesh);group.remove(mesh);group.userData.scenery=null}}this.visibilityAt=null;this.treeCache=null;this.viewSceneryPolicy=null;}
  setGrassAmount(value){this.collisionRevision++;const amount=Number(value);this.grassAmount=Math.max(0,Math.min(100,Number.isFinite(amount)?amount:30));if(this.viewStreaming){this.viewSceneryPolicy=null;return}for(const group of this.chunks.values()){const mesh=group.userData.scenery;if(mesh){disposeChunk(mesh);group.remove(mesh);group.userData.scenery=null}}this.visibilityAt=null;this.treeCache=null;this.viewSceneryPolicy=null;}
  setRadius(value){this.radius=T.MathUtils.clamp(Math.round(Number(value)||2),1,4);this.last='';this.visibilityAt=null;try{localStorage.setItem('zero-gravity-terrain-radius',String(this.radius))}catch{}}
- clear(){this.view.cloudField?.clear();this.distant.clear();this.collisionRevision++;for(const g of this.chunks.values()){disposeChunk(g);this.group.remove(g)}this.chunks.clear();this.collisionChunks.clear();this.treeCache=null;this.discoveryCell=null;this.viewCollisionKey=null;this.viewSceneryPolicy=null;this.last='';this.visibilityAt=null}
- update(pos,quality='Medium',{mobile=false,compatibility=false,incremental=false,deferOuter=false,camera=null,dt=0}={}){if(camera)return this.updateVisible(pos,quality,{mobile,compatibility,deferOuter,camera,dt});if(this.viewStreaming){this.clear();this.viewStreaming=false;if(this.view.baseGround)this.view.baseGround.visible=true}const body=this.view.session.body,budget=sceneryBudget(quality,mobile,compatibility),policy=quality+':'+mobile+':'+compatibility+':'+this.decorations+':'+this.grassAmount;if(body!==this.body||policy!==this.policy){this.clear();this.body=body;this.policy=policy;this.last=''}if(!body?.solid){this.distant.clear();return}this.distant.update(body,pos);this.grassCount=Math.round((mobile||compatibility?graphicsPolicy(quality).mobileGrass*.55:graphicsPolicy(quality).grass)*this.grassAmount/100);const [cx,cz]=chunkKey(pos.x,pos.z).split(',').map(Number),radius=airlessTerrainRadius(body,this.radius??graphicsPolicy(quality).terrainRadius,Math.max(0,pos.y-surfaceHeight(pos.x,pos.z)),this.radius===null&&(mobile||compatibility)?3:4),key=body.id+cx+','+cz+radius;this.view.session.terrainFog=terrainFog(radius);this.view.session.terrainRadius=radius;this.view.session.prospecting?.economy.discoverVillages(body,pos,mobile?1:radius);if(key!==this.last){
+ clear(){this.drift?.dispose();this.drift=null;this.view.cloudField?.clear();this.distant.clear();this.collisionRevision++;for(const g of this.chunks.values()){disposeChunk(g);this.group.remove(g)}this.chunks.clear();this.collisionChunks.clear();this.treeCache=null;this.discoveryCell=null;this.viewCollisionKey=null;this.viewSceneryPolicy=null;this.last='';this.visibilityAt=null}
+ update(pos,quality='Medium',{mobile=false,compatibility=false,incremental=false,deferOuter=false,camera=null,dt=0}={}){if(this.view.session.drift){
+  this.drift??=new DriftWorld(this,this.view.session.body,this.view.session.drift);
+  this.drift.update(pos,quality,mobile||compatibility,dt);
+  const distance=this.view.session.terrainRadius*CHUNK_SIZE
+  this.view.session.terrainFog={near:Math.min(115,distance*.52),far:distance*1.05};
+  this.view.cloudField?.sync(this.drift.chunks,pos,this.view.cloudTime||0,graphicsPolicy(quality).clouds);
+  return
+ }if(camera)return this.updateVisible(pos,quality,{mobile,compatibility,deferOuter,camera,dt});if(this.viewStreaming){this.clear();this.viewStreaming=false;if(this.view.baseGround)this.view.baseGround.visible=true}const body=this.view.session.body,budget=sceneryBudget(quality,mobile,compatibility),policy=quality+':'+mobile+':'+compatibility+':'+this.decorations+':'+this.grassAmount;if(body!==this.body||policy!==this.policy){this.clear();this.body=body;this.policy=policy;this.last=''}if(!body?.solid){this.distant.clear();return}this.distant.update(body,pos);this.grassCount=Math.round((mobile||compatibility?graphicsPolicy(quality).mobileGrass*.55:graphicsPolicy(quality).grass)*this.grassAmount/100);const [cx,cz]=chunkKey(pos.x,pos.z).split(',').map(Number),radius=airlessTerrainRadius(body,this.radius??graphicsPolicy(quality).terrainRadius,Math.max(0,pos.y-surfaceHeight(pos.x,pos.z)),this.radius===null&&(mobile||compatibility)?3:4),key=body.id+cx+','+cz+radius;this.view.session.terrainFog=terrainFog(radius);this.view.session.terrainRadius=radius;this.view.session.prospecting?.economy.discoverVillages(body,pos,mobile?1:radius);if(key!==this.last){
   this.last=key;
   const needed=new Map();
   for(let z=cz-radius;z<=cz+radius;z++)for(let x=cx-radius;x<=cx+radius;x++)needed.set(x+','+z,[x,z]);
@@ -120,6 +128,8 @@ export class SurfaceStream{
    this.chunks.set(id,chunk);this.group.add(chunk);active.set(id,chunk);
   }
   this.loadingVisible=!!pending[builds]?.visible;
+  this.originalProgress=active.size/Math.max(1,active.size+pending.length-builds);
+  if(!active.size&&!pending.length)this.originalProgress=1;
   let sceneryUploads=constrained?(builds||horizonRebuilt?0:1):3;
   for(const [id,chunk] of active){
    const data=chunk.userData;

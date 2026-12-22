@@ -26,11 +26,11 @@ assert.equal(systemText('Day 7 is ready now.','my'),'7 ရက်မြောက�
 assert.equal(systemText('7-Day Cycle','my'),'7 ရက် စက်ဝန်း');
 assert.equal(systemText('1. Respect Other Players','my'),'1. အခြားကစားသူများကို လေးစားခြင်း');
 assert.equal(systemText('Getting started 2 / 8','my'),'စတင်လေ့လာခြင်း 2 / 8');
-assert.equal(systemText('Leaving Earth','fr'),'Départ : Earth');
+assert.equal(systemText('Leaving Earth','fr'),'Départ d’Earth');
 const {GAME_RULES}=await import('../public/entry-menu.js');
-for(const [title,lines] of GAME_RULES)for(const line of [title,...lines])assert.notEqual(systemText(line,'my'),line);
+for(const locale of ['my','fr','ja','th'])for(const [title,lines] of GAME_RULES)for(const line of [title,...lines])assert.notEqual(systemText(line,locale),line);
 const {ACHIEVEMENTS}=await import('../public/achievement-catalog.js');
-for(const a of ACHIEVEMENTS)for(const label of [a.name,a.requirement,a.category,a.rarity])assert.notEqual(systemText(label,'my'),label);
+for(const locale of ['my','fr','ja','th'])for(const a of ACHIEVEMENTS)for(const label of [a.name,a.requirement,a.category,a.rarity]){if(locale==='fr'&&label==='Rare')continue;assert.notEqual(systemText(label,locale),label,locale+': '+label)}
 {
  const {document:doc}=make(),root=doc.createElement('section');root.id='beginnerTutorial';
  root.innerHTML='<p>Leaving Earth</p><p>Day 7</p><p>Getting started 2 / 8</p><p>Welcome, explorer</p><p>1. Respect Other Players</p><span translate="no">Day 7</span>';
@@ -40,3 +40,38 @@ for(const a of ACHIEVEMENTS)for(const label of [a.name,a.requirement,a.category,
  controller.setLanguage('en');assert.deepEqual([...root.querySelectorAll('p')].map(x=>x.textContent),['Leaving Earth','Day 7','Getting started 2 / 8','Welcome, explorer','1. Respect Other Players']);controller.dispose();
 }
 console.log('PASS: natural Burmese travel/day order, all rules and 80 achievement translations, beginner tutorial, protected text and English fallback.');
+
+const examples={
+ fr:['Départ de Mars','Arrivée sur Earth…','Jour 12','Cycle de 12 jours','Premiers pas : 2 / 8'],
+ ja:['Marsから離脱中','Earthに進入中…','12日目','12日間サイクル','はじめに 2 / 8'],
+ th:['กำลังออกจากMars','กำลังเข้าสู่Earth…','วันที่ 12','รอบ 12 วัน','เริ่มต้นใช้งาน 2 / 8']
+};
+const english=['Leaving Mars','Entering Earth…','Day 12','12-Day Cycle','Getting started 2 / 8'];
+for(const [locale,expected] of Object.entries(examples)){
+ assert.deepEqual(english.map(x=>systemText(x,locale)),expected);
+ const {document:doc}=make(),root=doc.createElement('section');root.id='beginnerTutorial';root.innerHTML=english.map(x=>'<p>'+x+'</p>').join('')+'<p>Welcome, explorer</p><p>1. Respect Other Players</p><span translate="no">Day 12</span>';
+ doc.body.append(root);const controller=installLocalization(doc,{storage,observe:false});controller.setLanguage(locale);
+ assert.deepEqual([...root.querySelectorAll('p')].slice(0,5).map(x=>x.textContent),expected);
+ assert.notEqual(root.querySelectorAll('p')[5].textContent,'Welcome, explorer');
+ assert.notEqual(root.querySelectorAll('p')[6].textContent,'1. Respect Other Players');
+ assert.equal(root.querySelector('span').textContent,'Day 12');
+ controller.setLanguage('en');assert.deepEqual([...root.querySelectorAll('p')].slice(0,5).map(x=>x.textContent),english);controller.dispose();
+}
+console.log('PASS: French, Japanese and Thai natural dynamic phrases, all rules and achievements, and reversible language switches.');
+// Long login and chat sentences must localize, including text added after initial render.
+const sentences=['You have reached the end of the rules.','Select a conversation','Select a conversation to start chatting','Choose a chat on the left or find a player to start a new one.','Penalties depend on the severity and frequency of violations. Serious violations may result in an immediate permanent ban.','Enter the six-digit code from your email.','Messages expire automatically. No edit or delete history is saved.'];
+for(const locale of ['my','fr','ja','th'])for(const sentence of sentences)assert.notEqual(systemText(sentence,locale),sentence,locale+': '+sentence);
+{
+ const {document:doc}=make(),gate=doc.createElement('section');gate.id='accountGate';gate.innerHTML='<dialog id="gameRulesDialog"><p id="rulesScrollHint">Scroll to the end to accept the rules.</p></dialog>';doc.body.append(gate);
+ const friends=doc.createElement('section');friends.id='friendsPanel';friends.innerHTML='<div class="chatPrompt"><strong>Select a conversation</strong><p>Choose a chat on the left or find a player to start a new one.</p></div><p class="friendMessage">You have reached the end of the rules.</p><article class="friendCard"><strong>Select a conversation</strong><p>Choose a chat on the left or find a player to start a new one.</p></article>';doc.body.append(friends);
+ const controller=installLocalization(doc,{storage,observe:false});controller.setLanguage('my');
+ gate.querySelector('#rulesScrollHint').textContent=sentences[0];controller.flush();
+ assert.equal(gate.querySelector('#rulesScrollHint').textContent,'စည်းကမ်းများ၏ အဆုံးသို့ ရောက်ရှိပါပြီ။');
+ for(const locale of ['fr','ja','th','en','my']){
+  controller.setLanguage(locale);assert.equal(gate.querySelector('#rulesScrollHint').textContent,systemText(sentences[0],locale));
+  assert.equal(friends.querySelector('.chatPrompt strong').textContent,systemText(sentences[1],locale));assert.equal(friends.querySelector('.chatPrompt p').textContent,systemText(sentences[3],locale));
+  assert.equal(friends.querySelector('.friendMessage').textContent,sentences[0]);assert.equal(friends.querySelector('.friendCard strong').textContent,sentences[1]);assert.equal(friends.querySelector('.friendCard p').textContent,sentences[3]);
+ }
+ controller.dispose();
+}
+console.log('PASS: rules completion and conversation prompt localization in all five languages, dynamic text and player-written text protection.');

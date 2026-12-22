@@ -519,4 +519,255 @@ Mythic|ဒဏ္ဍာရီလာ
 Celestial|ကောင်းကင်ဆိုင်ရာ
 Cosmic|စကြဝဠာဆိုင်ရာ`;
 for(const row of burmeseRows.split('\n')){const [source,value]=row.split('|');my[source]=value}
+
+// Matching translations for French, Japanese and Thai.
+const localeRows=`Respect Other Players|Respect des autres joueurs|他のプレイヤーの尊重|การเคารพผู้เล่นคนอื่น
+Treat everyone with respect.|Traitez tout le monde avec respect.|すべての人に敬意を持って接してください。|ปฏิบัติต่อทุกคนด้วยความเคารพ
+Harassment, bullying, discrimination, threats, and hate speech are prohibited.|Le harcèlement, l’intimidation, la discrimination, les menaces et les discours haineux sont interdits.|嫌がらせ、いじめ、差別、脅迫、ヘイトスピーチは禁止です。|ห้ามคุกคาม กลั่นแกล้ง เลือกปฏิบัติ ข่มขู่ หรือใช้ถ้อยคำสร้างความเกลียดชัง
+Do not intentionally disturb or ruin other players’ experiences.|Ne perturbez pas intentionnellement l’expérience des autres joueurs.|他のプレイヤーの体験を故意に妨げないでください。|อย่าจงใจรบกวนหรือทำลายประสบการณ์ของผู้เล่นคนอื่น
+Chat & Communication|Chat et communication|チャットとコミュニケーション|แชตและการสื่อสาร
+No spamming, flooding, or excessive repeated messages.|Le spam, l’envoi massif et la répétition excessive de messages sont interdits.|スパム、連続投稿、過度な同文投稿は禁止です。|ห้ามสแปม ส่งข้อความจำนวนมาก หรือส่งข้อความซ้ำมากเกินไป
+No inappropriate, sexual, hateful, or extremely offensive content.|Aucun contenu inapproprié, sexuel, haineux ou extrêmement offensant.|不適切、性的、憎悪的、または極めて攻撃的な内容は禁止です。|ห้ามเนื้อหาไม่เหมาะสม ทางเพศ สร้างความเกลียดชัง หรือหยาบคายรุนแรง
+Do not advertise unrelated websites, games, or services without permission.|Ne faites pas de publicité pour des sites, jeux ou services sans rapport sans autorisation.|許可なく無関係なウェブサイト、ゲーム、サービスを宣伝しないでください。|อย่าโฆษณาเว็บไซต์ เกม หรือบริการที่ไม่เกี่ยวข้องโดยไม่ได้รับอนุญาต
+Do not share anyone’s private information.|Ne divulguez les informations privées de personne.|他人の個人情報を共有しないでください。|อย่าเปิดเผยข้อมูลส่วนตัวของผู้อื่น
+Impersonating developers, moderators, or other players is prohibited.|Il est interdit de se faire passer pour un développeur, un modérateur ou un autre joueur.|開発者、モデレーター、他のプレイヤーになりすますことは禁止です。|ห้ามแอบอ้างเป็นผู้พัฒนา ผู้ดูแล หรือผู้เล่นคนอื่น
+Cheating & Exploiting|Triche et exploitation|不正行為とバグの悪用|การโกงและใช้ช่องโหว่
+Using cheats, exploits, unauthorized scripts, or modified clients to gain unfair advantages is prohibited.|Il est interdit d’utiliser des outils de triche, des failles, des scripts non autorisés ou des clients modifiés pour obtenir un avantage injuste.|不当な利益を得るためのチート、バグ悪用、無許可スクリプト、改造クライアントの使用は禁止です。|ห้ามใช้โปรแกรมโกง ช่องโหว่ สคริปต์ที่ไม่ได้รับอนุญาต หรือไคลเอนต์ดัดแปลงเพื่อเอาเปรียบ
+Do not abuse bugs to duplicate items, currencies, or rewards.|N’exploitez pas les bugs pour dupliquer des objets, des monnaies ou des récompenses.|バグを悪用してアイテム、通貨、報酬を複製しないでください。|อย่าใช้บั๊กเพื่อทำซ้ำไอเทม เงินในเกม หรือรางวัล
+Report serious vulnerabilities instead of exploiting them.|Signalez les failles graves au lieu de les exploiter.|重大な脆弱性は悪用せず報告してください。|รายงานช่องโหว่ร้ายแรงแทนการนำไปใช้ในทางที่ผิด
+Accounts & Security|Comptes et sécurité|アカウントとセキュリティ|บัญชีและความปลอดภัย
+You are responsible for keeping your account secure.|Vous êtes responsable de la sécurité de votre compte.|自分のアカウントの安全管理は自己責任です。|คุณมีหน้าที่รักษาความปลอดภัยของบัญชีตนเอง
+Do not attempt to access another player’s account.|N’essayez pas d’accéder au compte d’un autre joueur.|他のプレイヤーのアカウントにアクセスしようとしないでください。|อย่าพยายามเข้าถึงบัญชีของผู้เล่นคนอื่น
+Account stealing, phishing, and impersonation are prohibited.|Le vol de comptes, l’hameçonnage et l’usurpation d’identité sont interdits.|アカウント窃取、フィッシング、なりすましは禁止です。|ห้ามขโมยบัญชี ฟิชชิง และแอบอ้างตัวตน
+Do not sell, purchase, or trade game accounts.|Ne vendez, n’achetez et n’échangez pas de comptes de jeu.|ゲームアカウントの売買や交換は禁止です。|ห้ามขาย ซื้อ หรือแลกเปลี่ยนบัญชีเกม
+Creating alternative accounts to evade bans is prohibited.|Il est interdit de créer des comptes secondaires pour contourner un bannissement.|利用停止を回避するための別アカウント作成は禁止です。|ห้ามสร้างบัญชีสำรองเพื่อหลบเลี่ยงการแบน
+Game Economy & Trading|Économie et échanges|ゲーム内経済と取引|เศรษฐกิจและการซื้อขายในเกม
+Scamming players during trades is prohibited.|Il est interdit d’arnaquer les joueurs lors des échanges.|取引で他のプレイヤーをだますことは禁止です。|ห้ามหลอกลวงผู้เล่นระหว่างการซื้อขาย
+Do not exploit the FlightPoints, RocketCoin, or GalaxyToken systems.|N’exploitez pas les systèmes FlightPoints, RocketCoin ou GalaxyToken.|FlightPoints、RocketCoin、GalaxyToken の仕組みを悪用しないでください。|อย่าใช้ระบบ FlightPoints, RocketCoin หรือ GalaxyToken ในทางที่ผิด
+Using unauthorized methods to generate currencies or items is prohibited.|Il est interdit de générer des monnaies ou des objets par des méthodes non autorisées.|無許可の方法で通貨やアイテムを生成することは禁止です。|ห้ามใช้วิธีที่ไม่ได้รับอนุญาตเพื่อสร้างเงินหรือไอเทม
+Trades must follow the game’s supported trading system.|Les échanges doivent respecter le système d’échange officiel du jeu.|取引はゲームが対応する正式な取引システムに従ってください。|ต้องซื้อขายผ่านระบบที่เกมรองรับ
+Multiplayer & Social Features|Multijoueur et fonctions sociales|マルチプレイとソーシャル機能|ผู้เล่นหลายคนและฟีเจอร์สังคม
+Respect other players in global chat, friendships, and groups.|Respectez les autres joueurs dans le chat mondial, les listes d’amis et les groupes.|全体チャット、フレンド、グループで他のプレイヤーを尊重してください。|เคารพผู้เล่นคนอื่นในแชตสาธารณะ รายชื่อเพื่อน และกลุ่ม
+Do not abuse reports or submit intentionally false accusations.|N’abusez pas des signalements et ne faites pas d’accusations délibérément mensongères.|通報機能を悪用したり、故意に虚偽の告発をしたりしないでください。|อย่าใช้ระบบรายงานในทางที่ผิดหรือกล่าวหาเท็จโดยเจตนา
+Do not use social features to harass, threaten, or scam others.|N’utilisez pas les fonctions sociales pour harceler, menacer ou arnaquer autrui.|ソーシャル機能で他人を嫌がらせ、脅迫、詐欺の対象にしないでください。|อย่าใช้ฟีเจอร์สังคมเพื่อคุกคาม ข่มขู่ หรือหลอกลวงผู้อื่น
+Bugs & Glitches|Bugs et anomalies|バグと不具合|บั๊กและข้อผิดพลาด
+Report major bugs to the development team.|Signalez les bugs importants à l’équipe de développement.|重大なバグは開発チームに報告してください。|รายงานบั๊กร้ายแรงต่อทีมพัฒนา
+Do not intentionally crash, overload, or disrupt game servers.|Ne faites pas volontairement planter ou surcharger les serveurs de jeu et ne les perturbez pas.|ゲームサーバーを故意に停止、過負荷、妨害しないでください。|อย่าจงใจทำให้เซิร์ฟเวอร์เกมล่ม ทำงานหนักเกินไป หรือถูกรบกวน
+Exploiting bugs for personal gain may result in penalties.|L’exploitation de bugs à des fins personnelles peut entraîner des sanctions.|個人的な利益のためのバグ悪用には処分が科される場合があります。|การใช้บั๊กเพื่อประโยชน์ส่วนตนอาจนำไปสู่บทลงโทษ
+Moderation & Enforcement|Modération et sanctions|モデレーションと処分|การดูแลและบังคับใช้กฎ
+Warning|Avertissement|警告|คำเตือน
+Temporary communication restrictions|Restrictions temporaires de communication|コミュニケーションの一時制限|จำกัดการสื่อสารชั่วคราว
+Temporary account suspension|Suspension temporaire du compte|アカウントの一時停止|ระงับบัญชีชั่วคราว
+Permanent account ban|Bannissement définitif du compte|アカウントの永久停止|แบนบัญชีถาวร
+Updates & Changes|Mises à jour et modifications|更新と変更|การอัปเดตและการเปลี่ยนแปลง
+Game rules may be updated as new features are introduced.|Les règles du jeu peuvent être mises à jour lors de l’ajout de fonctionnalités.|新機能の追加に伴い、ゲームの規則が更新されることがあります。|กฎเกมอาจได้รับการอัปเดตเมื่อมีการเพิ่มฟีเจอร์ใหม่
+Players are expected to follow the latest published rules.|Les joueurs doivent respecter les dernières règles publiées.|プレイヤーは最新の公開規則に従ってください。|ผู้เล่นต้องปฏิบัติตามกฎฉบับล่าสุดที่เผยแพร่
+Continued use of the game after updated rules take effect constitutes acceptance of those rules.|Continuer à jouer après l’entrée en vigueur des règles mises à jour vaut acceptation de ces règles.|更新された規則の発効後もゲームを続けると、その規則に同意したものとみなされます。|การเล่นเกมต่อหลังจากกฎฉบับใหม่มีผลถือเป็นการยอมรับกฎดังกล่าว
+Beginner tutorial|Tutoriel débutant|初心者向けチュートリアル|บทสอนสำหรับผู้เริ่มต้น
+Welcome, explorer|Bienvenue, explorateur !|ようこそ、探検家！|ยินดีต้อนรับ นักสำรวจ!
+FP means FlightPoints. RC means RocketCoins. Mine and sell resources to fund tools and travel.|FP signifie FlightPoints et RC signifie RocketCoins. Extrayez et vendez des ressources pour financer vos outils et vos voyages.|FP は FlightPoints、RC は RocketCoins です。資源を採掘して売り、道具や旅の費用を稼ぎましょう。|FP หมายถึง FlightPoints และ RC หมายถึง RocketCoins ขุดและขายทรัพยากรเพื่อเป็นทุนซื้อเครื่องมือและเดินทาง
+Fly your ship|Pilotez votre vaisseau|宇宙船を操縦する|ขับยานอวกาศ
+Use Space for thrust, Left Ctrl to slow down, WASD to steer and Q/E to roll. Launch from the pad first.|Utilisez Espace pour la poussée, Ctrl gauche pour ralentir, WASD pour diriger et Q/E pour le roulis. Décollez d’abord de la plateforme.|Space で推進、左 Ctrl で減速、WASD で操縦、Q/E でロールします。まず発射台から離陸しましょう。|ใช้ Space เพื่อเร่งแรงขับ Ctrl ซ้ายเพื่อลดความเร็ว WASD เพื่อบังคับทิศทาง และ Q/E เพื่อหมุนยาน เริ่มจากปล่อยยานจากฐาน
+Tap Launch, use the ship control sticks to steer, then use Thrust and Slower to change speed.|Appuyez sur Décoller, dirigez le vaisseau avec les joysticks, puis utilisez Poussée et Ralentir pour régler la vitesse.|発進をタップしてスティックで操縦し、推進と減速のボタンで速度を調整します。|แตะปล่อยยาน ใช้จอยสติ๊กบังคับทิศทาง จากนั้นใช้ปุ่มเร่งแรงขับและลดความเร็ว
+Use boost|Utilisez le boost|ブーストを使う|ใช้บูสต์
+In space, press B or tap Boost for a short burst. Boost needs time to recharge and is unavailable inside a body.|Dans l’espace, appuyez sur B ou sur Boost pour accélérer brièvement. Le boost doit se recharger et ne fonctionne pas à l’intérieur d’un astre.|宇宙では B キーまたはブーストを押して短時間加速できます。再充填が必要で、天体内部では使えません。|ในอวกาศ กด B หรือแตะบูสต์เพื่อเร่งความเร็วชั่วคราว บูสต์ต้องใช้เวลาชาร์จและใช้ไม่ได้ภายในวัตถุท้องฟ้า
+After leaving the atmosphere, tap Boost for a short burst. Wait for it to recharge.|Après avoir quitté l’atmosphère, appuyez sur Boost pour accélérer brièvement. Attendez qu’il se recharge.|大気圏を離れたらブーストをタップして短時間加速し、再充填を待ちましょう。|หลังออกจากชั้นบรรยากาศ แตะบูสต์เพื่อเร่งความเร็วชั่วคราว แล้วรอให้ชาร์จใหม่
+Find a world and land|Trouvez un monde et atterrissez|天体を見つけて着陸する|ค้นหาโลกและลงจอด
+Open Universe with M, select a destination and approach or warp. Inside a solid world, choose Land for guided descent.|Ouvrez la carte de l’univers avec M, choisissez une destination, puis approchez-vous ou effectuez un saut. Sur un monde solide, choisissez Atterrir pour une descente guidée.|M で宇宙地図を開き、目的地を選んで接近またはワープします。固体天体では着陸を選んで誘導降下します。|กด M เพื่อเปิดแผนที่จักรวาล เลือกจุดหมายแล้วเข้าใกล้หรือวาร์ป เมื่ออยู่บนโลกที่มีพื้นแข็ง เลือกลงจอดเพื่อร่อนลงตามระบบนำทาง
+Open Universe, choose a destination, then Approach or Warp. Inside a solid world, tap Land.|Ouvrez la carte de l’univers, choisissez une destination, puis Approcher ou Sauter. Sur un monde solide, appuyez sur Atterrir.|宇宙地図を開いて目的地を選び、接近またはワープします。固体天体では着陸をタップします。|เปิดแผนที่จักรวาล เลือกจุดหมายแล้วเข้าใกล้หรือวาร์ป เมื่ออยู่บนโลกที่มีพื้นแข็ง แตะลงจอด
+Mine resources|Extrayez des ressources|資源を採掘する|ขุดทรัพยากร
+After landing, press F to leave the ship. Equip Pickaxe, walk within 6 m of a mineral and press R or click to mine.|Après l’atterrissage, appuyez sur F pour sortir du vaisseau. Équipez une pioche, approchez-vous à moins de 6 m d’un minerai, puis appuyez sur R ou cliquez pour extraire.|着陸後、F で船外に出ます。つるはしを装備し、鉱石の 6 m 以内に近づいて R またはクリックで採掘します。|หลังลงจอด กด F เพื่อออกจากยาน สวมพลั่วขุดแร่ เดินเข้าใกล้แร่ในระยะ 6 m แล้วกด R หรือคลิกเพื่อขุด
+After landing, tap Leave ship and equip Pickaxe. Walk within 6 m of a mineral and tap it to mine.|Après l’atterrissage, appuyez sur Quitter le vaisseau et équipez une pioche. Approchez-vous à moins de 6 m d’un minerai et touchez-le pour extraire.|着陸後、船外に出るボタンをタップし、つるはしを装備します。鉱石の 6 m 以内に近づき、鉱石をタップして採掘します。|หลังลงจอด แตะออกจากยานและสวมพลั่วขุดแร่ เดินเข้าใกล้แร่ในระยะ 6 m แล้วแตะแร่เพื่อขุด
+Open your inventory|Ouvrez votre inventaire|インベントリを開く|เปิดคลังไอเทม
+Press I while on foot. Select items or use keys 1 to 7 to equip a hotbar slot.|À pied, appuyez sur I. Sélectionnez un objet ou utilisez les touches 1 à 7 pour équiper un emplacement de la barre rapide.|徒歩中に I を押します。アイテムを選ぶか 1～7 キーでホットバーのスロットを装備します。|ขณะเดินเท้า กด I เลือกไอเทมหรือใช้ปุ่ม 1 ถึง 7 เพื่อสวมใส่จากช่องลัด
+While on foot, tap Inventory. Tap a tool or hotbar slot to equip it.|À pied, appuyez sur Inventaire. Touchez un outil ou un emplacement de la barre rapide pour l’équiper.|徒歩中にインベントリをタップします。道具またはホットバーのスロットをタップして装備します。|ขณะเดินเท้า แตะคลังไอเทม แตะเครื่องมือหรือช่องลัดเพื่อสวมใส่
+Craft something|Fabriquez un objet|アイテムを作る|สร้างไอเทม
+Walk to the Crafting Center near the launch pad and press E. Choose a recipe and check its ingredients.|Rendez-vous au centre de fabrication près de la plateforme de lancement et appuyez sur E. Choisissez une recette et vérifiez ses ingrédients.|発射台近くのクラフトセンターへ歩き、E を押します。レシピを選んで必要な素材を確認しましょう。|เดินไปที่ศูนย์คราฟต์ใกล้ฐานปล่อยยานแล้วกด E เลือกสูตรและตรวจสอบวัตถุดิบ
+Walk to the Crafting Center near the launch pad and tap its prompt. Choose a recipe and check the ingredients.|Rendez-vous au centre de fabrication près de la plateforme et touchez l’invite. Choisissez une recette et vérifiez les ingrédients.|発射台近くのクラフトセンターへ歩き、表示された操作ボタンをタップします。レシピを選んで素材を確認します。|เดินไปที่ศูนย์คราฟต์ใกล้ฐานปล่อยยานแล้วแตะปุ่มที่ปรากฏ เลือกสูตรและตรวจสอบวัตถุดิบ
+Sell your resources|Vendez vos ressources|資源を売る|ขายทรัพยากร
+On Earth, walk to Earth Trade and press E. Choose your resources and sell them for FP and RC.|Sur Earth, rendez-vous au comptoir commercial et appuyez sur E. Sélectionnez vos ressources et vendez-les contre des FP et des RC.|Earth の取引所へ歩き、E を押します。資源を選んで売却し、FP と RC を獲得します。|บน Earth เดินไปที่ศูนย์ซื้อขายแล้วกด E เลือกทรัพยากรและขายเพื่อรับ FP และ RC
+On Earth, walk to Earth Trade and tap Sell minerals. Select resources and confirm your sale.|Sur Earth, rendez-vous au comptoir commercial et appuyez sur Vendre des minerais. Sélectionnez les ressources et confirmez la vente.|Earth の取引所へ歩き、鉱石を売るボタンをタップします。資源を選んで売却を確定します。|บน Earth เดินไปที่ศูนย์ซื้อขายแล้วแตะขายแร่ เลือกทรัพยากรและยืนยันการขาย
+Skip tutorial|Passer le tutoriel|チュートリアルをスキップ|ข้ามบทสอน
+Beginner Tips: On|Conseils débutants : activés|初心者向けヒント：オン|คำแนะนำสำหรับมือใหม่: เปิด
+Beginner Tips: Off|Conseils débutants : désactivés|初心者向けヒント：オフ|คำแนะนำสำหรับมือใหม่: ปิด
+Tutorial completed. Completion will sync when you reconnect.|Tutoriel terminé. La progression sera synchronisée à la reconnexion.|チュートリアル完了。再接続時に完了状態が同期されます。|จบบทสอนแล้ว สถานะจะซิงค์เมื่อเชื่อมต่อใหม่
+Reconnect to save your tips setting.|Reconnectez-vous pour enregistrer vos préférences de conseils.|ヒント設定を保存するには再接続してください。|เชื่อมต่อใหม่เพื่อบันทึกการตั้งค่าคำแนะนำ
+Your daily reward is ready!|Votre récompense quotidienne est prête !|デイリー報酬を受け取れます！|รับรางวัลประจำวันของคุณได้แล้ว!
+Flight & Piloting|Vol et pilotage|飛行と操縦|การบินและควบคุมยาน
+Warp & Space Travel|Sauts et voyages spatiaux|ワープと宇宙旅行|วาร์ปและการเดินทางในอวกาศ
+Planetary Exploration|Exploration planétaire|惑星探査|การสำรวจดาวเคราะห์
+Mining & Resources|Extraction et ressources|採掘と資源|การขุดและทรัพยากร
+Crafting & Inventory|Fabrication et inventaire|クラフトとインベントリ|การคราฟต์และคลังไอเทม
+Economy & Trading|Économie et commerce|経済と取引|เศรษฐกิจและการค้า
+XP & Leveling|XP et niveaux|XP とレベル|XP และการเพิ่มเลเวล
+Social & Loyalty|Social et fidélité|交流と継続プレイ|สังคมและความสม่ำเสมอ
+First Ignition|Premier décollage|初点火|การจุดเครื่องยนต์ครั้งแรก
+Launch a spaceship|Faire décoller un vaisseau spatial|宇宙船を発進させる|ปล่อยยานอวกาศ
+Atmospheric Flyer|Pilote atmosphérique|大気圏パイロット|นักบินในชั้นบรรยากาศ
+Fly 100 km in atmospheres|Parcourir 100 km en atmosphère|大気圏内を 100 km 飛行する|บินในชั้นบรรยากาศ 100 km
+Cloud Surfer|Surfeur des nuages|雲のサーファー|นักโต้คลื่นเมฆ
+Fly 500 km in atmospheres|Parcourir 500 km en atmosphère|大気圏内を 500 km 飛行する|บินในชั้นบรรยากาศ 500 km
+Reentry Rookie|Débutant de la rentrée|再突入の新人|มือใหม่กลับเข้าชั้นบรรยากาศ
+Complete 10 atmospheric reentries|Effectuer 10 rentrées atmosphériques|大気圏再突入を 10 回完了する|กลับเข้าชั้นบรรยากาศ 10 ครั้ง
+Surface Navigator|Navigateur de surface|地表ナビゲーター|นักนำทางเหนือพื้นผิว
+Fly 250 km below 800 m altitude|Parcourir 250 km à moins de 800 m d’altitude|高度 800 m 未満で 250 km 飛行する|บิน 250 km ที่ระดับความสูงต่ำกว่า 800 m
+Landing Expert|Expert en atterrissage|着陸の達人|ผู้เชี่ยวชาญการลงจอด
+Complete 100 successful landings|Réussir 100 atterrissages|着陸を 100 回成功させる|ลงจอดสำเร็จ 100 ครั้ง
+Reentry Veteran|Vétéran de la rentrée|再突入のベテラン|ผู้ชำนาญการกลับเข้าชั้นบรรยากาศ
+Complete 250 atmospheric reentries|Effectuer 250 rentrées atmosphériques|大気圏再突入を 250 回完了する|กลับเข้าชั้นบรรยากาศ 250 ครั้ง
+Boost Veteran|Vétéran du boost|ブーストのベテラン|ผู้ชำนาญการบูสต์
+Accumulate 10 hours of active boost use|Cumuler 10 heures d’utilisation active du boost|ブーストを合計 10 時間使用する|ใช้บูสต์สะสม 10 ชั่วโมง
+Master Pilot|Maître pilote|操縦の達人|ยอดนักบิน
+Accumulate 150 hours of active manual flight|Cumuler 150 heures de vol manuel actif|手動飛行を合計 150 時間行う|บินด้วยตนเองสะสม 150 ชั่วโมง
+Eternal Aviator|Aviateur éternel|永遠の飛行士|นักบินนิรันดร์
+Accumulate 500 hours of active manual flight|Cumuler 500 heures de vol manuel actif|手動飛行を合計 500 時間行う|บินด้วยตนเองสะสม 500 ชั่วโมง
+First Warp|Premier saut|初ワープ|วาร์ปครั้งแรก
+Complete your first successful warp|Réussir votre premier saut|初めてのワープを成功させる|วาร์ปครั้งแรกให้สำเร็จ
+Warp Apprentice|Apprenti du saut|ワープ見習い|นักวาร์ปฝึกหัด
+Complete 25 successful warps|Réussir 25 sauts|ワープを 25 回成功させる|วาร์ปสำเร็จ 25 ครั้ง
+Warp Specialist|Spécialiste du saut|ワープの専門家|ผู้เชี่ยวชาญการวาร์ป
+Complete 100 successful warps|Réussir 100 sauts|ワープを 100 回成功させる|วาร์ปสำเร็จ 100 ครั้ง
+Interstellar Traveler|Voyageur interstellaire|恒星間旅行者|นักเดินทางระหว่างดาว
+Complete 25 interstellar warps|Effectuer 25 sauts interstellaires|恒星間ワープを 25 回完了する|วาร์ประหว่างดาว 25 ครั้ง
+Warp Commander|Commandant du saut|ワープ司令官|ผู้บัญชาการวาร์ป
+Complete 500 successful warps|Réussir 500 sauts|ワープを 500 回成功させる|วาร์ปสำเร็จ 500 ครั้ง
+Void Drifter|Errant du vide|虚空の漂流者|ผู้ล่องลอยในความว่างเปล่า
+Spend 24 active hours in deep space|Passer 24 heures actives dans l’espace profond|深宇宙で 24 時間活動する|ใช้เวลาเล่นในอวกาศห้วงลึก 24 ชั่วโมง
+Starway Veteran|Vétéran des routes stellaires|星の航路のベテラン|ผู้ชำนาญเส้นทางดวงดาว
+Complete 250 interstellar warps|Effectuer 250 sauts interstellaires|恒星間ワープを 250 回完了する|วาร์ประหว่างดาว 250 ครั้ง
+Warp Legend|Légende du saut|ワープの伝説|ตำนานการวาร์ป
+Complete 2500 successful warps|Réussir 2500 sauts|ワープを 2500 回成功させる|วาร์ปสำเร็จ 2500 ครั้ง
+Interstellar Master|Maître interstellaire|恒星間航行の達人|ปรมาจารย์ระหว่างดาว
+Unlock every public star system|Débloquer tous les systèmes stellaires publics|公開されている全星系を解除する|ปลดล็อกระบบดาวสาธารณะทั้งหมด
+Eternal Warp|Saut éternel|永遠のワープ|วาร์ปนิรันดร์
+Complete 10000 successful warps|Réussir 10000 sauts|ワープを 10000 回成功させる|วาร์ปสำเร็จ 10000 ครั้ง
+First Landing|Premier atterrissage|初着陸|การลงจอดครั้งแรก
+Land on a planet|Atterrir sur une planète|惑星に着陸する|ลงจอดบนดาวเคราะห์หนึ่งดวง
+Moon Walker|Marcheur lunaire|月面歩行者|นักเดินบนดวงจันทร์
+Land on a moon|Atterrir sur une lune|衛星に着陸する|ลงจอดบนดวงจันทร์หนึ่งดวง
+Planet Hopper|Sauteur de planètes|惑星巡り|นักเดินทางข้ามดาวเคราะห์
+Land on 3 unique planets|Atterrir sur 3 planètes différentes|異なる惑星 3 個に着陸する|ลงจอดบนดาวเคราะห์ต่างกัน 3 ดวง
+Lunar Tourist|Touriste lunaire|月の観光客|นักท่องเที่ยวดวงจันทร์
+Land on 5 unique moons|Atterrir sur 5 lunes différentes|異なる衛星 5 個に着陸する|ลงจอดบนดวงจันทร์ต่างกัน 5 ดวง
+Alien Explorer|Explorateur de mondes lointains|系外惑星探検家|นักสำรวจโลกต่างดาว
+Land on an exoplanet|Atterrir sur une exoplanète|系外惑星に着陸する|ลงจอดบนดาวเคราะห์นอกระบบหนึ่งดวง
+World Surveyor|Cartographe des mondes|天体測量士|นักสำรวจโลกต่าง ๆ
+Visit 10 unique landable bodies|Visiter 10 astres différents où l’on peut atterrir|着陸可能な異なる天体 10 個を訪れる|เยือนวัตถุท้องฟ้าที่ลงจอดได้ต่างกัน 10 แห่ง
+Atmosphere Expert|Expert des atmosphères|大気圏の専門家|ผู้เชี่ยวชาญชั้นบรรยากาศ
+Land on 10 different atmospheric worlds|Atterrir sur 10 mondes différents dotés d’une atmosphère|大気のある異なる天体 10 個に着陸する|ลงจอดบนโลกที่มีชั้นบรรยากาศต่างกัน 10 แห่ง
+System Surveyor|Cartographe de système|星系測量士|นักสำรวจระบบดาว
+Visit every landable body in one public system|Visiter tous les astres accessibles à l’atterrissage dans un système public|公開星系 1 つの着陸可能な全天体を訪れる|เยือนวัตถุท้องฟ้าที่ลงจอดได้ทั้งหมดในระบบดาวสาธารณะหนึ่งระบบ
+Celestial Pathfinder|Éclaireur céleste|天体の開拓者|ผู้บุกเบิกวัตถุท้องฟ้า
+Visit 30 distinct landable bodies|Visiter 30 astres différents où l’on peut atterrir|着陸可能な異なる天体 30 個を訪れる|เยือนวัตถุท้องฟ้าที่ลงจอดได้ต่างกัน 30 แห่ง
+Universal Explorer|Explorateur universel|宇宙探検家|นักสำรวจจักรวาล
+Visit all public landable bodies|Visiter tous les astres publics où l’on peut atterrir|公開されている着陸可能な全天体を訪れる|เยือนวัตถุท้องฟ้าสาธารณะที่ลงจอดได้ทั้งหมด
+First Mineral|Premier minerai|初めての鉱石|แร่ก้อนแรก
+Mine your first resource|Extraire votre première ressource|初めての資源を採掘する|ขุดทรัพยากรชิ้นแรก
+Ore Collector|Collectionneur de minerais|鉱石収集家|นักสะสมแร่
+Mine 250 resource units|Extraire 250 unités de ressources|資源を 250 単位採掘する|ขุดทรัพยากร 250 หน่วย
+Miner Apprentice|Apprenti mineur|採掘見習い|นักขุดฝึกหัด
+Mine 1000 resource units|Extraire 1000 unités de ressources|資源を 1000 単位採掘する|ขุดทรัพยากร 1000 หน่วย
+Resource Hunter|Chasseur de ressources|資源ハンター|นักล่าทรัพยากร
+Mine on 5 different celestial bodies|Extraire des ressources sur 5 astres différents|異なる天体 5 個で採掘する|ขุดบนวัตถุท้องฟ้าต่างกัน 5 แห่ง
+Rare Find|Découverte rare|希少な発見|การค้นพบหายาก
+Mine 50 rare resource units|Extraire 50 unités de ressources rares|希少資源を 50 単位採掘する|ขุดทรัพยากรหายาก 50 หน่วย
+Industrial Miner|Mineur industriel|産業採掘者|นักขุดอุตสาหกรรม
+Mine 10000 resource units|Extraire 10000 unités de ressources|資源を 10000 単位採掘する|ขุดทรัพยากร 10000 หน่วย
+Interstellar Miner|Mineur interstellaire|恒星間採掘者|นักขุดระหว่างดาว
+Mine in 3 different public star systems|Extraire des ressources dans 3 systèmes stellaires publics différents|異なる公開星系 3 個で採掘する|ขุดในระบบดาวสาธารณะต่างกัน 3 ระบบ
+Mining Tycoon|Magnat de l’extraction|採掘王|เจ้าพ่อเหมือง
+Mine 50000 resource units|Extraire 50000 unités de ressources|資源を 50000 単位採掘する|ขุดทรัพยากร 50000 หน่วย
+Universal Geologist|Géologue universel|宇宙地質学者|นักธรณีวิทยาจักรวาล
+Collect every currently obtainable mineral type|Collecter tous les types de minerais actuellement disponibles|現在入手可能な全種類の鉱石を集める|สะสมแร่ทุกชนิดที่หาได้ในปัจจุบัน
+Mining Legend|Légende de l’extraction|採掘の伝説|ตำนานนักขุด
+Mine 250000 resource units|Extraire 250000 unités de ressources|資源を 250000 単位採掘する|ขุดทรัพยากร 250000 หน่วย
+First Creation|Première création|初めての制作|การสร้างครั้งแรก
+Craft your first item|Fabriquer votre premier objet|初めてのアイテムを作る|คราฟต์ไอเทมชิ้นแรก
+Workshop Beginner|Débutant de l’atelier|工房の新人|มือใหม่เวิร์กช็อป
+Craft 25 items|Fabriquer 25 objets|アイテムを 25 個作る|คราฟต์ไอเทม 25 ชิ้น
+Tool Maker|Fabricant d’outils|道具職人|นักสร้างเครื่องมือ
+Craft 5 distinct tool types|Fabriquer 5 types d’outils différents|異なる道具を 5 種類作る|คราฟต์เครื่องมือต่างกัน 5 ชนิด
+Skilled Crafter|Artisan qualifié|熟練職人|ช่างฝีมือ
+Craft 100 items|Fabriquer 100 objets|アイテムを 100 個作る|คราฟต์ไอเทม 100 ชิ้น
+Self-Sufficient|Autosuffisant|自給自足|พึ่งพาตนเอง
+Craft 100 items using self-mined materials|Fabriquer 100 objets avec des matériaux extraits soi-même|自分で採掘した素材でアイテムを 100 個作る|คราฟต์ไอเทม 100 ชิ้นด้วยวัสดุที่ขุดเอง
+Production Expert|Expert en production|生産の専門家|ผู้เชี่ยวชาญการผลิต
+Craft 1000 items|Fabriquer 1000 objets|アイテムを 1000 個作る|คราฟต์ไอเทม 1000 ชิ้น
+Interplanetary Crafter|Artisan interplanétaire|惑星間の職人|ช่างฝีมือระหว่างดาวเคราะห์
+Craft using resources from 3 planets|Fabriquer des objets avec des ressources provenant de 3 planètes|惑星 3 個の資源を使ってクラフトする|คราฟต์ด้วยทรัพยากรจากดาวเคราะห์ 3 ดวง
+Master Craftsman|Maître artisan|クラフトの達人|ปรมาจารย์ช่างฝีมือ
+Craft 5000 items|Fabriquer 5000 objets|アイテムを 5000 個作る|คราฟต์ไอเทม 5000 ชิ้น
+Recipe Collector|Collectionneur de recettes|レシピ収集家|นักสะสมสูตร
+Craft every currently available recipe|Réaliser toutes les recettes actuellement disponibles|現在利用可能な全レシピでクラフトする|คราฟต์ทุกสูตรที่มีในปัจจุบัน
+Creation Legend|Légende de la création|制作の伝説|ตำนานนักสร้าง
+Craft 25000 items|Fabriquer 25000 objets|アイテムを 25000 個作る|คราฟต์ไอเทม 25000 ชิ้น
+First Earnings|Premiers gains|初収入|รายได้ครั้งแรก
+Earn 100 FP from gameplay|Gagner 100 FP en jouant|プレイで 100 FP を獲得する|รับ 100 FP จากการเล่นเกม
+First RocketCoin|Premier RocketCoin|初めての RocketCoin|RocketCoin แรก
+Earn 1 RC from gameplay|Gagner 1 RC en jouant|プレイで 1 RC を獲得する|รับ 1 RC จากการเล่นเกม
+First Trade|Premier échange|初取引|การค้าครั้งแรก
+Complete a legitimate trade|Réaliser un échange conforme aux règles|正規の取引を 1 回完了する|ทำการซื้อขายตามกฎหนึ่งครั้ง
+Space Merchant|Marchand de l’espace|宇宙商人|พ่อค้าอวกาศ
+Complete 25 legitimate trades|Réaliser 25 échanges conformes aux règles|正規の取引を 25 回完了する|ทำการซื้อขายตามกฎ 25 ครั้ง
+Wealth Builder|Bâtisseur de fortune|富の築き手|นักสร้างความมั่งคั่ง
+Earn 25000 FP from gameplay|Gagner 25000 FP en jouant|プレイで 25000 FP を獲得する|รับ 25000 FP จากการเล่นเกม
+Trading Expert|Expert en échanges|取引の専門家|ผู้เชี่ยวชาญการค้า
+Complete 250 legitimate trades|Réaliser 250 échanges conformes aux règles|正規の取引を 250 回完了する|ทำการซื้อขายตามกฎ 250 ครั้ง
+RC Collector|Collectionneur de RC|RC 収集家|นักสะสม RC
+Earn 500 RC from gameplay|Gagner 500 RC en jouant|プレイで 500 RC を獲得する|รับ 500 RC จากการเล่นเกม
+Space Tycoon|Magnat de l’espace|宇宙の大富豪|เจ้าสัวอวกาศ
+Earn 250000 FP from gameplay|Gagner 250000 FP en jouant|プレイで 250000 FP を獲得する|รับ 250000 FP จากการเล่นเกม
+Master Merchant|Maître marchand|大商人|ยอดพ่อค้า
+Complete 2000 legitimate trades|Réaliser 2000 échanges conformes aux règles|正規の取引を 2000 回完了する|ทำการซื้อขายตามกฎ 2000 ครั้ง
+Economic Legend|Légende économique|経済の伝説|ตำนานเศรษฐกิจ
+Earn 1000000 FP from gameplay|Gagner 1000000 FP en jouant|プレイで 1000000 FP を獲得する|รับ 1000000 FP จากการเล่นเกม
+Newcomer|Nouveau venu|新人|ผู้มาใหม่
+Reach Level 5|Atteindre le niveau 5|レベル 5 に到達する|ไปถึงเลเวล 5
+Space Traveler|Voyageur spatial|宇宙旅行者|นักเดินทางอวกาศ
+Reach Level 10|Atteindre le niveau 10|レベル 10 に到達する|ไปถึงเลเวล 10
+Star Explorer|Explorateur stellaire|星の探検家|นักสำรวจดวงดาว
+Reach Level 20|Atteindre le niveau 20|レベル 20 に到達する|ไปถึงเลเวล 20
+Experienced Voyager|Voyageur expérimenté|熟練旅行者|นักเดินทางมากประสบการณ์
+Reach Level 30|Atteindre le niveau 30|レベル 30 に到達する|ไปถึงเลเวล 30
+Elite Pilot|Pilote d’élite|エリートパイロット|นักบินชั้นยอด
+Reach Level 40|Atteindre le niveau 40|レベル 40 に到達する|ไปถึงเลเวล 40
+Star Commander|Commandant stellaire|星の司令官|ผู้บัญชาการดวงดาว
+Reach Level 50|Atteindre le niveau 50|レベル 50 に到達する|ไปถึงเลเวล 50
+Cosmic Veteran|Vétéran cosmique|宇宙のベテラン|ผู้ชำนาญแห่งจักรวาล
+Reach Level 60|Atteindre le niveau 60|レベル 60 に到達する|ไปถึงเลเวล 60
+Master Navigator|Maître navigateur|航行の達人|ยอดนักนำทาง
+Reach Level 75|Atteindre le niveau 75|レベル 75 に到達する|ไปถึงเลเวล 75
+Universe Veteran|Vétéran de l’univers|宇宙航行のベテラン|ผู้ชำนาญการเดินทางในจักรวาล
+Reach Level 90|Atteindre le niveau 90|レベル 90 に到達する|ไปถึงเลเวล 90
+Level Master|Maître des niveaux|レベルの達人|ปรมาจารย์เลเวล
+Reach Level 100|Atteindre le niveau 100|レベル 100 に到達する|ไปถึงเลเวล 100
+First Friend|Premier ami|初めてのフレンド|เพื่อนคนแรก
+Make your first accepted friendship|Faire accepter votre première demande d’amitié|初めてフレンドが成立する|เพิ่มเพื่อนคนแรกที่ยอมรับคำขอ
+First Party|Premier groupe|初めてのパーティー|ปาร์ตี้แรก
+Join or create a party|Rejoindre ou créer un groupe|パーティーに参加または作成する|เข้าร่วมหรือสร้างปาร์ตี้
+Party Explorer|Explorateur en groupe|パーティー探検家|นักสำรวจปาร์ตี้
+Visit 3 planets while in a party|Visiter 3 planètes en groupe|パーティー中に惑星 3 個を訪れる|เยือนดาวเคราะห์ 3 ดวงขณะอยู่ในปาร์ตี้
+Returning Astronaut|Astronaute de retour|帰還した宇宙飛行士|นักบินอวกาศผู้กลับมา
+Play on 7 different days|Jouer pendant 7 jours différents|異なる 7 日にプレイする|เล่นในวันที่ต่างกัน 7 วัน
+Space Companion|Compagnon spatial|宇宙の仲間|เพื่อนร่วมทางอวกาศ
+Spend 10 active hours in parties|Passer 10 heures actives en groupe|パーティーで 10 時間活動する|เล่นในปาร์ตี้สะสม 10 ชั่วโมง
+Loyal Explorer|Explorateur fidèle|忠実な探検家|นักสำรวจผู้ภักดี
+Play on 30 different days|Jouer pendant 30 jours différents|異なる 30 日にプレイする|เล่นในวันที่ต่างกัน 30 วัน
+Team Voyager|Voyageur en équipe|チーム旅行者|นักเดินทางเป็นทีม
+Visit 15 different bodies with a party|Visiter 15 astres différents avec un groupe|パーティーで異なる天体 15 個を訪れる|เยือนวัตถุท้องฟ้าต่างกัน 15 แห่งพร้อมปาร์ตี้
+Community Veteran|Vétéran de la communauté|コミュニティのベテラン|ผู้ชำนาญแห่งชุมชน
+Play on 100 different days|Jouer pendant 100 jours différents|異なる 100 日にプレイする|เล่นในวันที่ต่างกัน 100 วัน
+Dedicated Astronaut|Astronaute dévoué|熱心な宇宙飛行士|นักบินอวกาศผู้ทุ่มเท
+Play on 365 different days|Jouer pendant 365 jours différents|異なる 365 日にプレイする|เล่นในวันที่ต่างกัน 365 วัน
+Community Legend|Légende de la communauté|コミュニティの伝説|ตำนานแห่งชุมชน
+Play on 730 different days|Jouer pendant 730 jours différents|異なる 730 日にプレイする|เล่นในวันที่ต่างกัน 730 วัน
+Common|Commun|コモン|ทั่วไป
+Uncommon|Peu commun|アンコモン|ไม่ธรรมดา
+Rare|Rare|レア|หายาก
+Epic|Épique|エピック|มหากาพย์
+Legendary|Légendaire|レジェンダリー|ตำนาน
+Mythic|Mythique|ミシック|เทพนิยาย
+Celestial|Céleste|セレスティアル|สวรรค์
+Cosmic|Cosmique|コズミック|จักรวาล`;
+for(const row of localeRows.split('\n')){const [source,fr,ja,th]=row.split('|');other.fr[source]=fr;other.ja[source]=ja;other.th[source]=th}
 }

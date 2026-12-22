@@ -22,13 +22,23 @@ const knownUI=text=>UI_STRINGS.has(text)||UI_PREFIXES.some(prefix=>text.startsWi
 export function systemText(text,language='en'){
  if(TITLES.has(text))return text;
  const dictionary=language==='my'?MYANMAR_UI:OFFLINE_UI[language];if(!dictionary)return text;
- if(language==='my'){
-  let match;
-  if(match=text.match(TRAVEL))return match[2]+' '+(match[1]==='Leaving'?'မှထွက်ခွာနေသည်':'သို့ဝင်ရောက်နေသည်')+(match[3]||'');
-  if(match=text.match(DAY))return match[2]?match[1]+' ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။':match[1]+' ရက်';
-  if(match=text.match(CYCLE))return match[1]+' ရက် စက်ဝန်း';
-  if(match=text.match(STEP))return 'စတင်လေ့လာခြင်း '+match[1]+' / '+match[2];
+ // Phrase templates keep destinations, numerals, and punctuation in natural locale order.
+ const travel=text.match(TRAVEL);
+ if(travel){
+  const [,action,body,punctuation='']=travel,leaving=action==='Leaving';
+  const phrases={my:body+' '+(leaving?'မှထွက်ခွာနေသည်':'သို့ဝင်ရောက်နေသည်'),fr:leaving?(/^[aeiouyéèêàâîôûù]/i.test(body)?'Départ d’':'Départ de ')+body:'Arrivée sur '+body,ja:body+(leaving?'から離脱中':'に進入中'),th:(leaving?'กำลังออกจาก':'กำลังเข้าสู่')+body};
+  return phrases[language]+punctuation;
  }
+ const day=text.match(DAY);
+ if(day){
+  const [,n,ready]=day;
+  const phrases={my:ready?n+' ရက်မြောက်ဆုကို ထုတ်ယူနိုင်ပါပြီ။':n+' ရက်',fr:ready?'La récompense du jour '+n+' est prête.':'Jour '+n,ja:ready?n+'日目の報酬を受け取れます。':n+'日目',th:ready?'รับรางวัลวันที่ '+n+' ได้แล้ว':'วันที่ '+n};
+  return phrases[language];
+ }
+ const cycle=text.match(CYCLE);
+ if(cycle){const n=cycle[1];return {my:n+' ရက် စက်ဝန်း',fr:'Cycle de '+n+' jours',ja:n+'日間サイクル',th:'รอบ '+n+' วัน'}[language]}
+ const step=text.match(STEP);
+ if(step){const count=step[1]+' / '+step[2];return {my:'စတင်လေ့လာခြင်း '+count,fr:'Premiers pas : '+count,ja:'はじめに '+count,th:'เริ่มต้นใช้งาน '+count}[language]}
  if(Object.hasOwn(dictionary,text))return dictionary[text];
  const numbered=text.match(NUMBERED);if(numbered&&Object.hasOwn(dictionary,numbered[2]))return numbered[1]+dictionary[numbered[2]];
  for(const prefix of UI_PREFIXES)if(text.startsWith(prefix+' ')&&dictionary[prefix])return dictionary[prefix]+text.slice(prefix.length);

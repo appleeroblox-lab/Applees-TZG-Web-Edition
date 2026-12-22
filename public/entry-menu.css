@@ -203,7 +203,8 @@ body.referenceHUD #accountGate #entryLanguageOpen,#accountGate #entryLanguageOpe
 body:has(#accountGate:not([hidden])) dialog.loginLanguageChoice[open]{display:block!important;visibility:visible!important}
 
 /* Pre-auth resource download: the existing animated login scene and title remain visible. */
-body.referenceHUD #accountGate[data-resources] .entryMethods,#accountGate[data-resources] .entryMethods{visibility:hidden!important;pointer-events:none!important}
+body.referenceHUD #accountGate[data-resources] .entryMethods,#accountGate[data-resources] .entryMethods{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#accountGate[data-resources] .entryMethods *{visibility:hidden!important;pointer-events:none!important}
 body.referenceHUD #accountGate[data-resources]>.accountCard,#accountGate[data-resources]>.accountCard,
 body.referenceHUD #accountGate[data-resources] .entryRules,#accountGate[data-resources] .entryRules,
 body.referenceHUD #accountGate[data-resources] #entryLanguageOpen,#accountGate[data-resources] #entryLanguageOpen,

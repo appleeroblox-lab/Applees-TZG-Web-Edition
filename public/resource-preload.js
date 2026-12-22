@@ -40,6 +40,7 @@ export function preloadLoginResources(doc=document,options={}){
  const root=accountGate(doc);
  // The same root remains mounted and visible throughout the authentication handoff.
  root.dataset.entry='welcome';root.dataset.resources='loading';
+ const methods=root.querySelector('.entryMethods');methods?.setAttribute('inert','');
  const panel=doc.createElement('section');panel.className='loginResourcePanel';panel.setAttribute('aria-label','Resource download');
  panel.innerHTML='<div class="loginResourceStatus" role="status"><strong>Downloading resources…</strong><span class="loginResourceCount">0%</span></div><div class="loginResourceTrack" role="progressbar" aria-label="Resource download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="loginResourceFill"></div></div>';
  root.append(panel);root.hidden=false;installEntryPresentation(root);
@@ -52,6 +53,6 @@ export function preloadLoginResources(doc=document,options={}){
   status.textContent=result.manifest&&!result.failed?'Resources ready':'Some resources will load during play.';
   return result;
  });
- const finish=()=>{panel.remove();delete root.dataset.resources;root.entryPresentation?.welcome()};
+ const finish=()=>{panel.remove();methods?.removeAttribute('inert');delete root.dataset.resources;root.entryPresentation?.welcome()};
  return {root,ready,finish};
 }

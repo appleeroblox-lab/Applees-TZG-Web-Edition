@@ -267,7 +267,7 @@ try {
       }
     }, process.env.DRIFT_PROFILE === "1")
     console.log(info, errors.slice(0, 3))
-    for (const name of ['Earth', 'Moon']) {
+    for (const name of ['Earth', 'Moon', 'Islands']) {
       const data = await page.evaluate(async (name) => {
         const {
           surface,
@@ -283,7 +283,7 @@ try {
         } = game
         const T = await import('/vendor/three.module.js')
         const { prepare } = await import('/drift/switch.js')
-        const body = bodies.find((b) => b.name === name)
+        const body = bodies.find((b) => b.name === (name === 'Islands' ? 'Earth' : name))
         surface.enter(body, true)
         view.build()
         building.sync()
@@ -339,11 +339,57 @@ try {
           gl.readPixels(640, 360, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
           if (px[2] <= px[0]) throw Error('Water did not cover river bed ' + px)
         }
+        if (name === 'Islands') {
+          const {basinX:x,basinZ:z} = stream.drift.P
+          view.environment.hour=12
+          view.update(0,shipRig,0)
+          cam.position.set(x-78,76,z+102)
+          cam.lookAt(x,1,z)
+          await prepare(stream,cam.position,'High',{mobile:true,dt:0},()=>{})
+          view.skyDome?.position.copy(cam.position)
+          cam.updateMatrixWorld()
+          view.celestial.update(cam)
+        }
         renderer.render(view.scene, cam)
         return renderer.domElement.toDataURL()
       }, name)
       fs.writeFileSync(path.join(output, name + '.png'), Buffer.from(data.split(',')[1], 'base64'))
     }
+    await page.evaluate(async () => {
+      const {installLocalization,systemText,writeUI}=await import('/localization.js?v=187')
+      const ui=installLocalization(document)
+      const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+      const el=document.getElementById('exitShipBtn')
+      const settings=document.getElementById('settingsDialog')
+      const label=document.getElementById('newTerrainsExperiment').parentElement
+      const preset=document.getElementById('graphicsPreset')
+      const initial=preset.value
+      const late=document.createElement('button')
+      settings.append(late)
+      writeUI(el,'Board ship · F')
+      for(const lang of ['my','ja','fr','th','my','en']){
+        ui.setLanguage(lang)
+        const expected=systemText('Board ship · F',lang)
+        if(el.textContent!==expected || label.textContent.trim()!==systemText('New Terrains',lang))
+          throw Error('stale locale '+lang+' '+el.textContent+' '+label.textContent)
+        if(preset.value!==initial||preset.nextElementSibling.textContent!==systemText(initial,lang))
+          throw Error('stale select '+lang+' '+preset.nextElementSibling.textContent)
+        const updates=[]
+        const observer=new MutationObserver(changes=>updates.push(...changes))
+        observer.observe(el,{subtree:true,childList:true,characterData:true})
+        for(let i=0;i<5;i++){
+          writeUI(el,'Board ship · F')
+          late.textContent='Terrain Loading Animation'
+          await frame()
+          if(el.textContent!==expected||late.textContent!==systemText('Terrain Loading Animation',lang))
+            throw Error('flicker '+lang)
+        }
+        observer.disconnect()
+        if(updates.length)throw Error('unnecessary label updates '+updates.length)
+      }
+      late.remove()
+    })
+    console.log('PASS live language switching, late labels, stable HUD and select values')
     assert.equal(errors.length, 0)
   }
 } finally {

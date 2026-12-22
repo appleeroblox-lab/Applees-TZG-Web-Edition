@@ -7,30 +7,80 @@ const smooth = (t) => {
 }
 export const SEA = -2,
   SIZE = 96
+// Integer lattice sampling keeps workers, map and walking physics in agreement.
+function hash(x,z,seed) {
+  let h = Math.imul(x,374761393) ^ Math.imul(z,668265263) ^ seed
+  h = Math.imul(h ^ (h >>> 16), 0x7feb352d)
+  h = Math.imul(h ^ (h >>> 15), 0x846ca68b)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+function noise(x,z,scale,seed) {
+  x /= scale
+  z /= scale
+  const i=Math.floor(x), j=Math.floor(z), u=smooth(x-i), v=smooth(z-j)
+  const a=hash(i,j,seed), b=hash(i+1,j,seed), c=hash(i,j+1,seed), d=hash(i+1,j+1,seed)
+  return 2*((a+(b-a)*u)*(1-v)+(c+(d-c)*u)*v)-1
+}
 export function profile(b) {
   if (!b?.solid || b.landable === false) return null
-  const earth = b.name === 'Earth' && !b.proto
-  const methane = b.name === 'Titan'
-  const wet = earth || methane || b.name === 'Proto Mars' || (b.proto && b.terrainBase === 'Mars')
-  return {
-    earth,
-    wet,
-    methane,
-    seed: earth ? 0 : [...String(b.id)].reduce((n, c) => (31 * n + c.charCodeAt(0)) % 65521, 0),
-  }
+  const earth=b.name==='Earth'&&!b.proto, methane=b.name==='Titan'
+  const wet=earth||methane||b.name==='Proto Mars'||(b.proto&&b.terrainBase==='Mars')
+  const seed=[...String(b.id)+'/'+b.name].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261)
+  const cratered=!wet&&!b.volcanic&&(b.type==='MOON'||/Moon|Mercury|Ceres|Phobos|Deimos/.test(b.name))
+  return {earth,wet,methane,seed,cratered,volcanic:!!b.volcanic,
+    scale:75+hash(1,1,seed)*65, relief:earth?36:methane?19:b.volcanic?59:cratered?17:24+hash(2,1,seed)*28,
+    basinX:earth?494:420+hash(3,0,seed)*160, basinZ:earth?0:hash(4,0,seed)*260-130}
 }
-export function height(x, z, P) {
-  const k = P.seed * 0.17
-  const river = abs(x + 81 + 8 * sin(z * 0.04 + k)) - 12,
-    lake = hypot(x - 124, z + 25) - 32
-  const shore = min(river, lake, 232 - x + 13 * sin(z * 0.03 + k))
-  const n = sin(x * 0.032 + k) + cos(z * 0.031 + k) + 0.45 * sin(x * 0.085 + z * 0.055)
-  const peaks = smooth((abs(x) + abs(z) * 0.75 - 75) / 125)
-  const hills = 1.9 * n + peaks * (16 + 7 * n + 4 * cos(z * 0.07 - x * 0.07 + k))
-  const land = P.wet ? SEA + max(-32, min(shore * 0.48, 3.5)) + smooth(shore / 18) * hills + 0.23 * n : hills
-  const pad = smooth(max(abs(x) - 56, abs(z + 10) - 44) / 18)
-  const cave = smooth((16 - abs(x + 114)) / 8) * smooth((32 - abs(z + 38)) / 11)
-  return land * pad * (1 - cave)
+// A finite, warped sea with a broken island chain. Surrounding continents
+// return to dry ground on every side, even beyond the map's viewing range.
+function shoreline(x,z,P,warp,detail) {
+  const seed=P.seed, dx=x-P.basinX, dz=z-P.basinZ
+  let shore=hypot(dx,dz*.81)-260+warp*.8+detail*9
+  if (shore<0) {
+    const u=dx+warp*.3, v=dz+detail*8
+    const i=Math.round(u/120), j=Math.round(v/120)
+    const k=hash(i,j,seed+37)
+    if ((!i&&!j)||k>.39) {
+      const a=u-120*i-(i||j?(hash(i,j,seed+38)-.5)*26:0)
+      const b=v-120*j-(i||j?(hash(i,j,seed+39)-.5)*26:0)
+      const r=(!i&&!j?39:23+13*k)+detail*4
+      shore=max(shore,r-hypot(a,b*(.82+.35*k)))
+    }
+  }
+  const shift=P.earth?0:hash(8,9,seed)*70
+  const river=max(abs(x+81+noise(z,17,76,seed+7)*10+detail*2)-13,abs(z+shift)-280)
+  const lake=hypot(x-124,z+25)-32+detail*5
+  return min(shore,river,lake)
+}
+export function height(x,z,P) {
+  const pad=smooth(max(abs(x)-56,abs(z+10)-44)/18)
+  if (!pad) return 0
+  const cave=smooth((16-abs(x+114))/8)*smooth((32-abs(z+38))/11)
+  if (cave===1) return 0
+  const seed=P.seed
+  const warp=noise(x,z,145,seed)*31, u=x+warp, v=z+noise(x,z,118,seed+1)*28
+  const detail=noise(u,v,28,seed+2)
+  const low=noise(u,v,P.scale,seed+3)
+  const ridge=1-abs(noise(u,v,81,seed+4))
+  const belt=smooth((noise(u,v,205,seed+5)+.45)*1.18)
+  let hills=3.5+low*3.1+detail*1.25+P.relief*belt*(.19+.81*ridge*ridge)
+  if (P.cratered||P.volcanic) {
+    const i=Math.round(x/170),j=Math.round(z/170)
+    const a=x-i*170-(hash(i,j,seed+10)-.5)*42
+    const b=z-j*170-(hash(i,j,seed+11)-.5)*42
+    const r=hypot(a,b)/(31+hash(i,j,seed+12)*26)
+    if(P.volcanic) hills+=37*smooth(1-r)-13*smooth(1-r*4)
+    else hills+=4*smooth(1-abs(r-.76)*4)-8*smooth((.76-r)*2)
+  }
+  // Ease relief into the plain independently of the rectangular build area.
+  // Leave channels and the lake deep enough for swimming near the base.
+  const rise=smooth((hypot(x,z+10)-58+detail*7)/75)
+  hills=low*1.2*(1-rise)+hills*rise
+  if(P.wet) {
+    const shore=shoreline(x,z,P,warp,detail)
+    hills=SEA+max(-21,min(shore*.38,3))+smooth(shore/44)*hills
+  }
+  return hills*pad*(1-cave)
 }
 export function build(X, Z, step, P) {
   const p = [],

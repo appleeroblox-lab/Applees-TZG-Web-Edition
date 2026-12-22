@@ -1,3 +1,4 @@
+import {writeUI} from './localization.js?v=187';
 import * as T from './vendor/three.module.js';
 
 const art = {enter:'./arrival.webp',leave:'./departure.png'};
@@ -84,7 +85,7 @@ export class BodyTransition{
   this.play('leave',{name:'Terrain'})
   const root=this.job?.root
   if(!root)return ()=>{}
-  root.querySelector('.travelCaption').textContent=enabled?'Loading New Terrain...':'Restoring Original Terrain...'
+  writeUI(root.querySelector('.travelCaption'),enabled?'Loading New Terrain...':'Restoring Original Terrain...')
   const fill=root.querySelector('.travelFill')
   fill.style.animation='none'
   let done=0
@@ -100,7 +101,7 @@ export class BodyTransition{
   root.id='travelScreen';root.setAttribute('role','status');
   root.style.backgroundImage='url('+art[direction]+')';
   root.innerHTML='<div class="heading">The Zero Gravity</div><div class="edition">Web Edition</div><div class="travelCaption"></div><div class="track"><i class="travelFill"></i></div>';
-  root.querySelector('.travelCaption').textContent=(direction==='enter'?'Entering ':'Leaving ')+body.name;
+  writeUI(root.querySelector('.travelCaption'),(direction==='enter'?'Entering ':'Leaving ')+body.name);
   document.body.append(root);
   const job=this.job={root,direction,body,started:performance.now()};
   Promise.resolve(this.images[direction].decode?.()).catch(()=>{}).then(()=>job.artReady=true);

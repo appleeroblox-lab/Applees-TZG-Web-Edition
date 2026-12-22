@@ -1,3 +1,4 @@
+import {writeUI} from './localization.js?v=187';
 import {denyJoin} from './drift/state.js'
 import {WormholeVisual} from './proto-visuals.js?v=195';
 import {setAvatar} from './social-ui.js?v=187';
@@ -250,11 +251,11 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  function renderMenu(){
   const snapshot=network.snapshot,rooms=snapshot?.rooms||[],time=Date.now()+(network.serverOffset||0);
   const playerCount=rooms.reduce((n,r)=>n+r.count,0);
-  setLabel(online,playerCount+(playerCount===1?' player online':' players online'));
+  writeUI(online,playerCount+(playerCount===1?' player online':' players online'));
   const newer=menu.classList.contains('newGuis');
-  setLabel(servers,newer?rooms.length+'/'+(snapshot?.maxRooms||2)+' Active Servers':rooms.length+' / '+(snapshot?.maxRooms||2)+' active servers');
+  writeUI(servers,newer?rooms.length+'/'+(snapshot?.maxRooms||2)+' Active Servers':rooms.length+' / '+(snapshot?.maxRooms||2)+' active servers');
   const latency=network.serverPing??network.directoryPing;
-  setLabel(status,newer?'Pings: '+(Number.isFinite(latency)?Math.round(latency).toLocaleString('en-US')+' ms':'—'):network.status+(latency===undefined?'':' · '+latency+' ms signaling'));
+  writeUI(status,newer?'Pings: '+(Number.isFinite(latency)?Math.round(latency).toLocaleString('en-US')+' ms':'—'):network.status+(latency===undefined?'':' · '+latency+' ms signaling'));
   if(newer)status.title=network.status;else status.removeAttribute('title');
   quick.disabled=busy||!snapshot;
   if(!menu.hidden){
@@ -272,9 +273,9 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
      const card=retained.get(room.id)||template.content.firstElementChild.cloneNode(true),join=card.querySelector('.JoinBtn');
      retained.delete(room.id);
      setLabel(card.querySelector('.ServerNameText'),room.name);
-     setLabel(card.querySelector('.TimeLeftText'),'Time Left: '+roomTime(room.expires-time).padStart(5,'0'));
-     setLabel(card.querySelector('.HostText'),'👑 Host: '+room.host);
-     setLabel(card.querySelector('.TotalPlayersText'),'Players: '+room.count+'/'+room.capacity);
+     writeUI(card.querySelector('.TimeLeftText'),'Time Left: '+roomTime(room.expires-time).padStart(5,'0'));
+     writeUI(card.querySelector('.HostText'),'👑 Host: '+room.host);
+     writeUI(card.querySelector('.TotalPlayersText'),'Players: '+room.count+'/'+room.capacity);
      const places=Object.entries(room.locations||{}).map(([group,count])=>locationName(group,bodies)+' · '+count);
      if(places.length){card.title='Locations (Players): '+places.join(' · ');card.setAttribute('aria-label',room.name+' — '+card.title)}
      join.disabled=busy||room.full||!room.count||room.expires<=time;

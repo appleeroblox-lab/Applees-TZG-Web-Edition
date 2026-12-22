@@ -220,3 +220,23 @@ for(const r of [1,2]){
 }
 stream.clear()
 console.log('PASS original airless ground respects manual size')
+
+// Physics, map and streamed meshes must agree on a bounded sea and dry islands.
+const samplesByBody = new Set()
+for (const body of all) {
+  const field = profile(body)
+  const signature = Array.from({length:20},(_,i)=>height(950+i*23,-328+i*17,field).toFixed(3)).join()
+  assert(!samplesByBody.has(signature),'repeated mountain profile '+body.name)
+  samplesByBody.add(signature)
+  assert.equal(signature,Array.from({length:20},(_,i)=>height(950+i*23,-328+i*17,structuredClone(field)).toFixed(3)).join())
+  if (!field.wet) continue
+  const {basinX:x,basinZ:z}=field
+  assert(height(x,z,field)>-2,'island above sea level')
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16
+    const along=r=>height(x+Math.cos(a)*r,z+Math.sin(a)*r,field)
+    assert([42,50,58,66,74,82,90].some(r=>along(r)<-2),'island separated by water')
+    assert(along(1100)>-2 && along(50000)>-2,'land beyond sea')
+  }
+}
+console.log('PASS unique repeatable relief across all bodies and bounded seas with islands')

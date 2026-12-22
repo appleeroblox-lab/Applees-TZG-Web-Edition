@@ -10,7 +10,7 @@ import {systemLayout} from '../public/atlas-3d.js';
 import {atmosphereProfile} from '../public/atmosphere-profiles.js';
 import {surfacePalette} from '../public/surface-palette.js';
 import {terrainMaterial} from '../public/terrain-detail.js';
-import {settlementSites} from '../public/settlements.js';
+import {settlementSites} from './legacy-settlements.mjs';
 import {baseSite} from '../public/planet-base-layout.js';
 import {sceneryPoints} from '../public/tree-data.js';
 import {LY_UNITS,PRICE_AU,warpQuote} from '../public/warp-pricing.js';

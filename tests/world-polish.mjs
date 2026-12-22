@@ -6,18 +6,14 @@ import {SurfaceSession} from '../public/surface.js';
 import {SurfaceCollisions} from '../public/surface-collision.js';
 import {applyShipBlast} from '../public/ship-respawn.js';
 import {Economy} from '../public/economy.js';
-import {settlementSites,settlementBlocks} from '../public/settlements.js';
+import {settlementSites,settlementBlocks} from './legacy-settlements.mjs';
 import {heldResourcePose} from '../public/prospecting.js';
 import {GameSound} from '../public/sound.js';
 import {audioFixture,flushAudio} from './audio-fakes.mjs';
 
 const economy=new Economy(bodies),sites=settlementSites(earth),near=sites.find(s=>s.nearPad);
 assert(near&&Math.hypot(near.x,near.z)<150,'a complete village is within a short walk of the launch pad');
-assert(economy.discoverVillages(earth,V(),1),'mobile startup streams the nearby village');
-assert.equal(economy.placements.filter(p=>p.type==='door').length,6);
-const removed=economy.placements.find(p=>p.type==='wood-planks');economy.add('shovel',1);economy.equipped='Earth|shovel';assert(economy.reclaim(removed.id,true));
-const restored=new Economy(bodies,economy.serialize());restored.discoverVillages(earth,V(),1);assert(!restored.placements.some(p=>p.id===removed.id));
-assert(settlementBlocks(earth,near).every(p=>p.x>=-144&&p.x<=144&&p.z>=-144&&p.z<=144),'village fits the minimum streamed terrain around spawn');
+assert(!economy.discoverVillages(earth,V(),1));assert.equal(economy.placements.length,0);
 
 const f=new Flight(bodies),surface=new SurfaceSession(f);surface.enter(earth,true);surface.shipRig={contactHeight:4.23};surface.building={economy:new Economy(bodies)};const collisions=new SurfaceCollisions(surface);
 assert(collisions.blockedCrew(-32,-15,10),'solid tower shaft');
@@ -49,4 +45,4 @@ for(const angle of [0,.6,1.5,Math.PI]){camera.quaternion.setFromEuler(new T.Eule
 const fixture=audioFixture();const sound=new GameSound();sound.unlock();sound.play('uiOpen');sound.play('ui');sound.play('uiClose');await flushAudio();assert.equal(fixture.sources.length,1,'one UI action cannot layer open/close and generic clicks');
 sound.last.set('interface',Date.now()-200);sound.play('ui');await flushAudio();assert.equal(fixture.sources.length,2,'a later click still plays');
 sound.play('tntFuse');await flushAudio();assert(fixture.fetched.some(p=>p.endsWith('countdown.ogg')));assert(!fixture.fetched.some(p=>p.endsWith('tnt-fuse.wav')));fixture.restore();
-console.log('PASS world polish: visible persisted village, precise tower parts, emergency landing, local ship blast/respawn with chain guard, timed fuse beeps, camera-relative resource pose and one UI sound per action.');
+console.log('PASS world polish: village-free spawn, precise tower parts, emergency landing, local ship blast/respawn with chain guard, timed fuse beeps, camera-relative resource pose and one UI sound per action.');

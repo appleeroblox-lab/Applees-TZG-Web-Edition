@@ -43,6 +43,36 @@ function cave(group, boxes, color) {
     boxes.push(box('ridge', -114, b.position.z, 10, 3, 9, 2 + Math.sin(i)))
   }
 }
+// One additive draw for all road pools, no per-lamp shadow maps.
+function roadLighting(boxes) {
+  const lights = boxes.filter(b => b.beam)
+  const material = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    uniforms: { strength: { value: 0.35 } },
+    vertexShader: `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec2 offset;
+      void main(){
+        offset=uv*2.-1.;
+        gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+        #include <logdepthbuf_vertex>
+      }`,
+    fragmentShader: `
+      #include <common>
+      #include <logdepthbuf_pars_fragment>
+      varying vec2 offset;
+      uniform float strength;
+      void main(){
+        #include <logdepthbuf_fragment>
+        float a=max(0.,1.-dot(offset,offset));
+        gl_FragColor=vec4(1.,.73,.36,strength*a*a);
+      }`
+  })
+  const pools = new T.InstancedMesh(new T.PlaneGeometry(6,6).rotateX(-Math.PI/2), material, lights.length)
+  lights.forEach(({beam:[x,z]},i)=>pools.setMatrixAt(i,new T.Matrix4().makeTranslation(x,.055,z)))
+  return pools
+}
 function liquid(P) {
   const mat = new T.ShaderMaterial({
     transparent: true,
@@ -139,9 +169,10 @@ export class DriftWorld {
           dispose(model)
           return
         }
-        this.root.add(model)
+        this.pools = roadLighting(boxes)
+        this.root.add(model, this.pools)
         this.fixed.push(...boxes)
-        const footprints = boxes.filter((b) => b.min.y === 0)
+        const footprints = boxes.filter((b) => b.min.y === 0 && !b.beam)
         const plates = new T.InstancedMesh(
           new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
           new T.MeshBasicMaterial({ color: 0x202639, transparent: true, opacity: 0.22, depthWrite: false }),
@@ -306,7 +337,8 @@ export class DriftWorld {
       }
     }
     const radius = Math.min(cap, this.radius)
-    const style = [s.grassAmount, s.decorations, this.session.prospecting?.economy?.treeRevision].join('/')
+    const lightLOD = mobile || quality === "Low"
+    const style = [lightLOD, s.grassAmount, s.decorations, this.session.prospecting?.economy?.treeRevision].join('/')
     const key = [cx, cz, radius, style].join()
     if (key !== this.key) {
       if (style !== this.style) for (const k of this.chunks.keys()) this.drop(k)
@@ -319,7 +351,7 @@ export class DriftWorld {
           const x = cx + i,
             z = cz + j,
             d = Math.hypot(i, j),
-            step = d < 1.5 ? 2 : 4,
+            step = d < (lightLOD ? 1.1 : 1.5) ? 2 : 4,
             k = x + ',' + z,
             id = k + '/' + step
           this.wanted.set(k, id)
@@ -334,6 +366,11 @@ export class DriftWorld {
     s.loadingVisible = this.progress < 1
     this.session.terrainRadius = radius
     const weather = this.session.earthEnvironment
+    if (this.pools) {
+      const darkness = 1 - (weather?.day ?? 0.35)
+      this.pools.visible = darkness > 0.04
+      this.pools.material.uniforms.strength.value = darkness * 0.56
+    }
     if (this.clouds) {
       this.windTime = (this.windTime || 0) + dt * 1000 * (1 + (weather?.wind || 0) * 0.6)
       this.clouds(

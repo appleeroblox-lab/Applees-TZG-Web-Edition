@@ -97,7 +97,7 @@ try {
     })
     page.on('pageerror', (e) => console.error(e.stack) || errors.push(e.message))
     page.on('console', (m) => {
-      if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text())
+      if(m.text().startsWith('PROFILE'))console.log(m.text()); if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text())
     })
     await page.route('**/*', (r) =>
       r.request().url().startsWith(base) ? r.continue() : r.fulfill({ status: 204 }),
@@ -110,7 +110,7 @@ try {
     })
 
     console.log('Loaded')
-    const info = await page.evaluate(async () => {
+    const info = await page.evaluate(async (profile) => {
       const { terrain } = await import('/drift/state.js')
       const {
         crew,
@@ -196,6 +196,32 @@ try {
         await frame()
         tick()
       }
+      if (profile) {
+        const w = stream.drift
+        const groups = {
+          normal: [],
+          land: [...w.chunks.values()].map(g=>g.children[0]),
+          vegetationAndRocks: [...w.chunks.values()].flatMap(g=>g.children.slice(1)),
+          water: [w.water],
+          clouds: w.root.children.filter(m=>m.userData.clouds),
+          base: [surface.baseModel],
+          allDrift: [w.root],
+          halfResolution: []
+        }
+        const ratio=renderer.getPixelRatio(), gl=renderer.getContext(), pixel=new Uint8Array(4)
+        const flush=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+        for(let round=0;round<2;round++) for(const label of Object.keys(groups).sort((a,b)=>round?b.localeCompare(a):a.localeCompare(b))){
+          const list=groups[label], visible=list.map(m=>m.visible)
+          list.forEach(m=>m.visible=false)
+          if(label==='halfResolution')renderer.setPixelRatio(ratio*.5)
+          tick(2);flush()
+          const t=performance.now()
+          for(let j=0;j<10;j++){tick();flush()}
+          console.log('PROFILE',label,(performance.now()-t)/10,renderer.info.render.triangles,renderer.domElement.width)
+          list.forEach((m,i)=>m.visible=visible[i])
+          if(label==='halfResolution')renderer.setPixelRatio(ratio)
+        }
+      }
       const times = [],
         t0 = performance.now()
       let last = t0
@@ -217,7 +243,7 @@ try {
         triangles: renderer.info.render.triangles,
         heap: performance.memory?.usedJSHeapSize,
       }
-    })
+    }, process.env.DRIFT_PROFILE === "1")
     console.log(info, errors.slice(0, 3))
     for (const name of ['Earth', 'Moon']) {
       const data = await page.evaluate(async (name) => {
@@ -241,8 +267,8 @@ try {
         building.sync()
         prospecting.sync()
         stream.radius = 4
-        view.environment.hour = 12
-        view.environment.restore({ weather: 'Clear', hour: 12 })
+        view.environment.hour = 0
+        view.environment.restore({ weather: 'Clear', hour: 0 })
         view.update(0, shipRig, 0)
         await prepare(stream, surface.pos, 'High', { mobile: true, dt: 0 }, () => {})
         view.update(0, shipRig, 0)

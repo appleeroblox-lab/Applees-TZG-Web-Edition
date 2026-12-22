@@ -41,6 +41,28 @@ for (const b of all) {
   await world.site
   if (world.error) throw world.error
   assert.equal(session.baseModel.children.length, b.name === 'Earth' ? 7 : 6)
+  assert.equal(world.pools.count, b.name === "Earth" ? 15 : 6)
+  assert.equal(world.fixed.filter(b => b.kind === "Streetlight").length, world.pools.count)
+  // Check the exported feet against both LOD grids, not just collider bounds.
+  for (const lamp of world.fixed.filter(box => box.kind === 'Streetlight')) {
+    const x = (lamp.min.x + lamp.max.x) / 2, z = (lamp.min.z + lamp.max.z) / 2
+    const foot = []
+    for (const mesh of session.baseModel.children) {
+      const a = mesh.geometry.attributes.position
+      for (let i = 0; i < a.count; i++) {
+        const r = Math.hypot(a.getX(i) - x, a.getZ(i) - z)
+        if (Math.abs(r - 0.24) < 0.001 && a.getY(i) < 0.1) foot.push(a.getY(i))
+      }
+    }
+    assert.ok(foot.length >= 8, b.name + ' missing foot ' + [x,z])
+    for (const step of [2,4]) {
+      for (const u of [Math.floor((x-.24)/step),Math.ceil((x+.24)/step)])
+        for (const v of [Math.floor((z-.24)/step),Math.ceil((z+.24)/step)]) {
+          const y = height(u*step,v*step,world.P)
+          assert.ok(Math.max(...foot) <= y + 0.0001 && y < 0.42, b.name+' floating foot '+[x,z,y])
+        }
+    }
+  }
   if (world.water) {
     wet.push(b.name)
     const plane = world.water.geometry.parameters

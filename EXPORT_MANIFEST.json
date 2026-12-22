@@ -911,11 +911,6 @@
       "sha256": "c6975455e1c0e63414e3e21b8fe1e55b33066830fbc3adb05e326397f08a9951"
     },
     {
-      "path": "public/settlements.js",
-      "size": 3164,
-      "sha256": "b7201c2698980952038263eeb4f4acbde337be3f1aa5a1379c5a8eba06d50d3b"
-    },
-    {
       "path": "public/ship-rotation.js",
       "size": 707,
       "sha256": "48ce9c7353854b02f41e8145c7d7f7e8f33fe4361dd1b7e798681f0adeeaa9ab"

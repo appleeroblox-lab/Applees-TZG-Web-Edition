@@ -47,6 +47,14 @@ def lane(x,z,w,d):
     box('Shoulder',x,z,.015,w+.6,d+.6,.025,white);box('Road',x,z,.04,w,d,.028,road)
 def light(x,z):
     cyl('Bollard',x,z,.37,.115,.74,dark,6);cyl('Beacon',x,z,.87,.16,.28,gold,6)
+def street(x,z,dx,dz):
+    cyl('Foot',x,z,.21,.24,.42,dark,8)
+    cyl('Post',x,z,2.05,.105,3.8,steel,8)
+    box('Arm',x+dx*.54,z+dz*.54,3.94,.18+abs(dx),.18+abs(dz),.18,dark)
+    box('Hood',x+dx,z+dz,3.88,.52+.42*abs(dx),.52+.42*abs(dz),.21,dark)
+    box('Lamp',x+dx,z+dz,3.7,.45+.38*abs(dx),.45+.38*abs(dz),.19,gold)
+    solid('Streetlight',x,z,.34,.34,4.04)
+    bounds[-1]['beam']=[x+dx*2.35,z+dz*2.35]
 def dish(x,z):
     box('Platform',x,z,.25,8,7,.5,white);cyl('Pivot',x,z,1.9,1.55,3,dark,8,1)
     # Open, double-sided parabolic reflector facing the pad.
@@ -74,9 +82,12 @@ for earth in [True,False]:
         lane(-49,-26,5,22);lane(-45,-16,9,4);lane(-28,-17,5,13);lane(18,-1,10,60);lane(27,14,12,5)
         for z in range(-24,28,6):
             box('Stripe',18,z,.07,.22,3,.02,white)
-            for x in (12.5,23.5):light(x,z)
+        for z in (-19,-9,5,16,26):
+            street(12.45,z,1,0)
+            if z!=16:street(23.55,z,-1,0)
         for i in range(7):box('Threshold',14.4+1.2*i,27,.07,.72,2,.02,white)
-        for x in range(-48,32,8):light(x,-22)
+        street(-52,-19,1,0)
+        for x in (-37,-22,-8,7,28):street(x,-22.45,0,-1)
         x,z=26,-37
         box('Headquarters',x,z,13,10,9,26,white);box('Glass',x,z+4.6,14,8,.3,22,glass)
         for i in range(7):box('Floor',x,z+4.8,5+i*3,8,.18,.18,dark)
@@ -96,7 +107,9 @@ for earth in [True,False]:
         hangar(-26,-21,22);lane(-26,-6,6,16);lane(-17,0,20,6);
         for a in [-21,-16,-11]:box('Stripe',a,0,.07,2,.22,.02,white)
         dish(-38,3)
-        for x,z in [(-29,-12),(-23,-12),(-29,-5),(-18,3.5),(-18,-3.5),(-10,3.5),(-10,-3.5)]:light(x,z)
+        for x in (-18,-11):
+            for side in (-1,1):street(x,side*3.55,0,-side)
+        for side in (-1,1):street(-26+side*3.55,-8,-side,0)
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.join()
     bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
     bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT')

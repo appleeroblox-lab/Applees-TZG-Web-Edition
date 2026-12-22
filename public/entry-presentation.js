@@ -14,7 +14,7 @@ export function installEntryPresentation(root){
  const doc=root.ownerDocument,win=doc.defaultView||globalThis.window;
  const options=()=>[...root.querySelectorAll('.entryMethods button')],title=()=>root.querySelector('.entryWelcome h1');
  const reduced=()=>win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const welcome=()=>{if(reduced())return;for(const [i,node]of options().entries())animate(node,[{transform:'translateY(60px)',opacity:0},{transform:'translateY(0)',opacity:1}],{delay:i*90});animate(title(),[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:800})};
+ const welcome=()=>{if(root.dataset.resources||reduced())return;for(const [i,node]of options().entries())animate(node,[{transform:'translateY(60px)',opacity:0},{transform:'translateY(0)',opacity:1}],{delay:i*90});animate(title(),[{transform:'scale(0)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:800})};
  const leave=async()=>{if(reduced())return;const nodes=root.dataset.entry==='welcome'?options():[root.querySelector('.accountCard')];await Promise.all([...nodes.map(node=>animate(node,[{transform:'translateY(0)',opacity:1},{transform:'translateY(65px)',opacity:0}])),animate(title(),[{transform:'scale(1)'},{transform:'scale(0)'}])])};
  const revealLoading=()=>{const boot=doc.getElementById('boot');boot?.classList.remove('hidden','ready');if(reduced())return Promise.resolve();return Promise.all([animate(boot?.querySelector('.bootTitle'),[{transform:'translateY(60px)',opacity:0},{transform:'translateY(0)',opacity:1}]),animate(boot?.querySelector('.bootProgressRow'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}])])};
  // Reveal the departure screen before releasing the login backdrop, with no black frame.

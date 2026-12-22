@@ -926,4 +926,10 @@ Daily Rewards — reward ready|နေ့စဉ်ဆုများ — ထု�
 Close daily rewards|နေ့စဉ်ဆုများ ပိတ်ရန်|Fermer les récompenses quotidiennes|デイリー報酬を閉じる|ปิดรางวัลประจำวัน
 Retry pending reward|စောင့်ဆိုင်းနေသော ဆုကို ထပ်မံရယူရန်|Réessayer la récompense en attente|保留中の報酬を再試行|ลองรับรางวัลที่รอดำเนินการอีกครั้ง`;
 for(const row of missingRows.split('\n')){const [source,m,fr,ja,th]=row.split('|');my[source]=m;other.fr[source]=fr;other.ja[source]=ja;other.th[source]=th}
+
+const resourceRows=`Resource download|ဂိမ်းဖိုင်များ ဒေါင်းလုဒ်လုပ်ခြင်း|Téléchargement des ressources|リソースのダウンロード|ดาวน์โหลดทรัพยากร
+Downloading resources…|ဂိမ်းဖိုင်များ ဒေါင်းလုဒ်လုပ်နေသည်…|Téléchargement des ressources…|リソースをダウンロード中…|กำลังดาวน์โหลดทรัพยากร…
+Resources ready|ဂိမ်းဖိုင်များ အသင့်ဖြစ်ပါပြီ|Ressources prêtes|リソースの準備完了|ทรัพยากรพร้อมแล้ว
+Some resources will load during play.|ဂိမ်းကစားနေစဉ် ကျန်ဖိုင်များကို ဖွင့်ပါမည်။|Certaines ressources seront chargées pendant le jeu.|一部のリソースはプレイ中に読み込まれます。|ทรัพยากรบางส่วนจะโหลดระหว่างเล่น`;
+for(const row of resourceRows.split('\n')){const [source,m,fr,ja,th]=row.split('|');my[source]=m;other.fr[source]=fr;other.ja[source]=ja;other.th[source]=th}
 }

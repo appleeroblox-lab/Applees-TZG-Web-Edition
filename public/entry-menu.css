@@ -201,3 +201,16 @@ body.referenceHUD #accountGate #entryLanguageOpen,#accountGate #entryLanguageOpe
 #entryLanguageOpen svg{width:16px;height:16px;flex:none}
 #entryLanguageOpen span{white-space:nowrap}
 body:has(#accountGate:not([hidden])) dialog.loginLanguageChoice[open]{display:block!important;visibility:visible!important}
+
+/* Pre-auth resource download: the existing animated login scene and title remain visible. */
+body.referenceHUD #accountGate[data-resources] .entryMethods,#accountGate[data-resources] .entryMethods{visibility:hidden!important;pointer-events:none!important}
+body.referenceHUD #accountGate[data-resources]>.accountCard,#accountGate[data-resources]>.accountCard,
+body.referenceHUD #accountGate[data-resources] .entryRules,#accountGate[data-resources] .entryRules,
+body.referenceHUD #accountGate[data-resources] #entryLanguageOpen,#accountGate[data-resources] #entryLanguageOpen,
+body.referenceHUD #accountGate[data-resources] .entryRelease,#accountGate[data-resources] .entryRelease{display:none!important}
+#accountGate .loginResourcePanel{position:absolute;z-index:3;inset:auto 4% max(4%,env(safe-area-inset-bottom));width:92%;display:grid;gap:clamp(5px,1.5vmin,14px);color:white;pointer-events:none;font-family:inherit}
+#accountGate .loginResourceStatus{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.2;text-shadow:0 2px 6px #000,0 0 10px #000}
+#accountGate .loginResourceStatus strong{font-size:clamp(14px,3.3vmin,30px);font-weight:400}
+#accountGate .loginResourceCount{font-size:clamp(11px,2.5vmin,22px);white-space:nowrap}
+#accountGate .loginResourceTrack{height:clamp(4px,.65vmin,7px);background:#ffffff59;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px #0008}
+#accountGate .loginResourceFill{height:100%;width:0;background:#fff;border-radius:inherit;transition:width .18s linear}

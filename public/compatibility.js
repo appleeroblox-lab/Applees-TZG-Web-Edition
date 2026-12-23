@@ -96,7 +96,7 @@ if(air){const fog=x.createLinearGradient(0,horizon-35,0,horizon+180);const c=s.e
    if(center.z>8)continue
    const water=field.wet&&y<SEA
    const sample=(u,v)=>new T.Vector3(u,Math.max(field.wet?SEA:-Infinity,height(u,v,field)),v)
-   cells.push([center.z,[sample(a,b),sample(a+6,b),sample(a+6,b+6),sample(a,b+6)],water?(field.methane?'#275456':'#308cc2'):field.wet&&y<-.6?'#d7bd8a':earth?earthBiome(a,b).color:surfacePalette(s.body).ground])
+   cells.push([center.z,[sample(a,b),sample(a+6,b),sample(a+6,b+6),sample(a,b+6)],water?(field.methane?'#7d570b':field.earth?'#308cc2':'#24635c'):field.wet&&y<-.6?'#d7bd8a':earth?earthBiome(a,b).color:surfacePalette(s.body).ground])
   }
   cells.sort((a,b)=>a[0]-b[0])
   for(const [,corners,color]of cells)polygon(corners,color,color)

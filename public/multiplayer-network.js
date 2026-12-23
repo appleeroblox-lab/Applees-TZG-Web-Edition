@@ -1,4 +1,3 @@
-import {denyJoin,warning} from './drift/state.js'
 import {isPaintHex,paintGradient} from './paint-gradient.js';
 export const SPACE_RANGE=30000;
 export const SURFACE_RANGE=1200;
@@ -80,7 +79,6 @@ export class MultiplayerNetwork {
   this.version=(await response.json()).version;return true;
  }
  send(message){
-  if(['join','quick','create'].includes(message.type)&&denyJoin())return false;
   if(this.socket?.readyState!==1)return false;
   this.socket.send(JSON.stringify(message));return true;
  }
@@ -162,7 +160,6 @@ export class MultiplayerNetwork {
   }
  }
  async enter(operation,id,pose,progress){
-  if(denyJoin())throw Error(warning);
   this.lastError=null;this.pendingRoom=true;
   try{
    await this.connect();

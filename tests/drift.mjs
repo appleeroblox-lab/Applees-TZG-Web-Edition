@@ -5,7 +5,7 @@ import { bodies, earth } from '../public/catalog.js'
 import { createProtoBodies } from '../public/proto-data.js'
 import { build, profile, height } from '../public/drift/land.js'
 import { decode } from '../public/drift/models.js'
-import { terrain, selectBody, denyJoin, warning } from '../public/drift/state.js'
+import { terrain, selectBody } from '../public/drift/state.js'
 import { seatPlayers, underwater } from '../public/drift/switch.js'
 import { MultiplayerNetwork } from '../public/multiplayer-network.js'
 import { SurfaceSession, surfaceHeight } from '../public/surface.js?v=170'
@@ -15,9 +15,6 @@ import { SurfaceCollisions } from '../public/surface-collision.js'
 import { SurfaceStream } from '../public/surface-streaming.js'
 import { performance } from 'node:perf_hooks'
 const all = [...bodies, ...createProtoBodies(bodies)].filter((b) => b.solid && b.landable !== false)
-assert.equal(terrain.enabled, false)
-const old = surfaceHeight(124, -25)
-terrain.enabled = true
 globalThis.fetch = async (url) => new Response(fs.readFileSync(url))
 const session = new SurfaceSession(new Flight(bodies)),
   crew = new Crew(session),
@@ -202,40 +199,24 @@ for (let n = 0; n < 16; n++) {
   assert(stream.drift.chunks.size <= 25)
   assert(stream.collisionChunks.size <= 25)
 }
-assert(denyJoin())
 for (const type of ['join', 'quick', 'create']) {
-  const net = {
-    send() {
-      throw Error('Unexpected connection')
-    },
-    connect() {
-      throw Error('Unexpected connection')
-    },
-  }
-  await assert.rejects(
-    MultiplayerNetwork.prototype.enter.call(net, type, 'friend-room'),
-    (e) => e.message === warning,
-  )
-  assert.equal(MultiplayerNetwork.prototype.send.call(net, { type }), false)
+  const sent=[]
+  const net={socket:{readyState:1,send:data=>sent.push(JSON.parse(data))},
+    send:MultiplayerNetwork.prototype.send,connect:async()=>{},room:{id:'friend-room'},
+    wait:async predicate=>assert.ok(predicate()),update(){},close(){}}
+  await MultiplayerNetwork.prototype.enter.call(net,type,'friend-room',()=>({}),()=>{})
+  assert.deepEqual(sent,[{type,id:'friend-room'}])
+  assert.ok(selectBody(earth)?.earth)
 }
-terrain.multiplayer = true
-assert.equal(selectBody(earth), null)
-assert.equal(terrain.enabled, true)
-terrain.enabled = false
-terrain.multiplayer = false
-selectBody(earth)
-assert.equal(surfaceHeight(124, -25), old)
-console.log('PASS streaming bounds, GLB, collision, spawn, water, LOD seams and multiplayer restrictions')
+assert.ok(!fs.readFileSync('public/index.html','utf8').includes('newTerrainsExperiment'))
+console.log('PASS streaming, GLB, collisions, spawn, water and multiplayer admission')
 stream.clear()
 session.enter(bodies.find(b=>b.name==='Moon'),true)
-session.drift=null
-for(const r of [1,2]){
-  stream.setRadius(r)
-  stream.update(session.pos,'Low',{mobile:true})
-  assert.equal(session.terrainRadius,r)
-}
+assert.ok(session.drift)
+stream.update(session.pos,'Low',{mobile:true})
+await stream.drift.site
+assert.ok(stream.drift)
 stream.clear()
-console.log('PASS original airless ground respects manual size')
 
 // Physics, map and streamed meshes must agree on a bounded sea and dry islands.
 const samplesByBody = new Set()

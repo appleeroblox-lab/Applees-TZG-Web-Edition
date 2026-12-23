@@ -1,5 +1,4 @@
 import { liquidPalette } from './liquid-palette.js'
-import { terrain, savePreference, selectBody } from './state.js'
 import { height, SEA } from './land.js'
 import { surfaceHeight } from '../surface.js?v=170'
 import { padHeightAt } from '../surface-layout.js'
@@ -41,133 +40,6 @@ export function seatPlayers(surface, crew) {
   }
   throw Error('No safe walking area')
 }
-export async function prepare(stream, pos, quality, options, progress) {
-  const deadline = performance.now() + 30000
-  do {
-    stream.update(pos, quality, options)
-    if (stream.drift?.error) throw stream.drift.error
-    if (performance.now() > deadline) throw Error('Terrain preparation timed out')
-    const ratio = stream.drift?.progress ?? stream.originalProgress ?? 1
-    progress(ratio)
-    if (!stream.loadingVisible && ratio === 1) break
-    await frame()
-  } while (true)
-}
-export function installTerrain({
-  surface,
-  crew,
-  view,
-  stream,
-  building,
-  prospecting,
-  travel,
-  camera,
-  settings,
-  home,
-  network,
-  close,
-  clear,
-  notify,
-  resume,
-}) {
-  const toggle = document.getElementById('newTerrainsExperiment')
-  if (!toggle) return
-  const sync = () => {
-    const mp = network()
-    const active = !!(mp?.entered || mp?.network?.room)
-    toggle.disabled = active || !!mp?.network?.pendingRoom || terrain.busy || travel.loading
-    toggle.checked = !active && terrain.enabled
-    if (terrain.multiplayer !== active) {
-      terrain.multiplayer = active
-      if (terrain.enabled && !terrain.busy) void switchTo(terrain.enabled, true)
-    }
-  }
-  const rebuild = async (report) => {
-    const { quality, mobile, compatibility } = settings(),
-      options = { mobile, compatibility, camera, dt: 0 }
-    const preview = home()?.world
-    if (preview?.session.active) {
-      preview.enter(preview.session.body)
-      await prepare(preview.stream, preview.session.crew.pos, quality, { mobile, compatibility }, (v) =>
-        report(0.08 + 0.32 * v),
-      )
-    }
-    selectBody(surface.body)
-    if (!surface.active || !surface.body.solid) {
-      report(1)
-      return
-    }
-    view.build()
-    report(0.43)
-    building.key = null
-    building.sync()
-    prospecting.key = null
-    prospecting.sync()
-    if (view.bases.target) await view.bases.ready
-    if (building.hallReady) await building.hallReady
-    const pos = crew.onFoot ? crew.pos : surface.pos
-    await prepare(stream, pos, quality, options, (v) => report(0.45 + 0.47 * v))
-    surface.collisions.key = null
-    seatPlayers(surface, crew)
-    await prepare(stream, crew.onFoot ? crew.pos : surface.pos, quality, options, (v) =>
-      report(0.92 + 0.07 * v),
-    )
-    surface.collisions.ensure()
-    if (stream.drift) stream.drift.seated = true
-    report(1)
-  }
-  async function switchTo(next, temporary = false) {
-    if (terrain.busy) return
-    const old = terrain.enabled,
-      ship = surface.pos.clone(),
-      person = crew.pos.clone(),
-      target = surface.landingTarget?.clone()
-    terrain.busy = true
-    clear()
-    close()
-    sync()
-    const report = travel.terrainProgress(next && !terrain.multiplayer)
-    try {
-      await frame()
-      await frame()
-      terrain.enabled = next
-      await rebuild(report)
-      if (!temporary) savePreference()
-    } catch (error) {
-      console.error(error)
-      terrain.enabled = old
-      surface.pos.copy(ship)
-      crew.pos.copy(person)
-      surface.landingTarget = target ?? null
-      try {
-        await rebuild(travel.terrainProgress(old && !terrain.multiplayer))
-      } catch (restoreError) {
-        console.error(restoreError)
-        terrain.enabled = false
-        selectBody(surface.body)
-        if (surface.active) view.build()
-        notify('Unable to complete terrain change. Original terrain selected.')
-        return
-      }
-      notify('Terrain change failed. Previous terrain restored.')
-    } finally {
-      await frame()
-      travel.dispose()
-      terrain.busy = false
-      sync()
-      resume()
-    }
-  }
-  toggle.onchange = () => {
-    if (toggle.disabled || terrain.multiplayer) {
-      sync()
-      return
-    }
-    void switchTo(toggle.checked)
-  }
-  sync()
-  return sync
-}
 export function underwater(view, camera, render) {
   const p = view.session.drift
   if (!p?.wet || camera.position.y >= SEA || height(camera.position.x, camera.position.z, p) >= SEA)
@@ -188,4 +60,16 @@ export function underwater(view, camera, render) {
     scene.background = bg
     if (sky) sky.visible = visible
   }
+}
+export async function prepare(stream, pos, quality, options, progress) {
+  const deadline = performance.now() + 30000
+  do {
+    stream.update(pos, quality, options)
+    if (stream.drift?.error) throw stream.drift.error
+    if (performance.now() > deadline) throw Error('Terrain preparation timed out')
+    const ratio = stream.drift?.progress ?? 1
+    progress(ratio)
+    if (!stream.loadingVisible && ratio === 1) break
+    await frame()
+  } while (true)
 }

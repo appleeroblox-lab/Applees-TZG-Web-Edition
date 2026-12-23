@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/javascript')
     res.end(
       source +
-        '\nexport {flight,surface,surfaceView,crew,shipCameras,experimental,economy,debugMenu,renderer,effects,clock,enterSurface,camera,bodies,shipRig,capsuleCharacter,bodyTransition,building,surfaceStream,prospecting,homeExperiment,enterGameplayFromHome,syncTerrain,multiplayer};',
+        '\nexport {flight,surface,surfaceView,crew,shipCameras,experimental,economy,debugMenu,renderer,effects,clock,enterSurface,camera,bodies,shipRig,capsuleCharacter,bodyTransition,building,surfaceStream,prospecting,homeExperiment,enterGameplayFromHome,multiplayer};',
     )
     return
   }
@@ -130,32 +130,16 @@ try {
       const results = [],
         initial = [economy.fp, economy.rc, economy.inventory.size, game.flight.q.toArray(), surface.phase]
       const before = JSON.stringify(initial)
-      const frame = () => new Promise((r) => requestAnimationFrame(r))
-      for (const enable of [true, false, true, false, true]) {
-        game.syncTerrain()
-        if (toggle.disabled) throw Error('toggle disabled')
-        toggle.checked = enable
-        toggle.onchange()
-        const caption = document.querySelector('#travelScreen .travelCaption')?.textContent
-        if (caption !== (enable ? 'Loading New Terrain...' : 'Restoring Original Terrain...'))
-          throw Error('incorrect caption')
-        const start = performance.now()
-        while (terrain.busy) {
-          await frame()
-          if (performance.now() - start > 35000) throw Error('stuck')
-        }
-        if (localStorage.getItem('tzg-new-terrains-v1') !== (enable ? 'on' : 'off')) throw Error('preference')
-        if (!!stream.drift !== enable) throw Error('switch failed ' + enable)
-        tick(2)
-        results.push([
-          caption,
-          Math.round(performance.now() - start),
-          renderer.info.memory.geometries,
-          renderer.info.memory.textures,
-          stream.drift?.progress,
-          surface.collisions.stats.boxes,
-        ])
+      if(toggle)throw Error('obsolete terrain toggle')
+      const start=performance.now()
+      while(!stream.drift || stream.drift.progress!==1){
+        await new Promise(r=>requestAnimationFrame(r))
+        tick()
+        if(performance.now()-start>35000)throw Error('terrain not ready')
       }
+      tick(2)
+      results.push([stream.drift.progress,surface.collisions.stats.boxes])
+      const frame = () => new Promise((r) => requestAnimationFrame(r))
       if (
         JSON.stringify([
           economy.fp,
@@ -190,15 +174,6 @@ try {
       crew.yaw = startYaw
       crew.pos.set(...spawn)
       crew.previousPos.copy(crew.pos)
-      const { denyJoin, warning } = await import('/drift/state.js')
-      const { MultiplayerNetwork } = await import('/multiplayer-network.js')
-      for (const type of ['create', 'join', 'quick']) {
-        if (MultiplayerNetwork.prototype.send.call({}, { type, id: 'invitation' }))
-          throw Error('unprotected ' + type)
-      }
-      if (!denyJoin() || !document.getElementById('terrainJoinWarning').textContent.includes(warning))
-        throw Error('missing multiplayer guard')
-      document.getElementById('terrainJoinWarning').close()
       if (!surface.collisions.blockedCrew(-14, -40, 0)) throw Error('missing hangar collider')
       crew.pos.set(-23, 0, -38)
       if (!building.near()) throw Error('craft')
@@ -361,7 +336,7 @@ try {
       const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
       const el=document.getElementById('exitShipBtn')
       const settings=document.getElementById('settingsDialog')
-      const label=document.getElementById('newTerrainsExperiment').parentElement
+      const label=document.getElementById('newGuisExperiment').parentElement
       const preset=document.getElementById('graphicsPreset')
       const initial=preset.value
       const late=document.createElement('button')
@@ -370,7 +345,7 @@ try {
       for(const lang of ['my','ja','fr','th','my','en']){
         ui.setLanguage(lang)
         const expected=systemText('Board ship · F',lang)
-        if(el.textContent!==expected || label.textContent.trim()!==systemText('New Terrains',lang))
+        if(el.textContent!==expected || label.textContent.trim()!==systemText('New Guis',lang))
           throw Error('stale locale '+lang+' '+el.textContent+' '+label.textContent)
         if(preset.value!==initial||preset.nextElementSibling.textContent!==systemText(initial,lang))
           throw Error('stale select '+lang+' '+preset.nextElementSibling.textContent)

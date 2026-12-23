@@ -16,13 +16,14 @@ assert(near&&Math.hypot(near.x,near.z)<150,'a complete village is within a short
 assert(!economy.discoverVillages(earth,V(),1));assert.equal(economy.placements.length,0);
 
 const f=new Flight(bodies),surface=new SurfaceSession(f);surface.enter(earth,true);surface.shipRig={contactHeight:4.23};surface.building={economy:new Economy(bodies)};const collisions=new SurfaceCollisions(surface);
-assert(collisions.blockedCrew(-32,-15,10),'solid tower shaft');
-assert(!collisions.blockedCrew(-28,-15,10),'empty space alongside the narrower shaft stays open');
-assert(collisions.blockedCrew(-28,-15,4),'actual tower platform collides');
-assert(collisions.blockedCrew(-12,-15,39),'tower arm collides');
+surface.baseColliders=JSON.parse((await import('node:fs')).readFileSync('public/drift/earth.json','utf8'))
+assert(collisions.blockedCrew(-42,-16,10),'solid tower shaft');
+assert(!collisions.blockedCrew(-38,-16,10),'empty space alongside the narrower shaft stays open');
+assert(collisions.blockedCrew(-38,-16,13),'actual tower platform collides');
+assert(collisions.blockedCrew(26,-37,20),'HQ collides');
 surface.stream={collisionRevision:1,chunks:new Map([['tree',{userData:{scenery:{visible:true,userData:{colliders:[{min:{x:299,y:0,z:-1},max:{x:301,y:10,z:1},kind:'terrain decoration'}]}}}}]])};
 surface.phase='flying';surface.pos.set(300,9,0);surface.vel.set(0,-30,0);assert.equal(collisions.moveShip(V(300,30,0)).type,'obstacleContact','a treetop triggers recovery instead of parking on a tree');
-surface.pos.set(-32,25,-15);surface.phase='flying';assert(surface.requestLand(true));
+surface.pos.set(-42,25,-16);surface.phase='flying';assert(surface.requestLand(true));
 const target=surface.landingTarget.clone();assert(target.distanceTo(surface.pos)>5);
 for(let i=0;i<2400&&surface.phase!=='parked';i++)surface.step(1/60);
 assert.equal(surface.phase,'parked');assert(Math.hypot(surface.pos.x-target.x,surface.pos.z-target.z)<.01);surface.shipRig=null;assert(!collisions.blockedCrew(surface.pos.x,surface.pos.z,surface.pos.y));surface.shipRig={contactHeight:4.23};

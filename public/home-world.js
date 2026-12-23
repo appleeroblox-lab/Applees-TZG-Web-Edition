@@ -6,7 +6,7 @@ import {SurfaceStream} from './surface-streaming.js';
 import {GroundWeather} from './ground-weather.js';
 import {makeShip,makeStars} from './visuals.js';
 import {GlobalShadows} from './global-shadows.js';
-import {loadBlenderModel} from './models.js';
+
 import {CRAFT_LAYOUT} from './surface-layout.js';
 import {TRADER} from './economy.js?v=170';
 import {WarpShipMotion} from './warp-effects.js';
@@ -76,14 +76,13 @@ export class HomeWorld{
    for(const child of building.group.children)if(child!==building.hall)this.placements.add(child.clone(true));
    this.placements.visible=true;this.scene.add(this.placements);
   }
-  if(!this.session.drift&&this.session.body?.name==='Earth'&&!this.centers){
+  if(this.session.body?.name==='Earth'&&!this.centers){
    const trade=new T.Group(),craft=new T.Group();
    trade.name='Trade Center';trade.position.copy(TRADER);
    craft.name='Crafting Center';craft.position.set(CRAFT_LAYOUT.x,0,CRAFT_LAYOUT.z);craft.rotation.y=CRAFT_LAYOUT.yaw;
-   loadBlenderModel(trade,'trading-hall');loadBlenderModel(craft,'crafting-center-v96');
    this.centers=new T.Group();this.centers.add(trade,craft);this.scene.add(this.centers);
   }
-  if(this.centers)this.centers.visible=!this.session.drift&&this.session.body?.name==='Earth';
+  if(this.centers)this.centers.visible=this.session.body?.name==='Earth';
   this.stream.update(this.session.crew.pos,this.context.quality,{mobile:this.context.mobile,compatibility:this.context.compatibility});
  }
  prepareShipDetails(){

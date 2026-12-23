@@ -34,15 +34,14 @@ All systems|ကြယ်စနစ်အားလုံး|Tous les systèmes|す
 Loading Resources...|ဂိမ်းဖိုင်များ ဖွင့်နေသည်…|Chargement des ressources…|リソースを読み込み中…|กำลังโหลดทรัพยากร…
 Download Resources|ဂိမ်းဖိုင်များ ဒေါင်းလုဒ်လုပ်ရန်|Télécharger les ressources|リソースをダウンロード|ดาวน์โหลดทรัพยากร
 Translate game UI|ဂိမ်းစာသားများ ဘာသာပြန်ရန်|Traduire l’interface|ゲーム画面を翻訳|แปลส่วนติดต่อเกม
+Got it|သိပါပြီ|Compris|わかった|เข้าใจแล้ว
+Explore new bases, islands and caves in every mode. Swim on Earth or dive into Titan’s golden methane lakes.|မုဒ်အားလုံးမှာ စခန်းသစ်တွေ၊ ကျွန်းတွေနဲ့ ဂူတွေကို စူးစမ်းပါ။ ကမ္ဘာမှာ ရေကူးပါ၊ ဒါမှမဟုတ် Titan ရဲ့ ရွှေဝါရောင် မီသိန်းအိုင်တွေထဲ ရေငုပ်ကြည့်ပါ။|Explorez les nouvelles bases, îles et grottes dans tous les modes. Nagez sur Terre ou plongez dans les lacs de méthane dorés de Titan.|全モードで新しい基地や島、洞窟を探検しよう。地球で泳いだり、タイタンの黄金色のメタン湖に潜ったりできます。|สำรวจฐานใหม่ เกาะ และถ้ำได้ทุกโหมด ว่ายน้ำบนโลกหรือดำน้ำในทะเลสาบมีเทนสีทองของไททัน
 New Terrains|မြေပြင်ပုံစံသစ်|Nouveaux terrains|新しい地形|ภูมิประเทศใหม่
 Terrain Loading Animation|မြေပြင်ပေါ်လာပုံ လှုပ်ရှားမှု|Animation de chargement du terrain|地形の読み込みアニメーション|ภาพเคลื่อนไหวขณะโหลดภูมิประเทศ
 Terrain Fade Effect|မြေပြင် တဖြည်းဖြည်းပေါ်လာခြင်း|Fondu du terrain|地形のフェード|การค่อย ๆ แสดงภูมิประเทศ
 Terrain Unloading Animation|မြေပြင်ပျောက်သွားပုံ လှုပ်ရှားမှု|Animation de retrait du terrain|地形の非表示アニメーション|ภาพเคลื่อนไหวเมื่อซ่อนภูมิประเทศ
 Tree LOD Transition Animation|သစ်ပင်အသေးစိတ် ပြောင်းလဲပုံ|Transition du niveau de détail des arbres|木の詳細度の切り替え|การเปลี่ยนระดับรายละเอียดต้นไม้
-Loading New Terrain...|မြေပြင်အသစ်ကို ဖွင့်နေသည်…|Chargement du nouveau terrain…|新しい地形を読み込み中…|กำลังโหลดภูมิประเทศใหม่…
-Restoring Original Terrain...|မူလမြေပြင်ကို ပြန်ဖွင့်နေသည်…|Restauration du terrain d’origine…|元の地形に戻しています…|กำลังคืนภูมิประเทศเดิม…
 Unable to Join Multiplayer|အများနှင့်ကစားရန် ဝင်မရပါ|Impossible de rejoindre le mode multijoueur|マルチプレイに参加できません|ไม่สามารถเข้าร่วมโหมดผู้เล่นหลายคน
-The New Terrains experiment is currently not supported in multiplayer. Please disable New Terrains in Settings → Experiments before joining.|အများနှင့်ကစားရာတွင် မြေပြင်ပုံစံသစ်ကို မသုံးနိုင်သေးပါ။ မဝင်မီ ဆက်တင်များ → စမ်းသပ်မှုများတွင် မြေပြင်ပုံစံသစ်ကို ပိတ်ပါ။|Les nouveaux terrains ne sont pas encore disponibles en multijoueur. Désactivez-les dans Paramètres → Expériences avant de rejoindre une partie.|マルチプレイでは新しい地形をまだ利用できません。参加前に設定 → 実験で新しい地形をオフにしてください。|โหมดผู้เล่นหลายคนยังไม่รองรับภูมิประเทศใหม่ โปรดปิดที่การตั้งค่า → การทดลองก่อนเข้าร่วม
 Board ship · F|ယာဉ်ပေါ်တက်ရန် · F|Monter à bord · F|搭乗する · F|ขึ้นยาน · F
 walk back to board|ယာဉ်ဆီ ပြန်လျှောက်ပါ|Revenez au vaisseau|宇宙船に戻る|เดินกลับไปขึ้นยาน
 m across|မီတာ အကျယ်|m de large|m 幅|ม. กว้าง

@@ -12,10 +12,11 @@ import {baseSite} from './planet-base-layout.js?v=100';
 const legend=[['trade','Trade Center','#ff7378'],['craft','Craft Center','#56caff'],['launch','Launch Pad','#d9efff'],['tower','Tower','#b698ff'],['biome','Biome','#9fef6f']];
 export function mapPoint(x,z,origin,range=300,radius=110){const dx=(x-origin.x)/range*radius,dz=(z-origin.z)/range*radius,length=Math.hypot(dx,dz),edge=length>radius-12,k=edge?(radius-12)/length:1;return {x:128+dx*k,y:128+dz*k,edge,angle:Math.atan2(dz,dx)}}
 export function minimapMarkers(body,economy,origin){if(!body?.solid)return [];if(terrain.field){
- const markers=[{kind:'launch',name:'Center Launch Pad',x:0,z:0}]
+ const markers=[{kind:'launch',name:'Center Station / Launch Pad',x:0,z:0}]
  if(terrain.field.earth)markers.push({kind:'trade',name:'Trading Center',...TRADE_LAYOUT},{kind:'craft',name:'Crafting Center',...CRAFT_LAYOUT},{kind:'tower',name:'Control tower',x:-42,z:-16},{kind:'tower',name:'TZG HQ',x:26,z:-37})
  markers.push({kind:'craft',name:'TZG Base',x:terrain.field.earth?-14:-26,z:terrain.field.earth?-42:-21})
 
+ if(terrain.field.earth){for(let z=-2;z<=2;z++)for(let x=-2;x<=2;x++){const cell=biomeCell(Math.round(origin.x/BIOME_SPACING)+x,Math.round(origin.z/BIOME_SPACING)+z);markers.push({kind:'biome',name:earthBiome(cell.x,cell.z).name,x:cell.x,z:cell.z})}}
  return markers
  }if(body.proto)return [{kind:'launch',name:'Center Launch Pad',x:0,z:0}];const markers=[{kind:'launch',name:'Center Station / Launch Pad',x:0,z:0}];if(body.name==='Earth'){markers.push({kind:'trade',name:'Trade Center',...TRADE_LAYOUT},{kind:'craft',name:'Craft Center',...CRAFT_LAYOUT},{kind:'tower',name:'Tower',x:-32,z:-15});for(let z=-2;z<=2;z++)for(let x=-2;x<=2;x++){const cell=biomeCell(Math.round(origin.x/BIOME_SPACING)+x,Math.round(origin.z/BIOME_SPACING)+z);markers.push({kind:'biome',name:earthBiome(cell.x,cell.z).name,x:cell.x,z:cell.z})}}else{const site=baseSite(body);if(site)markers.push({kind:'craft',name:'Surface Base',x:site.x,z:site.z})}return markers}
 export const MAP_CHUNK_SIZE=96;

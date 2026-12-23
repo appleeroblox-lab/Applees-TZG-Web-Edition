@@ -1,6 +1,7 @@
-import {terrain as terrainExperiment} from './drift/state.js'
+import {showTerrainWelcome} from './drift/welcome.js'
+import {terrain as terrainState} from './drift/state.js'
 import {selectBody} from './drift/state.js'
-import {installTerrain,underwater,seatPlayers} from './drift/switch.js'
+import {underwater,seatPlayers} from './drift/switch.js'
 import {installAnnouncementInbox} from './announcement-inbox.js?v=311';
 import {multiplayerPaint} from './multiplayer-network.js';
 import {installMultiplayer} from './multiplayer.js?v=309';
@@ -198,7 +199,7 @@ function handleEvent(e){if(!e)return;if(e.type==='starContact'&&proto?.past){sfx
 function updateJournal(){$('missionTitle').textContent=visited.size>=3?'The universe is yours':'Beyond the familiar';$('missionText').textContent=`${visited.size} worlds visited. ${visited.size>=3?'First expedition complete. Keep exploring.':'Visit three worlds to complete your first expedition.'}`}
 function syncThrottle(){$('throttle').value=Math.round(flight.throttle*100);$('throttleValue').textContent=Math.round(flight.throttle*100)+'%'}
 function inputFrame(){if(debugMenu?.typing()||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)){clearInputs();return}if(!keyboardFocused)clearInputs();const shipKeys=!crew.onFoot&&!explorer.enabled;flight.input={x:(shipKeys?0:(keys.KeyD?1:0)-(keys.KeyA?1:0)+move.x)+pad.x,y:(shipKeys?0:(keys.Space?1:0)-(keys.ControlLeft||keys.ControlRight?1:0))+vertical+pad.y,z:(shipKeys?(keys.Space?1:0)-(keys.ControlLeft?1:0):(keys.KeyW?1:0)-(keys.KeyS?1:0)-move.y)+pad.z,pitch:(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)+(shipKeys?(keys.KeyS?1:0)-(keys.KeyW?1:0):0)-look.y+pad.pitch,yaw:(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0)+(shipKeys?(keys.KeyA?1:0)-(keys.KeyD?1:0):0)-look.x+pad.yaw,roll:(keys.KeyQ?1:0)-(keys.KeyE?1:0)+pad.roll,boost:(boostSelected&&!crew.onFoot)||boostTouch||(!(crew.onFoot&&onFootCamera.enabled)&&(keys.ShiftLeft||keys.ShiftRight)),brake:!!(keys.KeyX||keys.PadBrake)};flight.input.boost=!!flight.input.boost&&Math.abs(flight.input.x)+Math.abs(flight.input.y)+Math.abs(flight.input.z)+Math.abs(flight.throttle)>0;const gyro=gyroControls?.axes();if(gyro){flight.input.pitch+=gyro.pitch;flight.input.yaw+=gyro.yaw}}
-function isBlocked({allowTemporal=false}={}){return terrainExperiment.busy||!lifecycle.active()||webglLost||!!homeExperiment?.active||(!allowTemporal&&!!proto?.transit)||accountLocked||!started||paused||document.hidden||document.body.classList.contains('restartFading')||!!document.querySelector('dialog[open]:not(#inventoryDialog):not(#accountDialog):not(#mapDialog):not(#dailyRewards):not(#achievementsMenu)')||layoutMode||($('rotatePrompt').classList.contains('visible'))}
+function isBlocked({allowTemporal=false}={}){return !lifecycle.active()||webglLost||!!homeExperiment?.active||(!allowTemporal&&!!proto?.transit)||accountLocked||!started||paused||document.hidden||document.body.classList.contains('restartFading')||!!document.querySelector('dialog[open]:not(#inventoryDialog):not(#accountDialog):not(#mapDialog):not(#dailyRewards):not(#achievementsMenu)')||layoutMode||($('rotatePrompt').classList.contains('visible'))}
 let warpControlsLocked=false,experimentalWarpActive=false;
 function closeGameMenus(){
  if($('chatPlayerProfile')&&!$('chatPlayerProfile').hidden)playerAccount?.profileView?.close();
@@ -260,14 +261,11 @@ function sampleRenderBudget(frameSeconds){
  if(ratio>.45)renderer.setPixelRatio(Math.max(.45,ratio*(touch ? .80 : .86)));
 }
 let homeWasActive=false,surfaceWasRendered=false,multiplayer=null;
-let syncTerrain
 function render(){
- syncTerrain?.()
- if(terrainExperiment.busy){clock.getDelta();return}
  if(!surface.active&&surfaceStream.drift){surfaceStream.clear();surface.drift=null;selectBody(null)}
- if(!homeExperiment?.active&&surface.body!==terrainExperiment.body)selectBody(surface.body)
- if(!homeExperiment?.active&&surface.active&&surface.body.solid&&!!surface.drift!==!!terrainExperiment.field)surfaceView.build()
- if(surfaceStream.drift?.error&&!terrainExperiment.busy){console.error(surfaceStream.drift.error);terrainExperiment.enabled=false;selectBody(surface.body);surfaceView.build();toast('New terrain failed to load. Original terrain restored.')}
+ if(!homeExperiment?.active&&surface.body!==terrainState.body)selectBody(surface.body)
+ if(!homeExperiment?.active&&surface.active&&surface.body.solid&&!!surface.drift!==!!terrainState.field)surfaceView.build()
+ if(surfaceStream.drift?.error&&!surfaceStream.drift.reported){surfaceStream.drift.reported=true;console.error(surfaceStream.drift.error);toast('Terrain failed to load. Please reload the game.')}
 
  if(!webglLost&&renderer.getContext?.()?.isContextLost?.())markContextLost();
  if(homeExperiment?.active){
@@ -351,6 +349,7 @@ $('rotateBtn').onclick=$('landscapeBtn').onclick=()=>landscape();$('fullscreenBt
    $('sourceProgress').style.width='100%';$('sourcePercent').textContent='Ready · 100%';
    if($('sourceProgress').animate)await new Promise(resolve=>setTimeout(resolve,200));
    if(homeExperiment.active)$('boot').classList.add('hidden');
+   showTerrainWelcome(playerAccount,homeExperiment)
   }
   updateRotate();
  }catch(error){
@@ -762,7 +761,7 @@ function saveVisualSettings(){try{localStorage.setItem('zero-gravity-visual-sett
 $('globalShadow').checked=globalShadow;$('globalShadow').onchange=e=>{globalShadow=e.target.checked;globalShadows.set(globalShadow,graphics,touch);saveVisualSettings()};
 
 if(cloudAccounts){
- playerAccount=new PlayerAccount({config:supabaseConfig,notify:toast,onEventWarp:applyEventWarp,applyReward:(fp,rc,items=[])=>{economy.fp+=fp;economy.rc+=rc;for(const item of items)economy.add(item.type,item.qty);updateEconomyHUD();inventoryUI?.render(true)},onGuestEntry:returnGuestToHome,onGuestStart:()=>{flightOwner=null;unlockedSystems=[];flightRestored=true;crew.onFoot=false;surface.enter(earth,true);flight.system=earth.system;setTarget(earth,true)},onMemberStart:()=>{crew.onFoot=false;surface.enter(earth,true);},progressSnapshot:()=>[...economy.visited],clearControls:clearInputs,resumeLandscape:landscape,snapshot:()=>cloudInventory(economy),hydrate:async(state,uid)=>{const changeFlight=!!uid&&flightOwner!==uid;if(changeFlight)flightRestored=false;unlockedSystems=[];if(playerAccount)playerAccount.pricingVersion=0;if(uid){try{const unlockState=await playerAccount.rpc('tzg_system_unlock_state');unlockedSystems=unlockState.systems||[];playerAccount.pricingVersion=unlockState.pricingVersion}catch(e){toast('System unlocks are temporarily unavailable. Your inventory and currencies are kept.')}}let world={};if(uid)try{world=JSON.parse(localStorage.getItem('tzg-world-'+uid))||{}}catch{}if(state.inventory?.some(row=>row.body?.startsWith('Proto '))&&!bodies.some(body=>body.proto&&body.solid))installProtoBodies(createProtoBodies(bodies));const onChange=economy.onChange,onBlast=economy.onBlast,onFuseTick=economy.onFuseTick;Object.assign(economy,new Economy(bodies,{...world,fp:state.fp,rc:state.rc,inventory:state.inventory}),{onChange,onBlast,onFuseTick});soundState={fp:economy.fp,rc:economy.rc,items:new Map([...economy.inventory].map(([key,row])=>[key,row.qty]))};inventoryUI?.render(true);if(uid){if(changeFlight){resetAccountFlight();load();}flightOwner=uid;flightRestored=true;setTarget(target,true);updateSurfaceControls();syncExplorer();camQ.copy(flight.q)}updateEconomyHUD()},block:value=>{const continued=accountLocked&&!value;accountLocked=value;if(value)clearInputs();else if(continued&&!playerAccount?.guestEntryPending&&homeExperiment&&$('boot').classList.contains('hidden'))void $('launchBtn').onclick()},onLogout:async()=>{save();debugMenu.active=false;await debugMenu.api('logout',{}).catch(()=>{})}});
+ playerAccount=new PlayerAccount({config:supabaseConfig,notify:toast,onEventWarp:applyEventWarp,applyReward:(fp,rc,items=[])=>{economy.fp+=fp;economy.rc+=rc;for(const item of items)economy.add(item.type,item.qty);updateEconomyHUD();inventoryUI?.render(true)},onGuestEntry:returnGuestToHome,onGuestStart:()=>{flightOwner=null;unlockedSystems=[];flightRestored=true;crew.onFoot=false;surface.enter(earth,true);flight.system=earth.system;setTarget(earth,true)},onMemberStart:()=>{crew.onFoot=false;surface.enter(earth,true);},progressSnapshot:()=>[...economy.visited],clearControls:clearInputs,resumeLandscape:landscape,snapshot:()=>cloudInventory(economy),hydrate:async(state,uid)=>{const changeFlight=!!uid&&flightOwner!==uid;if(changeFlight)flightRestored=false;unlockedSystems=[];if(playerAccount)playerAccount.pricingVersion=0;if(uid){try{const unlockState=await playerAccount.rpc('tzg_system_unlock_state');unlockedSystems=unlockState.systems||[];playerAccount.pricingVersion=unlockState.pricingVersion}catch(e){toast('System unlocks are temporarily unavailable. Your inventory and currencies are kept.')}}let world={};if(uid)try{world=JSON.parse(localStorage.getItem('tzg-world-'+uid))||{}}catch{}if(state.inventory?.some(row=>row.body?.startsWith('Proto '))&&!bodies.some(body=>body.proto&&body.solid))installProtoBodies(createProtoBodies(bodies));const onChange=economy.onChange,onBlast=economy.onBlast,onFuseTick=economy.onFuseTick;Object.assign(economy,new Economy(bodies,{...world,fp:state.fp,rc:state.rc,inventory:state.inventory}),{onChange,onBlast,onFuseTick});soundState={fp:economy.fp,rc:economy.rc,items:new Map([...economy.inventory].map(([key,row])=>[key,row.qty]))};inventoryUI?.render(true);if(uid){if(changeFlight){resetAccountFlight();load();}flightOwner=uid;flightRestored=true;setTarget(target,true);updateSurfaceControls();syncExplorer();camQ.copy(flight.q)}updateEconomyHUD()},block:value=>{const continued=accountLocked&&!value;accountLocked=value;if(value){clearInputs();$('terrainWelcome')?.close()}else if(continued&&homeExperiment?.active)showTerrainWelcome(playerAccount,homeExperiment);else if(continued&&!playerAccount?.guestEntryPending&&homeExperiment&&$('boot').classList.contains('hidden'))void $('launchBtn').onclick()},onLogout:async()=>{save();debugMenu.active=false;await debugMenu.api('logout',{}).catch(()=>{})}});
  const achievements=new Achievements({account:playerAccount,sound:sfx});
  achievementTracking=new AchievementTracking({account:playerAccount,achievements,economy,flight,surface,crew,shipBoost,context:()=>({experimental:!!experimental?.isolated,debug:!!(debugMenu?.active&&!debugMenu.root.hidden),free:!!explorer.enabled,paused:!started||paused||accountLocked||webglLost||layoutMode||!!document.querySelector('#settingsDialog[open]')})});
  await playerAccount.init();
@@ -943,7 +942,3 @@ if(cloudAccounts){
   }
  });
 }
-
-syncTerrain=installTerrain({surface,crew,view:surfaceView,stream:surfaceStream,building,prospecting,travel:bodyTransition,camera,
- settings:()=>({quality:graphics,mobile:touch,compatibility}),home:()=>homeExperiment,network:()=>multiplayer,
- close:()=>closeDialog($('settingsDialog'),true),clear:clearInputs,notify:toast,resume:()=>{paused=false;resetFrameTiming();updateSurfaceControls()}})

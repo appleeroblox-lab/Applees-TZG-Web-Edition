@@ -2,11 +2,13 @@ import * as T from './vendor/three.module.js';
 
 // Split the material batches at Blender part boundaries. The original meshes
 // and their shared paint materials stay intact for the next flight.
-export function fracture({model,gear,exhaust}){
+export function fracture({model,gear,exhaust},gravity=0){
  const debris=new T.Group(),pieces=[],hidden=[],center=new T.Vector3();
  model.updateWorldMatrix(true,true);
  const inverse=model.matrixWorld.clone().invert();
  new T.Box3().setFromObject(model).getCenter(center).applyMatrix4(inverse);
+ // Convert world down into model space, including parked ships turned nose-up.
+ const acceleration=new T.Vector3().setFromMatrixColumn(inverse,1).multiplyScalar(-gravity);
  model.traverseVisible(mesh=>{
   if(!mesh.isMesh||mesh.userData.reentryShine)return;
   hidden.push(mesh);
@@ -37,7 +39,7 @@ export function fracture({model,gear,exhaust}){
  return {
   update(t){
    for(const {pivot,origin,velocity,axis,spin} of pieces){
-    pivot.position.copy(origin).addScaledVector(velocity,t);
+    pivot.position.copy(origin).addScaledVector(velocity,t).addScaledVector(acceleration,.5*t*t);
     pivot.quaternion.setFromAxisAngle(axis,spin*t);
    }
   },
@@ -122,7 +124,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   Promise.resolve(playHit?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
  }catch(error){restore();overlay.remove();throw error}
  const view=document.getElementById('space');
- let focus=null;
+ let focus=null,reveal=null;
 
  function restoreModel(){
   if(disposed)return;
@@ -144,8 +146,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
    focus=view.animate([
     {filter:'none'},
     {filter:'brightness(1.35) saturate(.85)',offset:.07},
-    {filter:'grayscale(.72) contrast(1.12) blur(1px) brightness(.7)',offset:.48},
-    {filter:'grayscale(1) blur(6px) brightness(.22)'}
+    {filter:'brightness(.88) saturate(1)'}
    ],{duration:2050,fill:'forwards'});
    animations.push(focus);
   }
@@ -160,6 +161,16 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   }
   if(!shown){
    shown=now;text.hidden=false;
+   // Both effects start on the same document timeline tick.
+   const fade={duration:180,easing:'ease-out',fill:'both'};
+   reveal=text.animate([{opacity:0},{opacity:1}],fade);
+   animations.push(reveal);
+   if(view){
+    const filter=getComputedStyle(view).filter;
+    focus.cancel();
+    focus=view.animate([{filter},{filter:'grayscale(1) blur(6px) brightness(.22)'}],fade);
+    animations.push(focus);
+   }
    Promise.resolve(playReveal?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
    overlay.querySelector('canvas').hidden=true;
   }
@@ -170,7 +181,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
    // Keep the server's recovery deadline. Reveal the restored scene underneath the text.
    done=now;
    const filter=view&&getComputedStyle(view).filter;
-   restoreModel();focus?.cancel();
+   restoreModel();focus?.cancel();reveal?.cancel();
    text.classList.add('leaving');
    if(view)animations.push(view.animate([{filter},{filter:'none'}],{duration:420,easing:'ease-out'}));
    respawn();
@@ -189,14 +200,14 @@ export function respawnAtEarth(flight,surface,earth,enterSurface){
 }
 
 // A spatial effect attached to a remote model. Never touches the local HUD or camera.
-export function remoteBreakup(rig,glow){
- const fragments=fracture(rig);
+export function remoteBreakup(rig,glow,gravity=0){
+ const fragments=fracture(rig,gravity);
  const flare=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xff9b36,blending:T.AdditiveBlending,depthWrite:false}));
  rig.ship.add(flare);
  return {
   update(age){
-   const t=.045+Math.max(0,age);
-   fragments.update(.32*(1-Math.exp(-8*t))+.21*t);
+   const t=Math.max(0,age);
+   fragments.update(t);
    flare.scale.setScalar(22*(1-Math.exp(-18*t)));
    flare.material.opacity=Math.max(0,1-t/1.4)**2;
   },

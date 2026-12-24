@@ -74,7 +74,7 @@ import {biomeWeather,earthBiome,biomeDestination} from './earth-biomes.js?v=122'
 import {installMobileInput} from './mobile-input.js';
 import {GroundWeather} from './ground-weather.js?v=170';
 import {underWeatherClouds} from './weather-state.js?v=170';
-import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.6';
+import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.7';
 import {DebugMenu} from './debug-menu.js?v=188';
 import {rotateSubjectOrbit,shipCameraSubject,placeSubjectOrbit,ORBIT_MIN,ORBIT_MAX} from './subject-camera.js';
 import {padHeightAt} from './surface-layout.js';
@@ -999,7 +999,8 @@ if(cloudAccounts){
     rig.model.rotation.x=packet.group.startsWith('body:')&&packet.state==='idle'?Math.PI/2:0;
     if(packet.loss){
      if(!wreck&&loaded){
-      wreck=remoteBreakup(rig,glow);
+      const gravity=packet.group.startsWith('body:')?mapGravity(surface.body):0;
+      wreck=remoteBreakup(rig,glow,gravity);
       if(packet.age<.9){
        const distance=camera?.position.distanceTo(rig.ship.position)??0;
        sfx.start('shipDestruction',false,sfx.volume*.65/(1+distance/180));

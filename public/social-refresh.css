@@ -715,7 +715,6 @@ body.shipDestroyed #vitals{visibility:hidden!important}
  max-width:92vw;text-align:center;overflow-wrap:anywhere;
  font:400 clamp(16px,min(4.8vw,4.4dvh),34px)/1.15 'Fredoka One',Fredoka,sans-serif;
  color:white;text-shadow:0 2px 5px #000,0 0 12px #0009;
- animation:lossReveal .28s ease-out both;
 }
 #shipLoss .lossText.leaving{animation:lossReveal .3s ease-in reverse both}
 #shipLoss .lossText :is(h2,p,output){margin:0;padding:0;font:inherit;color:inherit;text-shadow:inherit}

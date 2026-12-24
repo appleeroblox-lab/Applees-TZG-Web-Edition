@@ -50,3 +50,18 @@ const shot=destructionCamera(liveCamera);
 assert(shot.position.equals(liveCamera.position));
 assert.equal(shot.aspect,liveCamera.aspect);
 assert.deepEqual(shot.userData,{});
+
+for(const gravity of [0,1.62,9.81]){
+ ship.rotation.set(.1,.4,-.3);
+ model.rotation.x=Math.PI/2;
+ const effect=remoteBreakup({model,gear,exhaust,ship},new T.Texture(),gravity);
+ const piece=model.children.at(-1).children[0];
+ const sample=t=>{effect.update(t);return piece.getWorldPosition(new T.Vector3())};
+ const start=sample(0),mid=sample(.5),end=sample(1);
+ const acceleration=end.clone().add(start).addScaledVector(mid,-2).multiplyScalar(4);
+ assert(acceleration.distanceTo(new T.Vector3(0,-gravity,0))<1e-6);
+ const speed=end.sub(start).addScaledVector(acceleration,-.5).length();
+ assert(speed>=3.999&&speed<=11.001);
+ effect.dispose();
+}
+console.log('PASS real-time observer motion with space, lunar and Earth gravity');

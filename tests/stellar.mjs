@@ -137,3 +137,16 @@ assert.equal(events.length,5);
 assert(!classes.has('critical'));
 update({durability:100,heat:false},true);assert(!classes.has('critical'));
 console.log('PASS red text blink threshold, silent fatal hit and reset');
+
+const {speedLimit,C_UNITS}=await import('../public/speed-control.js');
+for(const [distance,expected] of [[(sun.radius+sun.outer)/2,3],[sun.outer,5],[sun.outer*1.00001,10.0001],[2*sun.outer,20],[6*sun.outer,50]]){
+ const [x,y,z]=at(distance);
+ const ship={system:'Sol',pos:{x,y,z},maxSpeedC:50};
+ for(const boost of [false,true]){
+  for(const maximum of [50,7,2]){
+   ship.maxSpeedC=maximum;
+   assert(Math.abs(speedLimit(ship,false,boost)/C_UNITS-Math.min(maximum,expected))<1e-6);
+  }
+ }
+}
+console.log('PASS heat boundary, distance scaling and configured ceiling during boost');

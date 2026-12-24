@@ -53,7 +53,7 @@ export function fracture({model,gear,exhaust}){
 
 function slideControls(){
  const animations=[];
- const controls=document.querySelectorAll('#flightRight,#flightPad,#flightGauge,#moveStick,#lookStick,#gearBar,#shipQuickActions,#surfacePanel,#launchCountdown,#walkTouch,#exploreControls,#gameTop,#surfaceMinimap,#hudDock,#freeCameraSpeed,#orbitZoom');
+ const controls=document.querySelectorAll('#flightRight,#flightPad,#flightGauge,#moveStick,#lookStick,#gearBar,#shipQuickActions,#surfacePanel,#launchCountdown,#walkTouch,#exploreControls,#surfaceMinimap,#hudDock,#freeCameraSpeed,#orbitZoom');
  for(const el of controls){
   const r=el.getBoundingClientRect();
   if(!r.width||!r.height)continue;
@@ -101,13 +101,11 @@ export function destructionCamera(camera){
 }
 
 export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,serverTimeLeft}){
- const overlay=document.createElement('dialog');
- overlay.id='shipLoss';overlay.setAttribute('aria-label','Ship Destroyed');
- overlay.innerHTML='<canvas></canvas><section hidden><h2>Ship Destroyed</h2><p>Your ship has been destroyed.</p><p>Reason: <strong></strong></p><div class="respawnRow"><i></i><div>Respawning...<small>Returning to spawn point</small></div><output>3</output></div></section>';
- overlay.querySelector('strong').textContent=reason;
- overlay.oncancel=e=>e.preventDefault();
-
- const card=overlay.querySelector('section'),counter=overlay.querySelector('output');
+ const overlay=document.createElement('div');
+ overlay.id='shipLoss';
+ overlay.innerHTML='<canvas aria-hidden="true"></canvas><div class="lossText" role="status" hidden><h2>Ship Destroyed</h2><p class="lossReason"></p><p>Respawning in <output>3</output>...</p></div>';
+ const text=overlay.querySelector('.lossText'),counter=overlay.querySelector('output');
+ text.querySelector('.lossReason').textContent=reason;
  const blast=fireball(overlay.querySelector('canvas')),animations=[];
  const eye=destructionCamera(camera),ship=rig.ship,visible=ship.visible;
 
@@ -118,7 +116,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
  const fragments=fracture(rig),start=performance.now();
  let shown=0,done=0,disposed=false;
  try{
-  document.body.append(overlay);overlay.showModal();
+  document.body.append(overlay);document.body.classList.add('shipDestroyed');
   ship.visible=true;
   animations.push(...slideControls());
   Promise.resolve(playHit?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
@@ -126,44 +124,55 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
  const view=document.getElementById('space');
  let focus=null;
 
- function restore(){
+ function restoreModel(){
   if(disposed)return;
   disposed=true;fragments.dispose();ship.visible=visible;
-  animations.forEach(a=>a.cancel());
+ }
+ function restore(){
+  restoreModel();
+  document.body.classList.remove('shipDestroyed');
+  animations.splice(0).forEach(a=>a.cancel());
  }
  function close(){
-  restore();overlay.close();overlay.remove();finish();
+  restore();overlay.remove();finish();
  }
  return {close,frame(){
   const now=performance.now();
   const t=.045+Math.max(0,(now-start)/1000);
-  if(t>0&&!focus&&view){
+  if(done){if(now-done>=450)close();return}
+  if(!focus&&view){
    focus=view.animate([
     {filter:'none'},
     {filter:'brightness(1.35) saturate(.85)',offset:.07},
-    {filter:'grayscale(.68) contrast(1.12) blur(.8px)',offset:.48},
-    {filter:'grayscale(1) blur(6px) brightness(.36)'}
+    {filter:'grayscale(.72) contrast(1.12) blur(1px) brightness(.7)',offset:.48},
+    {filter:'grayscale(1) blur(6px) brightness(.22)'}
    ],{duration:2050,fill:'forwards'});
    animations.push(focus);
   }
-  if(done){if(now-done>=450)close();return}
   if(now-start<2300){
    const slow=.32*(1-Math.exp(-8*t))+.21*t;
    eye.position.copy(origin).addScaledVector(direction,1+.35*slow);
    eye.lookAt(origin);eye.updateMatrixWorld();
    fragments.update(slow);draw(eye);
    if(t>0)blast(t,innerWidth/2,innerHeight/2);
-   if(t>1.65)overlay.classList.add('black');
+   if(t>1.65)overlay.querySelector('canvas').style.opacity=Math.max(0,(2.3-t)/.65);
    return;
   }
   if(!shown){
-   shown=now;overlay.classList.add('black');card.hidden=false;
+   shown=now;text.hidden=false;
    overlay.querySelector('canvas').hidden=true;
   }
   const left=serverTimeLeft?Math.min(3000,serverTimeLeft()):3000-(now-shown);
-  counter.textContent=Math.max(1,Math.ceil(left/1000));
+  const seconds=String(Math.max(1,Math.ceil(left/1000)));
+  if(counter.textContent!==seconds)counter.textContent=seconds;
   if(left<=0){
-   done=now;restore();card.hidden=true;respawn();overlay.classList.add('returning');
+   // Keep the server's recovery deadline. Reveal the restored scene underneath the text.
+   done=now;
+   const filter=view&&getComputedStyle(view).filter;
+   restoreModel();focus?.cancel();
+   text.classList.add('leaving');
+   if(view)animations.push(view.animate([{filter},{filter:'none'}],{duration:420,easing:'ease-out'}));
+   respawn();
   }
  },get returning(){return !!done}};
 }

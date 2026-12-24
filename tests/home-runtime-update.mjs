@@ -58,7 +58,8 @@ prompt.querySelector('[data-back]').onclick();
 assert(!prompt.querySelector('[data-refresh]').closest('section').hidden);
 await prompt.querySelector('[data-refresh]').onclick();assert(refreshed);
 const playDoc=parseHTML('<html><body><div id="lobby"><div class="homeChrome"></div></div></body></html>').document;
-const previousDocument=globalThis.document;
+const previousDocument=globalThis.document,originalWindow=globalThis.window;
+globalThis.window={setInterval,clearInterval};
 globalThis.document=playDoc;
 Object.defineProperty(playDoc,'hidden',{value:true});
 const steps=[];let lobby;
@@ -69,7 +70,7 @@ playDoc.defaultView.HTMLElement.prototype.animate=function(keyframes,options){
  return {finished:Promise.resolve()};
 };
 try{
- lobby={closeMore:HomeExperiment.prototype.closeMore,setPlayChoices:HomeExperiment.prototype.setPlayChoices,close:HomeExperiment.prototype.close,root:playDoc.getElementById('lobby'),active:true,cameraReady:true,camera:new T.PerspectiveCamera(),updateCamera:HomeExperiment.prototype.updateCamera,clearInputs(){},customize(){},dockChat(){},
+ lobby={account:()=>null,closeMore:HomeExperiment.prototype.closeMore,setPlayChoices:HomeExperiment.prototype.setPlayChoices,close:HomeExperiment.prototype.close,root:playDoc.getElementById('lobby'),active:true,cameraReady:true,camera:new T.PerspectiveCamera(),updateCamera:HomeExperiment.prototype.updateCamera,clearInputs(){},customize(){},dockChat(){},
   dockBrand(){},dockWallet(){},restoreCanvas(){
    assert(playDoc.querySelector('.homePlayStage').hidden,'old layers are hidden only after the cover arrives');
    assert.equal(playDoc.querySelector('[data-home-loading] .homeTravelCaption').textContent,'Loading Game…');
@@ -92,13 +93,13 @@ try{
   ['The Zero Gravity',460],['Web Edition',460],['homePlayFrameTop',300],['homePlayFrameBottom',300]
  ]);
  assert.equal(steps.find(([name])=>name==='homePlayFlash')[2][0].opacity,.95);
- assert.deepEqual(steps.filter(([name])=>name).slice(-4).map(([name])=>name),['homePlayFrames','homePlayCover','gameplay','homePlayCover']);
+ assert.deepEqual(steps.filter(([name])=>name).slice(-5).map(([name])=>name),['homePlayFrames','sgTip','homePlayCover','gameplay','homePlayCover']);
  assert(!lobby.active&&!playDoc.querySelector('.homePlayTransition'));
  // Returning from gameplay keeps the departure screen visible until the async Home initialization resolves.
- const previousWindow=globalThis.window;globalThis.window={setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout};
+ const previousWindow=globalThis.window;globalThis.window={setInterval,clearInterval,setTimeout,clearTimeout,requestAnimationFrame:fn=>setTimeout(fn,0),cancelAnimationFrame:clearTimeout};
  try{
   const fade=playDoc.createElement('div');fade.hidden=true;playDoc.body.append(fade);
-  const returning={fade,busy:false};let release,entered=false;
+  const returning={account:()=>null,fade,busy:false};let release,entered=false;
   const pending=HomeExperiment.prototype.transition.call(returning,async()=>{entered=true;await new Promise(resolve=>release=resolve)});
   assert(!fade.hidden&&returning.busy);assert.equal(fade.querySelector('.homeTravelCaption').textContent,'Loading Home Page…');
   while(!entered)await new Promise(resolve=>setTimeout(resolve,1));
@@ -108,6 +109,7 @@ try{
 
 }finally{
  delete playDoc.defaultView.HTMLElement.prototype.animate;
+ if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;
  if(previousDocument===undefined)delete globalThis.document;
  else globalThis.document=previousDocument;
 }

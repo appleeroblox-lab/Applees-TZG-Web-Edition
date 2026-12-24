@@ -41,8 +41,8 @@ export function preloadLoginResources(doc=document,options={}){
  // The same root remains mounted and visible throughout the authentication handoff.
  root.dataset.entry='welcome';root.dataset.resources='loading';
  const methods=root.querySelector('.entryMethods');methods?.setAttribute('inert','');
- const panel=doc.createElement('section');panel.className='loginResourcePanel';panel.setAttribute('aria-label','Resource download');
- panel.innerHTML='<div class="loginResourceStatus" role="status"><strong>Downloading resources…</strong><span class="loginResourceCount">0%</span></div><div class="loginResourceTrack" role="progressbar" aria-label="Resource download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="loginResourceFill"></div></div>';
+ const panel=doc.createElement('section');panel.className='loginResourcePanel';panel.setAttribute('aria-label','Fetching Resources');
+ panel.innerHTML='<div class="loginResourceStatus" role="status"><strong>Fetching Resources…</strong><span class="loginResourceCount">0%</span></div><div class="loginResourceTrack" role="progressbar" aria-label="Fetching Resources" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="loginResourceFill"></div></div>';
  root.append(panel);root.hidden=false;installEntryPresentation(root);
  const status=panel.querySelector('strong'),count=panel.querySelector('.loginResourceCount'),track=panel.querySelector('.loginResourceTrack'),fill=panel.querySelector('.loginResourceFill');
  const ready=downloadResources({...options,onProgress:({downloaded,failed,total})=>{

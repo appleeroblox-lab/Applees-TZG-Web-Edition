@@ -1,3 +1,4 @@
+import {motionIssue} from '../public/singularity-motion.js';
 export const BACKEND_VERSION = 'multiplayer-v6';
 const HOUR=3600000, LEASE=100000, GRACE=45000, MAX_MESSAGE=20000;
 const limits=(value,maximum,fallback)=>Math.max(1,Math.min(maximum,Number.parseInt(value)||fallback));
@@ -84,8 +85,10 @@ async function authenticate(token,env){
   const result=await fetch(new URL('/rest/v1/rpc/tzg_player_profile',env.SUPABASE_URL),{
    method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLIC_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(2500)
   });
-  if(result.ok)profile=await result.json();
- }catch{}
+  if(!result.ok)return null;
+  profile=await result.json();
+  if(!profile||typeof profile!=='object'||Array.isArray(profile))return null;
+ }catch{return null}
  const name=String(profile?.display_name||u.user_metadata?.display_name||u.user_metadata?.full_name||u.user_metadata?.name||'Pilot').replace(/[\p{C}]/gu,'').trim().slice(0,40)||'Pilot';
  let expiry=Date.now()+HOUR;
  try{const payload=token.split('.')[1].replaceAll('-','+').replaceAll('_','/');const exp=JSON.parse(atob(payload)).exp;if(Number.isFinite(exp))expiry=Math.min(exp*1000,expiry)}catch{}
@@ -114,7 +117,7 @@ export default {
 
 export class MultiplayerLobby {
  constructor(ctx,env){
-  this.ctx=ctx;this.env=env;
+  this.ctx=ctx;this.env=env;this.motion=new WeakMap();
   ctx.blockConcurrencyWhile(async()=>{
    const state=await ctx.storage.get('rooms')||[];
    this.lobby=new Lobby(state,env);
@@ -223,6 +226,19 @@ export class MultiplayerLobby {
   const room=this.lobby.rooms.find(room=>room.expires>now&&room.players.some(p=>p.id===id));
   const sender=room?.players.find(p=>p.id===id);
   if(!sender?.connected||sender.last+LEASE<=now||epoch!==room.epoch||!sender.location||sender.location!==packet[1])return;
+  const [sequence,group,pos,q,mode,state,paint]=packet;
+  if(!Number.isSafeInteger(sequence)||sequence<0||!paint||typeof paint!=='object'||Array.isArray(paint))return;
+  const previous=this.motion.get(sender);
+  const issue=motionIssue(previous,{group,pos,q,mode,state},now);
+  if(issue){
+   // A motion outlier is evidence for review only. Never issue strikes from lag.
+   if(!previous?.logged||now-previous.logged>10000){
+    console.warn(JSON.stringify({system:'Singularity',action:'drop',id,issue,now}));
+    this.motion.set(sender,{...previous,logged:now});
+   }
+   return;
+  }
+  this.motion.set(sender,{group,pos,mode,state,time:now,logged:previous?.logged});
   const range=sender.location.startsWith('space:')?30000:1200;
   const distanceTo=anchor=>Math.hypot(...anchor.map((n,i)=>n-packet[2][i]));
   if(!finiteAnchor(sender.anchor)||distanceTo(sender.anchor)>range*1.25)return;

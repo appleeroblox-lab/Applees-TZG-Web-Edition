@@ -9,7 +9,7 @@ export class CloudSave{
  const p=this.pending,result=await this.rpc('tzg_player_save',{p_account:this.userId,p_expected_revision:p.revision,p_mutation:p.mutation,p_state:p.state});
  if(!Number.isSafeInteger(result?.revision)||result.revision<=p.revision)throw Error('Server did not confirm this save.');this.revision=result.revision;this.confirmed=p.signature;this.pending=null;if(result.progress)this.onProgress(result.progress)}
  this.onStatus('Saved to server');
- }catch(e){this.blocked=e.code==='40001'||String(e.message).includes('CLOUD_CONFLICT');this.onStatus(this.blocked?'Save conflict — reload required':'Not saved — connection interrupted');this.onFailure(e,this.blocked);throw e}}
+ }catch(e){this.blocked=e.singularity===true||e.code==='40001'||String(e.message).includes('CLOUD_CONFLICT');this.onStatus(this.blocked?'Save conflict — reload required':'Not saved — connection interrupted');this.onFailure(e,this.blocked);throw e}}
  async serverMutation(name,args,apply){
  if(this.externalRunning)throw Error('An account action is already being confirmed.');
  if(!this.ready||this.blocked)throw Error('Reconnect before confirming this action.');

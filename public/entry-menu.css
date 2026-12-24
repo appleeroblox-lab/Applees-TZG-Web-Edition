@@ -215,3 +215,50 @@ body.referenceHUD #accountGate[data-resources] .entryRelease,#accountGate[data-r
 #accountGate .loginResourceCount{font-size:clamp(11px,2.5vmin,22px);white-space:nowrap}
 #accountGate .loginResourceTrack{height:clamp(4px,.65vmin,7px);background:#ffffff59;border-radius:12px;overflow:hidden;box-shadow:0 1px 5px #0008}
 #accountGate .loginResourceFill{height:100%;width:0;background:#fff;border-radius:inherit;transition:width .18s linear}
+
+/* Keep the original status anchored independently of both edge labels. */
+#boot .bootProgressRow{bottom:max(7%,calc(env(safe-area-inset-bottom) + 30px))!important;overflow:visible!important}
+body.referenceHUD #boot:not(:has(#launchBtn[data-retry=true])) #bootStatus,#boot:not(:has(#launchBtn[data-retry=true])) #bootStatus{
+ bottom:calc(max(7%,env(safe-area-inset-bottom) + 30px) + 2.4vmin)!important;
+ left:32%!important;width:36%!important;transform:none!important;text-align:center;font-size:clamp(11px,min(3.5vmin,1.85vw),32px)!important}
+#boot .sgPanel{position:absolute;inset:0;pointer-events:none;color:white;font-family:'Fredoka One',sans-serif;font-size:clamp(10px,min(3.5vmin,1.64vw),30px);line-height:1.2;text-shadow:none}
+.sgPercent,.sgScan{position:absolute;bottom:2.4vmin;display:flex;align-items:center}
+.sgPercent{left:0}.sgScan{right:0;gap:.4em;max-width:30%;text-align:right}
+.sgScan img{height:1em!important;width:1em!important;flex:none;object-fit:contain;filter:none;background:none}
+.sgTip{position:absolute;top:calc(100% + .8vmin + 6px);width:100%;text-align:center;font-size:max(10px,.76em);line-height:1.35}
+#boot:has(#launchBtn[data-retry=true]) .sgPanel{display:none}
+@media(max-width:620px){
+ #boot .bootProgressRow{bottom:max(54px,env(safe-area-inset-bottom) + 44px)!important}
+ body.referenceHUD #boot:not(:has(#launchBtn[data-retry=true])) #bootStatus,#boot:not(:has(#launchBtn[data-retry=true])) #bootStatus{bottom:calc(max(54px,env(safe-area-inset-bottom) + 44px) + 2.4vmin)!important;left:35%!important;width:30%!important}
+ .sgScan{max-width:32%}
+}
+/* Singularity follows the new multiplayer lobby frame and controls. */
+body.referenceHUD dialog.sgWarning[open]{
+ position:fixed!important;inset:0!important;margin:auto!important;display:flex;flex-direction:column;gap:9px;
+ width:min(calc(500px * var(--party-menu-scale,.85)),100vw - 24px)!important;height:fit-content!important;
+ max-height:calc(100dvh - 16px)!important;overflow:auto;padding:8px!important;box-sizing:border-box;
+ border:2px solid #00aaff!important;border-radius:10px!important;background:rgba(0,12,20,.88)!important;
+ box-shadow:0 0 48px #00aaff33;color:white;text-align:center;visibility:visible!important;
+ font:16px/1.3 'Fredoka One',sans-serif;text-shadow:none
+}
+.sgWarning::backdrop{background:#0008}
+.sgWarning .sgHead{display:flex;align-items:center;gap:9px;padding:6px 8px;background:#086994;
+ border:1px solid #00aaff;border-radius:4px;font-size:clamp(16px,4vw,19px)}
+.sgWarning .sgHead img{width:32px;height:32px;padding:3px;border:1px solid #00aaff;border-radius:20%;background:#00609099}
+body.referenceHUD .sgWarning button.sgX{margin-left:auto;min-width:0;min-height:0;width:30px;height:30px;
+ padding:0;border:1px solid red!important;border-radius:4px;box-shadow:none;
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important}
+.sgWarning .sgReason{isolation:isolate;position:relative;border:1px solid #ffffffad;border-radius:5px;padding:19px 10px}
+.sgWarning .sgReason::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.18;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y}
+.sgWarning .sgReason strong{font:400 22px/1.3 'Fredoka One',sans-serif;color:#ffd175}
+.sgWarning .sgReason p{margin:13px 0 0;color:white;font:inherit;overflow-wrap:anywhere}
+.sgMarks{display:flex;justify-content:center;gap:5px;margin-top:7px}
+.sgMarks>*{width:32px;height:5px;border-radius:4px;background:#ffffff40}
+.sgMarks b{background:#ffd175}
+body.referenceHUD .sgWarning button.sgAction{width:55%;min-height:32px;padding-block:0;align-self:center;color:white;
+ font:inherit;border-radius:4px;border:1px solid #00aaff!important;background:#005d8b!important;
+ box-shadow:inset 0 0 0 2px #ffffff26;text-shadow:0 1px 1px #0008}
+.sgWarning button:enabled:hover{filter:brightness(1.25)}
+.sgWarning button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-height:340px){.sgWarning .sgReason{padding:7px}.sgWarning .sgReason p{margin-top:6px}}

@@ -1,6 +1,9 @@
 {
   "version": 324,
   "files": [
+    "singularity.js",
+    "singularity-motion.js",
+    "images/singularity.png",
     "multiplayer.css",
     "multiplayer-network.js",
     "multiplayer.js",

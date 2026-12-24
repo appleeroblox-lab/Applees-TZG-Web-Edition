@@ -1,3 +1,4 @@
+import {motionIssue} from './singularity-motion.js';
 import {isPaintHex,paintGradient} from './paint-gradient.js';
 export const SPACE_RANGE=30000;
 export const SURFACE_RANGE=1200;
@@ -251,6 +252,8 @@ export class MultiplayerNetwork {
    const pose=readPose(packet),local=this.local;
    if(!pose||!local||pose.group!==local.group||distance(pose.pos,local.pos)>locationRange(local.group))return;
    if(peer.pose&&pose.sequence<=peer.pose.sequence)return;
+   if(motionIssue(peer.motion,pose,now))return;
+   peer.motion={group:pose.group,mode:pose.mode,state:pose.state,pos:pose.pos,time:now};
    const threshold=pose.group.startsWith('space:')?50000:500;
    if(peer.pose&&now-peer.seen<450&&distance(peer.pose.pos,pose.pos)>threshold&&pose.state!=='warp')return;
    const gap=now-peer.seen;

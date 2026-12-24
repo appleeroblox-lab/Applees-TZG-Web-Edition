@@ -1,5 +1,5 @@
 import {motionIssue} from '../public/singularity-motion.js';
-export const BACKEND_VERSION = 'multiplayer-v7';
+export const BACKEND_VERSION = 'multiplayer-v8';
 const HOUR=3600000, LEASE=100000, GRACE=45000, MAX_MESSAGE=20000;
 const limits=(value,maximum,fallback)=>Math.max(1,Math.min(maximum,Number.parseInt(value)||fallback));
 const short=(value,max)=>typeof value==='string'&&value.length>0&&value.length<=max;
@@ -19,16 +19,21 @@ function visibleLoss(player,viewer){
  return {id,hidden:true};
 }
 
-async function developerAllowed(env,token){
- if(!short(token,8192)||!env.SUPABASE_PUBLIC_KEY||!env.SUPABASE_URL)return false;
+async function developerDenial(env,token){
+ if(!short(token,8192))return 'Sign in to Developer Options again.';
+ if(!env.SUPABASE_PUBLIC_KEY||!env.SUPABASE_URL)return 'Developer verification is unavailable.';
  try{
   const response=await fetch(new URL('/rest/v1/rpc/tzg_debug_authorize',env.SUPABASE_URL),{
-   method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),
+   // Workers supports manual redirects. Never forward the developer token to a redirect.
+   method:'POST',redirect:'manual',signal:AbortSignal.timeout(5000),
    headers:{apikey:env.SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},
    body:JSON.stringify({p_command:null})
   });
-  return response.ok&&(await response.json())?.authorized===true;
- }catch{return false}
+  if(response.status===401)return 'Developer session expired. Sign in again.';
+  if(response.status===403)return 'Developer permission required.';
+  if(!response.ok)return 'Developer verification is unavailable.';
+  return (await response.json())?.authorized===true?null:'Developer permission required.';
+ }catch{return 'Could not reach developer verification. Try again.'}
 }
 
 export class Lobby {
@@ -217,21 +222,25 @@ export class MultiplayerLobby {
   const p=room?.players.find(p=>p.id===a.id);
   try{
    if(m.type==='destroy-ship'){
-    const deny=()=>this.send(ws,{type:'notice',message:'Ship test declined. Check developer access and ship location.'});
-    if(!p?.connected||p.loss||p.last+LEASE<=now||m.room!==room.id||m.epoch!==room.epoch||
-       m.group!==p.location||!/^(body|space):.+/.test(p.location)||
-       !near(m.pos,p.anchor,rangeFor(p.location)*1.25)||!Array.isArray(m.q)||m.q.length!==4||
-       !m.q.every(Number.isFinite)||Math.abs(Math.hypot(...m.q)-1)>.04||
-       (a.lastTest&&now-a.lastTest<3000))return deny();
+    const deny=reason=>this.send(ws,{type:'notice',message:'Ship test declined. '+reason});
+    if(!p?.connected||p.last+LEASE<=now)return deny('Reconnect to the multiplayer server.');
+    if(p.loss)return deny('Your ship is already respawning.');
+    if(m.room!==room.id||m.epoch!==room.epoch)return deny('Server changed. Retry once connected.');
+    if(m.group!==p.location||!/^(body|space):.+/.test(p.location)||
+       !near(m.pos,p.anchor,rangeFor(p.location)*1.25))return deny('Ship location is still syncing. Retry after travel.');
+    if(!Array.isArray(m.q)||m.q.length!==4||!m.q.every(Number.isFinite)||
+       Math.abs(Math.hypot(...m.q)-1)>.04)return deny('Ship orientation is invalid.');
+    if(a.lastTest&&now-a.lastTest<3000)return deny('Wait three seconds between tests.');
     const recent=this.motion.get(p);
-    if(recent&&recent.group===p.location&&now-recent.time<1500&&recent.mode!=='ship')return deny();
+    if(recent&&recent.group===p.location&&now-recent.time<1500&&recent.mode!=='ship')return deny('Board your ship first.');
     a.lastTest=now;ws.serializeAttachment(a);
     // Only the authenticated socket's own ship is eligible. Never retain the developer credential.
-    if(!await developerAllowed(this.env,m.developer))return deny();
+    const denial=await developerDenial(this.env,m.developer);
+    if(denial)return deny(denial);
     const at=Date.now();
     if(!this.lobby.rooms.includes(room)||!room.players.includes(p)||!p.connected||p.loss||
        ws.readyState!==1||room.epoch!==m.epoch||p.location!==m.group||room.expires<=at||
-       a.authUntil<=at||p.last+LEASE<=at||!near(m.pos,p.anchor,rangeFor(p.location)*1.25))return deny();
+       a.authUntil<=at||p.last+LEASE<=at||!near(m.pos,p.anchor,rangeFor(p.location)*1.25))return deny('Your session or ship position changed. Retry when stationary.');
     p.loss={id:crypto.randomUUID(),at,respawnAt:at+RESPAWN_MS,reason:'Developer Test',
      pos:m.pos,q:m.q,parked:m.parked===true,ready:false};
     this.motion.delete(p);

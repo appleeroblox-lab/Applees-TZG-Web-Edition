@@ -5,8 +5,10 @@ const originalTime=Date.now,originalFetch=globalThis.fetch;
 let now=originalTime(),alarm,boot,allowed=false;
 Date.now=()=>now;
 globalThis.fetch=async (url,options)=>{
+ if(options.redirect!=='manual')throw TypeError('Unsupported Workers redirect mode');
  assert.equal(url.pathname,'/rest/v1/rpc/tzg_debug_authorize');
  assert.equal(options.headers.Authorization,'Bearer test-only');
+ if(allowed==='redirect')return new Response(null,{status:307,headers:{Location:'https://example.invalid/unexpected'}});
  return Response.json({authorized:allowed});
 };
 const sockets=['pilot','observer','far'].map(id=>({
@@ -29,6 +31,10 @@ try{
  for(const i of [0,1,2])await send(i,{type:'presence',location:'body:Mars',anchor:[i===2?5000:0,0,0]});
  const request={type:'destroy-ship',room,epoch:state().room.epoch,group:'body:Mars',pos:[0,4,0],q:[0,0,0,1],developer:'test-only',to:'observer'};
  await send(0,request);assert(!pilot().loss);
+ assert.match(sockets[0].messages.at(-1).message,/permission required/);
+ now+=3100;allowed='redirect';
+ await send(0,request);assert(!pilot().loss);
+ assert.match(sockets[0].messages.at(-1).message,/verification is unavailable/);
  now+=3100;allowed=true;
  await send(0,{...request,epoch:99});assert(!pilot().loss);
  await send(0,request);

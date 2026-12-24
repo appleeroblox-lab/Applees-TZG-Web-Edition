@@ -333,7 +333,7 @@ body.homeExperimentOpen:has(#homeExperiment.homePlayLeaving) #runtimeVersions {t
 #homeExperiment.homeIsCustomizing .homeFunds,#homeExperiment.homePlayLeaving .homeFunds{transform:translate(-50%,-150%);opacity:0}
 #homeExperiment .homeFunds .homeProgress{width:100%;margin-top:4px}
 
-#homeExperiment .homeQuick [data-home="achievementsBtn"] img,#homeExperiment .homeQuick [data-home="dailyRewardsOpen"] img{filter:brightness(0) invert(1)}
+#homeExperiment .homeQuick :is([data-home="achievementsBtn"],[data-home="dailyRewardsOpen"]) img{filter:none!important;mix-blend-mode:normal!important}
 body.referenceHUD #utilityMenu{top:var(--home-more-top,58px)!important;right:var(--home-more-right,14px)!important;bottom:auto!important;transform:none!important;max-height:calc(100dvh - var(--home-more-top,58px) - 12px)!important}
 @media(max-height:550px){#homeExperiment .homeFunds{top:8px;width:min(225px,28vw)}}
 @media(max-width:740px){#homeExperiment .homeFunds{width:25vw}#homeExperiment .homeQuick{gap:3px}#homeExperiment .homeBalance{gap:2px;padding-inline:3px}#homeExperiment .homeBalance strong{font-size:11px}#homeExperiment .homeBalance .currencyIcon{width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important}#homeExperiment .homeProgress{gap:2px;padding-inline:3px}}
@@ -378,3 +378,88 @@ body.referenceHUD #gameTop#gameTop :is(.topLeftActions,nav)>button[hidden]:not(#
 .homeTravelCaption{position:absolute;bottom:calc(max(4%,env(safe-area-inset-bottom)) + 3.6vmin);left:0;width:100%;font-size:clamp(16px,3.5vmin,32px)}
 .homeTravelTrack{position:absolute;bottom:max(4%,env(safe-area-inset-bottom));left:4%;width:92%;height:clamp(3px,.52vmin,6px);background:#ffffff59;border-radius:10px;overflow:hidden;box-shadow:0 1px 5px #0008}
 .homeTravelTrack i{display:block;width:100%;height:100%;background:white;border-radius:inherit;transform:scaleX(0);transform-origin:left center}
+
+/* Lobby colours only. Keep existing metrics, icon assets and scene intact. */
+body.referenceHUD.homeExperimentOpen #homeExperiment :is(.homeQuickIcon,#chatToggle,.homeLinks button,.homeIdentity,.homeBottom button,.homeCustomChoices button,.homePlayChoices button,.homeCustomBack,.homeCustomColor,.homeCustomActions button,.homePartList button):enabled,
+body.referenceHUD.homeExperimentOpen #homeExperiment #homeMoreMenu>button:enabled,
+body.referenceHUD.homeExperimentOpen #globalChat #chatPanel :is(.chatHead,#chatForm) button:enabled {
+ background-image:none!important;
+ background-color:#056895!important;
+ border-color:#00aaff!important;
+ box-shadow:inset 0 2px #ffffff26,inset 0 -3px #002d5055,0 2px 5px #001a3044!important;
+}
+body.referenceHUD.homeExperimentOpen #homeExperiment :is(.homeParts,.homeCustomization,.homeColorPicker),
+body.referenceHUD.homeExperimentOpen #globalChat #chatPanel {
+ background-image:none!important;
+ background-color:rgba(0,16,29,var(--chat-bg-opacity,.88))!important;
+ border-color:#00aaff!important;
+ box-shadow:inset 0 1px #80dfff44,0 5px 18px #00152a66!important;
+}
+body.referenceHUD.homeExperimentOpen #homeExperiment :is(.homeParts,.homeCustomization,.homeColorPicker){
+ background-color:rgba(0,16,29,.88)!important;
+}
+body.referenceHUD.homeExperimentOpen #homeExperiment :is(.homeCustomActions .homeSave,.homePartList button[aria-pressed=true]):enabled:not(#brand),
+body.referenceHUD.homeExperimentOpen #globalChat #chatPanel #chatForm #chatSend:enabled {
+ background-image:none!important;
+ background-color:#007856!important;
+ border-color:#1aff88!important;
+}
+body.referenceHUD.homeExperimentOpen #homeExperiment :is(.homeCustomClose,.homePlayChoices .homeModeBack):enabled:not(#brand),
+body.referenceHUD.homeExperimentOpen #helpDialog .dialogHead button[data-close],
+body.referenceHUD.homeExperimentOpen #globalChat #chatPanel .chatHead #chatClose:enabled {
+ background:rgba(255,0,0,.4) url('./icons/close.svg') center/76% no-repeat!important;
+ border:1px solid red!important;
+ border-radius:10%!important;
+ box-shadow:none!important;
+ color:transparent!important;
+ -webkit-text-fill-color:transparent;
+ text-shadow:none!important;
+}
+
+body.referenceHUD.homeExperimentOpen #homeExperiment #homeMoreMenu{
+ background:rgba(0,16,29,.93)!important;
+ border-color:#00aaff!important;
+ box-shadow:inset 0 1px #80dfff44,0 5px 18px #00152a66!important;
+ scrollbar-color:#0878ac #001727;
+}
+body.referenceHUD.homeExperimentOpen #homeExperiment #homeMoreMenu>button:enabled:is(:hover,:focus-visible){
+ background-color:#0983b7!important;
+ border-color:#85e1ff!important;
+}
+
+/* Home Explorer Guide follows the Rules dialog, retaining the existing guide and controls. */
+body.referenceHUD.homeExperimentOpen #helpDialog[open]{
+ position:fixed!important;inset:0!important;margin:auto!important;isolation:isolate;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ width:min(560px,94vw)!important;height:min(530px,90dvh)!important;max-height:90dvh!important;
+ padding:9px!important;gap:10px!important;overflow:hidden!important;
+ border:2px solid #00aaff!important;border-radius:10px!important;background:#000c14ef!important;
+ box-shadow:0 0 44px #00aaff38!important;color:white!important;font:15px/1.35 'Fredoka One',sans-serif!important;
+}
+body.homeExperimentOpen #helpDialog[open]::before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.15;
+}
+body.referenceHUD.homeExperimentOpen #helpDialog .dialogHead{
+ display:flex!important;flex:none;align-items:center;justify-content:space-between;
+ min-height:46px;box-sizing:border-box;background:#086994!important;border:1px solid #00aaff;
+ border-radius:5px;padding:5px 7px 5px 12px!important;margin:0!important;
+}
+body.referenceHUD.homeExperimentOpen #helpDialog .dialogHead h2{
+ font:400 19px/1.25 'Fredoka One',sans-serif!important;color:white!important;margin:0!important;
+}
+body.referenceHUD.homeExperimentOpen #helpDialog .dialogHead button[data-close]{
+ width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;padding:0!important;
+}
+body.referenceHUD.homeExperimentOpen #helpDialog .helpGuide{
+ display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ scrollbar-gutter:stable;border:1px solid #ffffff80;border-radius:5px;padding:12px;background:#00121aa6;
+}
+body.homeExperimentOpen #helpDialog .helpGuide section{margin-bottom:18px;border:0;padding:0}
+body.homeExperimentOpen #helpDialog .helpGuide h3{color:#8ae1ff;font-size:16px;margin:0 0 5px}
+body.homeExperimentOpen #helpDialog .helpGuide :is(p,li,dt,dd){font-size:14px;line-height:1.5;color:#e1f4ff}
+body.referenceHUD.homeExperimentOpen #helpDialog #startBtn{
+ align-self:flex-end;flex:none;box-sizing:border-box;font:400 15px/1.35 'Fredoka One',sans-serif!important;
+ background:#005d8b!important;border:1px solid #1aff66!important;border-radius:5px!important;color:white!important;
+ padding:7px 12px!important;min-height:38px!important;box-shadow:inset 0 0 0 2px #ffffff22!important;margin:0!important;
+}

@@ -1,4 +1,5 @@
-v0.0.324
-- New Terrains is now the standard world in single-player and multiplayer. No experiment setting is required.
-- Explore redesigned bases, caves and islands with friends. Swim in blue oceans on Earth, teal water on Proto Mars and golden methane lakes on Titan.
-- Removed the old terrain option and the multiplayer join restriction.
+v0.0.325
+- Home, account, friends, party and settings menus now share the Multiplayer look. Credits and the update notice have clearer headers.
+- The Universe Map, Planet Map and flight controls use clearer buttons. Equipped items have matching highlights in Inventory and the hotbar.
+- Chat has refreshed emoji and GIF pickers, image controls and a redesigned announcement inbox.
+- Screenshot and recording options are easier to read. Debug panels now follow the pointer directly while dragging.

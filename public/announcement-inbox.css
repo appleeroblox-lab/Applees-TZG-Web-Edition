@@ -110,3 +110,41 @@ body.referenceHUD #gameTop nav #announcementInboxBtn[hidden],
 #debugAnnouncementManagement textarea { box-sizing: border-box; width: 100%; resize: vertical; font: inherit; }
 #debugAnnouncementManagement [hidden] { display: none !important; }
 #debugAnnouncementManagement form[aria-busy=true] { pointer-events: none; }
+
+/* Keep each pane independently scrollable, including long translations. */
+body.referenceHUD #announcementInboxDialog[open]{
+ isolation:isolate;background:#000c14f5!important;border:2px solid #00aaff!important;
+ border-radius:12px!important;box-shadow:0 0 44px #00aaff38!important;
+}
+#announcementInboxDialog[open]::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18;
+}
+body.referenceHUD #announcementInboxDialog[open]>.dialogHead{
+ background:#086994!important;border-color:#00aaff!important;
+}
+body.referenceHUD #announcementInboxDialog[open]>.dialogHead button{
+ flex:0 0 32px!important;box-sizing:border-box!important;
+ width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;
+ border:1px solid red!important;border-radius:4px!important;box-shadow:none!important;color:transparent!important;
+}
+#announcementInboxDialog .dialogHead button svg{visibility:hidden}
+#announcementInboxDialog :is(.inboxList,.inboxDetail){
+ min-width:0;background:#001a2caa;border-color:#3388b5;border-radius:7px;scrollbar-color:#168abd #001625;
+}
+body.referenceHUD #announcementInboxDialog .inboxList button.inboxEntry{
+ background:#04334de6!important;border:1px solid #248ac0!important;border-radius:6px!important;
+ min-height:36px;box-shadow:none!important;text-align:left!important;
+}
+body.referenceHUD #announcementInboxDialog .inboxList button.inboxEntry[aria-pressed=true]{
+ background:#086994!important;border-color:#85eaff!important;
+}
+#announcementInboxDialog .inboxDetail h3{background:#075780;color:white}
+#announcementInboxDialog .inboxDetail h4{color:#8ae1ff}
+#announcementInboxDialog .inboxRewards span{background:#053855;box-shadow:inset 0 0 0 1px #3388b5}
+body.referenceHUD #announcementInboxDialog .inboxDetail .inboxClaim{
+ background:#005d8b!important;border:1px solid #1aff66!important;border-radius:6px!important;
+}
+body.referenceHUD #announcementInboxDialog .inboxDetail .inboxClaim:disabled{border-color:#3388b5!important}
+#announcementInboxDialog .inboxFooter{background:#001829db;border-color:#008bc9}

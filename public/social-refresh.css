@@ -42,3 +42,581 @@ body.guestMode #chatAttach,body.guestMode #chatAttachment,body.guestMode .emojiP
   #connectionWarning .connectionError{padding:9px}
   #connectionWarning button{padding:10px}
 }
+
+/* Account pages and their nested dialogs share the lobby artwork. Keep the
+   original navigation, scrolling, input sizing and icon assets intact. */
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu,dialog.accountActionModal,dialog.birthdayConfirmation){
+ --account-blue:#00aaff;
+ --account-button:linear-gradient(#086e9e,#005583);
+ --account-highlight:inset 0 2px #ffffff24,inset 0 -2px #00243b55;
+ isolation:isolate;background:#000c14f5!important;
+ border-color:var(--account-blue)!important;
+ box-shadow:0 0 44px #00aaff38!important;
+ color:white;
+ scrollbar-color:#168abd #001625;
+}
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu,dialog.accountActionModal,dialog.birthdayConfirmation)::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top / 100% auto repeat-y;
+ opacity:.18;
+}
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu)>.dialogHead{
+ background:#086994!important;border-color:var(--account-blue)!important;
+ box-shadow:inset 0 -1px var(--account-blue);
+}
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu)>.dialogHead>button{
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;
+ color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;
+ border-color:red!important;border-radius:10%!important;box-shadow:inset 0 0 0 1px red!important;
+}
+body.referenceHUD #accountDialog :is(#accountPageTabs,.accountPageFooter){
+ background:#001828a8!important;border-color:#008bc9!important;
+}
+body.referenceHUD #accountDialog #accountPageBody{scrollbar-color:#168abd #001625}
+body.referenceHUD #accountDialog :is(.accountInfoRow,.accountJoinedCard),
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu,dialog.accountActionModal,dialog.birthdayConfirmation) :is(input:not([type=file]),textarea,select,.accountSessionRow){
+ background-color:#001a2cde!important;border-color:#3388b5!important;color:#f1fbff!important;
+}
+body.referenceHUD #accountDialog .accountPage :is(h3,dt){color:#8ae1ff!important}
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu,dialog.accountActionModal,dialog.birthdayConfirmation)
+ :is(#accountPageTabs button,.accountActionRow,.accountPageFooter button,.accountManageActions button,.accountPictureTools button,.bannerTools button,.accountInfoRow button:not([role=switch]),.accountEmailActions button,.accountActionButtons button,.gameSelectTrigger,button[type=submit],#accountSaveData){
+ background:var(--account-button)!important;border-color:var(--account-blue)!important;
+ box-shadow:var(--account-highlight)!important;color:white!important;
+}
+body.referenceHUD #accountDialog #accountPageTabs button[aria-pressed=false]{
+ background:#04334dd9!important;border-color:#16648a!important;box-shadow:none!important;
+}
+body.referenceHUD #accountDialog #accountPageTabs button[aria-pressed=true]{
+ background:linear-gradient(#098ac4,#00669d)!important;border-color:#85eaff!important;
+ box-shadow:inset 3px 0 #84efff,inset 0 2px #ffffff26!important;
+}
+body.referenceHUD #accountDialog :is(#accountDisplaySave,#accountSaveData):enabled{
+ border-color:#1aff66!important;
+}
+body.referenceHUD #accountDialog #accountSettings :is(#accountLogout,#accountDelete,#accountDeactivate){
+ background:#681e34d9!important;border-color:#ff647c!important;color:white!important;
+}
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu,dialog.accountActionModal,dialog.birthdayConfirmation) :is(button,input,textarea,select):focus-visible{
+ outline:2px solid #85eaff;outline-offset:1px;
+}
+@media(hover:hover){
+ body.referenceHUD #accountDialog :is(.accountActionRow,#accountPageTabs button,.accountPageFooter button):enabled:hover{
+  border-color:#a7edff!important;box-shadow:inset 0 0 0 1px #a7edff70!important;
+ }
+}
+
+/* Keep the profile cover behind the avatar and identity, even without a saved photo. */
+body.referenceHUD #accountDialog #accountPage-profile .profileBannerHeader{
+ background:linear-gradient(120deg,#0b3769,#12668c 55%,#16315d);
+ box-shadow:inset 0 0 0 1px #50c8ff99;
+}
+body.referenceHUD #accountDialog #accountPage-profile .profileBannerCover::after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,#00132680,transparent 80%);
+}
+body.referenceHUD #accountDialog #accountSettings #accountLogout{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;line-height:1.2!important;padding-block:0!important;padding-inline:9px!important;
+}
+body.referenceHUD :is(#accountDialog,dialog.accountSubmenu)>.dialogHead>button{
+ box-sizing:border-box!important;flex:0 0 32px!important;
+ width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+ max-width:32px!important;max-height:32px!important;padding:0!important;margin:0!important;
+}
+body.referenceHUD dialog.accountSubmenu{--account-inset:14px;padding:var(--account-inset)!important}
+body.referenceHUD dialog.accountSubmenu>.dialogHead{
+ box-sizing:border-box!important;width:auto!important;max-width:none!important;
+ margin:calc(-1 * var(--account-inset)) calc(-1 * var(--account-inset)) 12px!important;
+ padding:7px 9px 7px var(--account-inset)!important;
+ align-items:center!important;justify-content:space-between!important;
+}
+
+/* Draw the stroke above the cover photo, without changing the banner bounds. */
+body.referenceHUD :is(#accountDialog #accountPage-profile,#chatPlayerProfile.sharedPlayerProfile) .profileBannerHeader{
+ outline:2px solid #48caff;outline-offset:-2px;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile{
+ --viewer-pad:10px;
+ isolation:isolate;background:#000c14f5!important;border-color:#00aaff!important;
+ border-radius:12px!important;box-shadow:0 0 44px #00aaff38!important;
+ scrollbar-color:#168abd #001625;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile>.chatHead{
+ margin:calc(-1 * var(--viewer-pad)) calc(-1 * var(--viewer-pad)) 10px;
+ padding:5px var(--viewer-pad);background:#086994!important;
+ box-shadow:inset 0 -2px #00aaff;align-items:center;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile #chatProfileClose{
+ box-sizing:border-box!important;flex:0 0 32px!important;
+ width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+ max-width:32px!important;max-height:32px!important;margin:0!important;padding:0!important;
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;
+ color:transparent!important;text-shadow:none!important;border:1px solid red!important;
+ border-radius:4px!important;box-shadow:none!important;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileBannerHeader{
+ background:linear-gradient(120deg,#0b3769,#12668c 55%,#16315d);
+ border-color:transparent;border-radius:10px;box-shadow:none;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileBannerCover::after{
+ content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0013268a,transparent 80%);pointer-events:none;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile :is(.profileInfoCard,.profileJoinedCard){
+ background:#001a2cdb!important;border-color:#3388b5!important;border-radius:8px;box-shadow:none!important;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile :is(.profileInfoCard dt,.profileJoinedCard small){color:#8ae1ff!important}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileActions button{
+ background:linear-gradient(#086e9e,#005583)!important;border-color:#00aaff!important;
+ border-radius:7px!important;box-shadow:inset 0 2px #ffffff24,inset 0 -2px #00243b55!important;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileActions button:has([data-icon="\2298"]){
+ background:#681e34d9!important;border-color:#ff647c!important;
+}
+@media(max-width:600px),(max-height:550px){
+ body.referenceHUD #chatPlayerProfile.sharedPlayerProfile{max-height:min(520px,calc(100dvh - 20px))!important}
+}
+/* The shared profile has four fields, including Last Seen. */
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile dl.profileInfoCards{
+ grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileInfoCard :is(dt,dd){
+ color:#eaf8ff;line-height:1.3;
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileInfoCard{gap:7px}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileCardIcon{font-size:21px}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileInfoCard:nth-child(2){grid-area:auto}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileActions:has(>button:nth-child(3)) button{
+ gap:4px;padding-inline:3px;font-size:clamp(12px,3.5vw,15px);
+}
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileActions:has(>button:nth-child(3)) .profileActionIcon{font-size:17px}
+
+/* Shared lobby treatment for cargo, Party & Friends, and room details. */
+body.referenceHUD :is(#inventoryDialog.cargoDialog,#friendsPanel,dialog.partyDetailsMenu){
+ --social-edge:#00aaff;
+ --social-control:linear-gradient(#086e9e,#005583);
+ --social-surface:#001a2ccb;
+ isolation:isolate;background:#000c14f5!important;border-color:var(--social-edge)!important;
+ border-radius:12px!important;box-shadow:0 0 44px #00aaff38!important;
+ scrollbar-color:#168abd #001625;
+}
+body.referenceHUD :is(#inventoryDialog.cargoDialog,#friendsPanel,dialog.partyDetailsMenu)::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18;
+}
+body.referenceHUD :is(#inventoryDialog.cargoDialog,#friendsPanel,dialog.partyDetailsMenu)>.dialogHead{
+ background:#086994!important;border-color:var(--social-edge)!important;
+ box-shadow:inset 0 -1px var(--social-edge);align-items:center;
+}
+body.referenceHUD :is(#inventoryDialog.cargoDialog,#friendsPanel,dialog.partyDetailsMenu)>.dialogHead>button:is(#friendsClose,[aria-label]){
+ box-sizing:border-box!important;flex:0 0 32px!important;width:32px!important;height:32px!important;
+ min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;
+ margin:0!important;padding:0!important;box-shadow:none!important;
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;
+ color:transparent!important;text-shadow:none!important;border:1px solid red!important;border-radius:4px!important;
+}
+body.referenceHUD #inventoryDialog #closeInventory img{visibility:hidden}
+/* Shared slot faces retain the original thumbnail and label geometry. */
+body.referenceHUD #inventoryDialog #inventoryGrid .itemCard,
+body.referenceHUD #gearBar #hotbar button.hotbarSlot{
+ background:linear-gradient(180deg,#094065ee,#012139f5)!important;
+ border-color:#259ace!important;border-radius:6px!important;
+ box-shadow:inset 0 1px #a1eaff30,inset 0 -2px #00192e66!important;
+}
+body.referenceHUD #inventoryDialog #inventoryGrid .itemCard .itemEquip{
+ background:transparent!important;box-shadow:none!important;
+}
+body.referenceHUD #inventoryDialog #inventoryGrid .itemCard:is(.selected,.equipped),
+body.referenceHUD #gearBar #hotbar button.hotbarSlot[aria-pressed=true]{
+ background:linear-gradient(#07648c,#024e62)!important;
+ border-color:#65ffcd!important;outline-color:#65ffcd!important;
+ box-shadow:inset 0 -3px #65ffcd!important;
+}
+body.referenceHUD #inventoryGrid .itemEquip .stackQty{
+ color:#fff!important;background:#002237ed;border-radius:4px;
+ box-shadow:0 0 0 3px #002237ed;text-shadow:none!important;
+}
+body.referenceHUD #gearBar #hotbar kbd{color:#aeedff!important;text-shadow:0 1px 2px #001421}
+body.referenceHUD #gearBar #hotbar small{color:white!important;text-shadow:0 1px 2px #001421}
+body.referenceHUD #inventoryDialog #inventorySearch,
+body.referenceHUD #friendsPanel :is(#friendSearch input,#friendSearch select,.newGroupForm input,.friendCompose textarea),
+body.referenceHUD #friendsPanel #friendsBody :is(.roomRail,.chatPrompt,.friendMessages),
+body.referenceHUD dialog.partyDetailsMenu :is(input,textarea){
+ background:var(--social-surface)!important;border-color:#3388b5!important;color:#f1fbff!important;
+}
+body.referenceHUD #friendsPanel #friendsTabs{
+ background:#00182899!important;border-color:#008bc9!important;
+}
+body.referenceHUD #friendsPanel #friendsTabs button{
+ background:#04334dd9!important;border-color:#16648a!important;box-shadow:none!important;
+}
+body.referenceHUD #friendsPanel #friendsTabs button[aria-pressed=true]{
+ background:linear-gradient(#098ac4,#00669d)!important;border-color:#85eaff!important;
+ box-shadow:inset 0 -2px #84efff,inset 0 2px #ffffff26!important;
+}
+body.referenceHUD #friendsPanel :is(#friendSearch button,.friendCard button,.roomRail>button,.newGroupForm button,.conversationTools button),
+body.referenceHUD .partyDetailsMenu :is(.friendCard,.roomInfoHead) button{
+ background:var(--social-control)!important;border-color:var(--social-edge)!important;
+ box-shadow:inset 0 2px #ffffff24!important;
+}
+body.referenceHUD #friendsPanel #friendsBody .conversationCard>button{
+ background:#04334de6!important;box-shadow:inset 0 0 0 1px #16648a!important;
+}
+body.referenceHUD #friendsPanel #friendsBody .conversationCard>button:is(:hover,:focus-visible,[aria-pressed=true]){
+ background:#085b83!important;box-shadow:inset 0 0 0 1px #85eaff!important;
+}
+body.referenceHUD :is(#friendsPanel,dialog.partyDetailsMenu) .friendCard{
+ border-color:#3388b5!important;background:#001a2c99;border-radius:7px;
+}
+body.referenceHUD #friendsPanel #friendsBody :is(h3,.chatPrompt strong),
+body.referenceHUD dialog.partyDetailsMenu :is(h3,h4){color:#8ae1ff!important}
+body.referenceHUD #inventoryDialog.cargoDialog>.dialogHead{
+ margin:-14px -14px 6px!important;padding:7px 14px!important;
+ box-sizing:border-box;width:auto!important;height:auto!important;
+}
+body.referenceHUD #friendsPanel>.dialogHead{padding-block:2px!important}
+body.referenceHUD #inventoryDialog #inventoryGrid .itemCard.equipped{
+ outline-offset:-2px;
+}
+body.referenceHUD.homeExperimentOpen #inventoryDialog.cargoDialog #inventoryGrid .itemEquip>strong{
+ font-size:clamp(9px,1.3vw,10px);text-wrap:balance;
+}
+@media(max-height:550px){
+ body.referenceHUD #inventoryDialog.cargoDialog>.dialogHead{margin:-9px -12px 5px!important;padding:5px 12px!important}
+}
+
+/* Shared popup surfaces. Keep each dialog's own sizing, scroll and motion rules. */
+body.referenceHUD :is(#mapDialog #selection,#utilityMenu,#chatReportPanel,#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,
+ #warpConfirmDialog,dialog#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,
+ .gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,
+ .birthdayConfirmation,.gifGallery,.emojiPicker,.messageActionPopup,.homeColorPicker){
+ background:linear-gradient(#001728e0,#001728e0),url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y,#021726!important;
+ border-color:#08b8ff!important;border-radius:12px!important;
+ box-shadow:inset 0 0 0 1px #009edb,0 8px 22px #0006!important;color:white!important;
+}
+body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,
+ #warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,
+ .gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation){
+ & > .dialogHead, & > h2:first-child{
+  background:#076991!important;border-radius:6px!important;color:white!important;
+  box-shadow:inset 0 -1px #35c9ff!important;text-indent:10px;
+ }
+ & > .dialogHead > button:last-child{
+  background:#7c283f!important;color:white!important;border:1px solid #ff647e!important;
+  border-radius:6px!important;padding:0!important;text-indent:0;
+  aspect-ratio:1;box-shadow:none!important;
+ }
+ & :is(.warpSummary,.photoBrowse,.systemUnlockPrice,.systemUnlockWallet,textarea){
+  background:#00243bd9!important;color:white!important;border-color:#258abe!important;
+  border-radius:7px!important;
+ }
+ & :is(.warpActions,.messageEditorActions,.gameSelectionOptions,.avatarCropActions) button,
+ & :is(.photoLibraryRetry,.birthdayContinue){
+  background:#06486b!important;border:1px solid #28aeeb!important;
+  color:white!important;border-radius:6px!important;box-shadow:none!important;
+ }
+ & :is(.warpActions,.messageEditorActions,.gameSelectionOptions,.avatarCropActions) button:is(:enabled:hover,[aria-pressed=true],.primary,[type=submit]){
+  background:#087daf!important;border-color:#81ecff!important;
+ }
+ & .photoBrowse input::file-selector-button{
+  background:#086e99;border:1px solid #52cdff;border-radius:5px;color:white;font:inherit;cursor:pointer;
+ }
+ & .warpSummaryRow span{color:#91e6ff}
+ & .warpSummaryRow #warpPrice{color:#ffe397}
+}
+body.referenceHUD .chatActionDialog > p:not([role]){color:#d2f4ff}
+/* The viewer keeps the full canvas available for pan and pinch gestures. */
+body.referenceHUD dialog.imageViewer[open] .imageViewerBar{
+ background:transparent!important;box-shadow:none!important;
+}
+body.referenceHUD dialog.imageViewer[open] .imageViewerBar button{
+ background:#065783f5!important;color:white!important;
+ box-shadow:inset 0 0 0 1px #51d6ff!important;border-radius:6px!important;
+}
+body.referenceHUD dialog.imageViewer[open] .imageViewerBar button:last-of-type{
+ background:#7c283f!important;box-shadow:inset 0 0 0 1px #ff647e!important;
+}
+body.referenceHUD .emojiPicker[role=dialog] .emojiPickerTabs button,
+body.referenceHUD .emojiPicker[role=dialog] :is(.gifCategories button,.gifLoadMore){
+ background:#043754!important;color:white!important;border-color:#249dd3!important;
+ border-radius:6px!important;box-shadow:none!important;
+}
+body.referenceHUD .emojiPicker[role=dialog] .emojiPickerTabs button[aria-pressed=true]{
+ background:#087caf!important;border-color:#87e9ff!important;
+ box-shadow:inset 0 -2px #7ee6ff!important;
+}
+body.referenceHUD .emojiPicker[role=dialog] .emojiPickerHead input{
+ background:#001c31ed!important;color:white!important;
+ border-color:#259ace!important;border-radius:6px!important;
+}
+body.referenceHUD .emojiPicker .emojiPickerHead input::placeholder{color:#b8dfef!important;opacity:1}
+body.referenceHUD .emojiPicker[role=dialog] .emojiPickerHead button{
+ background:#7c283f!important;border-color:#ff647e!important;
+ color:white!important;border-radius:6px!important;box-shadow:none!important;
+}
+body.referenceHUD .emojiPicker .emojiPickerBody{scrollbar-color:#21ace6 #001c32}
+body.referenceHUD .emojiPicker .emojiPickerBody :is(h3,h4,.gifGalleryStatus,a){color:#a3e8ff!important}
+body.referenceHUD .emojiPicker .emojiPickerBody .gifGallery{background:transparent!important;box-shadow:none!important}
+body.referenceHUD .emojiPicker .emojiPickerBody :is(.emojiGrid,.gifGrid)>button{
+ background:#032943d9!important;border-color:#12648b!important;border-radius:6px!important;
+ box-shadow:inset 0 0 0 1px #1785ae66!important;
+}
+@media(hover:hover){
+ body.referenceHUD .emojiPicker .emojiPickerBody button:enabled:hover,
+ body.referenceHUD #gearBar #hotbar button.hotbarSlot:not(.active):hover,
+ body.referenceHUD #inventoryDialog #inventoryGrid .itemCard:not(.equipped):hover{
+  background:#075783!important;border-color:#73e3ff!important;
+ }
+}
+body.referenceHUD :is(.emojiPicker,dialog.imageViewer,#hotbar,#inventoryGrid) button:focus-visible{
+ outline:2px solid #9af3ff!important;outline-offset:-3px;
+}
+
+/* Shared selection lists include account dates, signup dates and atlas systems. */
+body.referenceHUD dialog.gameSelectionDialog[open]:not(.loginLanguageChoice){
+ scrollbar-color:#21ace6 #001c32;
+ scroll-padding-top:64px;
+}
+body.referenceHUD dialog.gameSelectionDialog[open]:not(.loginLanguageChoice) > .dialogHead{
+ position:sticky;top:0;z-index:2;
+ box-shadow:0 0 0 5px #021b2d,inset 0 -1px #52daff!important;
+}
+body.referenceHUD dialog.gameSelectionDialog:not(.loginLanguageChoice) .gameSelectionOptions button{
+ background:#053957!important;border-color:#209ad1!important;
+}
+body.referenceHUD dialog.gameSelectionDialog:not(.loginLanguageChoice) .gameSelectionOptions button:is([aria-pressed=true],:focus-visible){
+ background:#087eb2!important;border-color:#92efff!important;
+ box-shadow:inset 0 0 0 1px #79dfff!important;
+}
+body.referenceHUD :is(#accountGate,#accountBirthdayDetail,#accountDialog) .birthdaySelects button.gameSelectTrigger,
+body.referenceHUD :is(#hudDialog,#tourDialog,#routeDialog,#placesDialog,#chatReportPanel,#utilityMenu) button:not(.dialogHead button):not(#chatReportCancel){
+ background-color:#064971!important;
+ color:white!important;border-color:#2ab9f6!important;border-radius:6px!important;
+ box-shadow:inset 0 0 0 1px #209bd144!important;
+}
+body.referenceHUD #mapDialog #selection :is(#mapSelectedStats>div,.mapSelectedTags>span),
+body.referenceHUD #chatReportPanel :is(input,textarea,select){
+ background:#01233cde!important;color:#edfaff!important;
+ border-color:#238fc4!important;box-shadow:inset 0 0 0 1px #188bba88;
+}
+body.referenceHUD #mapDialog #selection #mapSelectedStats dt{color:#8fddff!important}
+body.referenceHUD #mapDialog #selection #atlasToolbar{border-color:#1294c7!important}
+body.referenceHUD :is(#accountGate,#accountBirthdayDetail) .birthdaySelects button.gameSelectTrigger:focus-visible,
+body.referenceHUD :is(#hudDialog,#tourDialog,#routeDialog,#placesDialog,#chatReportPanel,#utilityMenu) button:is(.primary,[aria-pressed=true]){
+ background:#087eb2!important;border-color:#86eaff!important;
+}
+body.referenceHUD #mapDialog > .dialogHead > button[data-close]{
+ background:#7c283f!important;border-color:#ff647e!important;border-radius:6px!important;
+}
+
+/* Atlas controls stay above the existing sky and interactive canvas. */
+body.referenceHUD #mapDialog > .dialogHead h1{
+ color:#effbff!important;text-shadow:0 2px 3px #001527!important;
+}
+body.referenceHUD #mapDialog :is(#search,#systemFilter,#systemFilter + .gameSelectTrigger),
+body.referenceHUD #mapDialog #selection #atlasToolbar > button,
+body.referenceHUD #mapDialog #selection .mapSelectedActions > button{
+ background:#044368ed!important;color:#fff!important;border-color:#20aaea!important;
+ border-radius:6px!important;box-shadow:inset 0 0 0 1px #29adf644!important;
+}
+body.referenceHUD #mapDialog #search::placeholder{color:#c6e8fa!important;opacity:1}
+body.referenceHUD #mapDialog #catalog{
+ background:#021a2df7!important;border-color:#19baff!important;border-radius:8px!important;
+ box-shadow:inset 0 0 0 1px #0b8ac6,0 6px 12px #0005!important;scrollbar-color:#21ace6 #001c32;
+}
+body.referenceHUD #mapDialog #catalog > button{
+ background:#03324e!important;color:white!important;border-color:#1879a6!important;border-radius:6px!important;
+}
+body.referenceHUD #mapDialog #catalog > button:is(.active,:hover,:focus-visible),
+body.referenceHUD #mapDialog #selection #atlasToolbar > button:is([aria-pressed=true],:enabled:hover),
+body.referenceHUD #mapDialog #selection .mapSelectedActions > button:is(.primary,:enabled:hover){
+ background:#087dad!important;border-color:#85eaff!important;
+}
+body.referenceHUD #mapDialog #selection .mapInfoHead{
+ background:#076991!important;border-radius:5px!important;border-color:#38ccff!important;
+}
+body.referenceHUD #mapDialog #selection .mapInfoHead strong{text-indent:8px}
+body.referenceHUD #mapDialog #selection #mapInfoClose{
+ background:#7c283f!important;border:1px solid #ff647e!important;border-radius:5px!important;color:white!important;
+}
+body.referenceHUD #mapDialog #search:placeholder-shown{ text-overflow:ellipsis }
+@media (max-height:550px) and (min-width:601px){
+ body.referenceHUD #mapDialog > #brand span{font-size:10px!important;white-space:nowrap;line-height:1.1}
+ body.referenceHUD #mapDialog > #brand small{display:block}
+}
+
+/* Planet map and flight HUD. The canvases, touch targets and telemetry fills
+   retain their existing dimensions, transparency settings and input handlers. */
+body.referenceHUD #planetMapMenu[role="dialog"]{
+ background:linear-gradient(#001728e0,#001728e0),url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y,#021726!important;
+ color:white!important;border-color:#12bcff!important;border-radius:12px!important;
+ box-shadow:inset 0 0 0 1px #009edb,0 8px 22px #0006!important;
+ scrollbar-color:#21ace6 #001c32;
+}
+body.referenceHUD #planetMapMenu > header{
+ background:#076991!important;border-radius:6px!important;
+ box-shadow:0 0 0 5px #021b2d,inset 0 -1px #52daff!important;
+}
+body.referenceHUD #planetMapMenu #planetMapTitle{text-indent:8px;color:white!important}
+body.referenceHUD #planetMapMenu #planetMapClose{
+ background:#7c283f!important;border-color:#ff647e!important;border-radius:6px!important;
+ color:white!important;box-shadow:none!important;
+}
+body.referenceHUD #surfaceMinimap .minimapDisk,
+body.referenceHUD #planetMapMenu .mapSquare{
+ border-color:#39caff!important;box-shadow:0 0 0 2px #012138!important;
+}
+body.referenceHUD :is(#surfaceMinimap .minimapDisk,#planetMapMenu .mapSquare)>b{
+ background:#00253df5!important;color:white!important;box-shadow:0 0 0 1px #238ac3;
+}
+body.referenceHUD #planetMapMenu :is(.minimapInfo,.minimapLegend,#minimapTips>summary){
+ background:#032740ea!important;color:#f4fcff!important;border-color:#269dd2!important;
+ border-radius:6px!important;box-shadow:inset 0 0 0 1px #218ec567!important;
+}
+body.referenceHUD #planetMapMenu #minimapTips>summary{background:#08658e!important}
+body.referenceHUD #planetMapMenu :is(.minimapInfo small,.minimapLegend small,.mapPanHint,#minimapMapScale){color:#9ee3ff!important}
+body.referenceHUD #planetMapMenu #minimapSelection{color:white!important}
+
+/* Keep state changes visible on the navigation, ship and equipment buttons. */
+body.referenceHUD :is(#planetMapMenu,#flightPad,#flightRight,#flightGauge,#surfacePanel,#walkTouch,#orbitZoom,#exploreControls,#shipQuickActions) button:not(#planetMapClose),
+body.referenceHUD #gameTop :is(#chatToggle,#friendsBtn,#minimapToggle,#accountBtn,#announcementInboxBtn,#mapBtn,#menuBtn,#dailyRewardsOpen,#brand),
+body.referenceHUD :is(#tradeBtn,#inventoryBtn,#mineBtn,#restoreInterface){
+ background:#053c5be8!important;border-color:#2dbdff!important;
+ box-shadow:inset 0 0 0 1px #058ec8,0 2px 3px #0004!important;color:white!important;
+}
+body.referenceHUD :is(#planetMapMenu,#flightPad,#flightRight,#flightGauge,#surfacePanel,#walkTouch,#orbitZoom,#exploreControls,#shipQuickActions) button:not(#planetMapClose):is(.active,.primary,[aria-pressed=true],:enabled:active),
+body.referenceHUD #gameTop :is(#minimapToggle,#mapBtn,#menuBtn,#chatToggle,#friendsBtn,#accountBtn,#brand):is([aria-expanded=true],:enabled:active){
+ background:#067eb2!important;border-color:#8eeaff!important;
+ box-shadow:inset 0 0 0 1px #77deff!important;
+}
+body.referenceHUD #surfacePanel button#surfaceAbortBtn{background:#79283c!important;border-color:#ff7c8f!important}
+body.referenceHUD :is(#gameTop nav,#wallet,#navInfo,#jumpStatus,#freeCameraSpeed,#walkHint,#miningHint),
+body.referenceHUD #vitals .altitudeTrack,
+body.referenceHUD #flightGauge :is(.flightSpeedTrack,#boostTimerTrack,#warpTimerTrack){
+ background:#01233bde!important;color:#f2fbff!important;border-color:#20afe7!important;
+ box-shadow:inset 0 0 0 1px #198bbe!important;
+}
+body.referenceHUD #vitals #temperatureValue,
+body.referenceHUD #gearBar #equippedName{background:#054368e8!important;border-color:#27bafa!important;color:white!important}
+body.referenceHUD #bodyReadout #locationCaption{color:#99eaff!important;text-shadow:0 1px 3px #001421}
+body.referenceHUD #bodyReadout #bodyName{color:#fff!important;text-shadow:0 2px 4px #001421}
+body.referenceHUD #planetMapMenu #minimapTips > p{color:#dbf5ff!important}
+body.referenceHUD #vitals #pilotStatus{border-color:#23bce9!important}
+body.referenceHUD.gameplayReady #gameTop nav :is(#friendsBtn,#accountBtn,#announcementInboxBtn,#mapBtn,#menuBtn):not(:active):not([aria-expanded=true]){
+ background:#053c5be8!important;border-color:#2dbdff!important;box-shadow:inset 0 0 0 1px #058ec8!important;
+}
+
+/* Capture, announcements and developer panels */
+body.referenceHUD :is(#captureMethodDialog,#recordingControls,#terrainWelcome,#newUpdateDialog .newUpdateCard,
+ #debugAuthorization .authorizationCard,#debugWindow.debugDashboard,#creditsDialog[open]){
+ background:linear-gradient(#001728e0,#001728e0),url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y,#021726!important;
+ color:#f4fcff!important;border-color:#12bcff!important;border-radius:12px!important;
+ box-shadow:inset 0 0 0 1px #009edb,0 8px 22px #0006!important;
+ scrollbar-color:#21ace6 #001c32;
+}
+body.referenceHUD #captureMethodDialog .captureHead,
+body.referenceHUD #recordingControls .recordingGrip,
+body.referenceHUD #debugWindow #debugDrag,
+body.referenceHUD #debugAuthorization .authorizationCard .authorizationHead,
+body.referenceHUD #creditsDialog[open] > .dialogHead,
+body.referenceHUD #newUpdateDialog .newUpdateCard header{
+ background:#076991!important;color:white!important;border-color:#32c6ff!important;
+ box-shadow:inset 0 -1px #39c4f9!important;
+}
+body.referenceHUD #captureMethodDialog .captureHead,
+body.referenceHUD #newUpdateDialog .newUpdateCard header{border-radius:6px;text-indent:8px}
+body.referenceHUD #captureMethodDialog button.captureClose,
+body.referenceHUD #debugWindow #debugDrag #debugClose,
+body.referenceHUD #debugAuthorization .authorizationHead button,
+body.referenceHUD #creditsDialog[open] .dialogHead button{
+ background:#7c283f!important;border:1px solid #ff647e!important;border-radius:6px!important;
+ color:white!important;text-indent:0;box-shadow:none!important;aspect-ratio:1;
+}
+body.referenceHUD #captureMethodDialog :is(.captureChoices button,.recordStart),
+body.referenceHUD #recordingControls .recordingPause,
+body.referenceHUD #terrainWelcome button,
+body.referenceHUD #newUpdateDialog .newUpdateActions button,
+body.referenceHUD #routeDialog .routeActions button,
+body.referenceHUD #debugWindow #debugContent nav button,
+body.referenceHUD #debugAuthorization .authorizationActions button{
+ background:#053957!important;color:white!important;border-color:#28aeeb!important;
+ border-radius:6px!important;box-shadow:none!important;
+}
+body.referenceHUD #debugWindow #debugContent nav button[aria-pressed=true],
+body.referenceHUD #debugAuthorization .authorizationActions #debugUnlock,
+body.referenceHUD #captureMethodDialog .captureChoices button:is([aria-pressed=true],:hover),
+body.referenceHUD #captureMethodDialog .recordStart,
+body.referenceHUD #routeDialog .routeActions #startRoute{
+ background:#087ead!important;border-color:#8feaff!important;
+}
+body.referenceHUD #captureMethodDialog :is(input,output){accent-color:#21bcf7;color:#bfefff}
+body.referenceHUD #debugAuthorization .authorizationCard #debugAuth,
+body.referenceHUD #debugWindow #debugContent,
+body.referenceHUD #debugWindow #debugContent main{background:transparent!important}
+body.referenceHUD #debugWindow #debugContent nav,
+body.referenceHUD #debugWindow #debugContent :is(input,textarea,select,pre,.debugCommandCard),
+body.referenceHUD #debugAuthorization #debugAuth input{
+ background:#01243ced!important;color:#f5fbff!important;border-color:#218dbb!important;
+}
+body.referenceHUD #debugAuthorization .authorizationCard{filter:none!important}
+body.referenceHUD #debugWindow #debugDrag,
+body.referenceHUD #debugAuthorization .authorizationHead{touch-action:none;user-select:none;cursor:grab}
+body.referenceHUD #debugWindow #debugDrag:active,
+body.referenceHUD #debugAuthorization .authorizationHead:active{cursor:grabbing}
+
+/* Rules-style reading area, with the creator image and license link intact. */
+body.referenceHUD #creditsDialog[open]{padding:0!important;overflow:hidden!important}
+body.referenceHUD #creditsDialog[open] .creditsContent{
+ margin:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ border:1px solid #ffffff80;border-radius:5px;padding:12px!important;background:#00121aa6;
+}
+body.referenceHUD #creditsDialog[open] .creditsContent h3{color:#8ae1ff!important;font-size:16px!important}
+body.referenceHUD #creditsDialog[open] .creditsContent p{font-size:14px!important;line-height:1.5!important}
+body.referenceHUD #creditsDialog[open] .creditsContent .creditEntry{padding:4px 0!important;border:none}
+body.referenceHUD #creditsDialog[open] .creditsAssetLink{color:#91e5ff!important}
+body.referenceHUD #terrainWelcome[open]{height:fit-content!important;min-height:0!important}
+body.referenceHUD #creditsDialog[open] .creditsContent .creditsRoles{background:none!important;box-shadow:none!important;border:none!important}
+body.referenceHUD #debugWindow #debugContent #debugLogs{background:#00192bcc!important;color:#e6faff!important}
+body.referenceHUD #captureMethodDialog .recordOptions button.recordStart{background:#086890!important;border-color:#73eaff!important}
+
+/* Edge-to-edge title bars follow the Debug Menu's desktop and compact breakpoints. */
+body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open]{
+ --bar-padding:8px 12px;
+ --bar-title:24px;
+ --bar-height:56px;
+ --bar-inset:0px;
+}
+body.referenceHUD :is(#captureMethodDialog,#routeDialog)[open]{
+ --bar-inset:18px;
+ padding:0 var(--bar-inset) 16px!important;
+}
+@media(max-width:650px),(max-height:480px){
+ body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open]{
+  --bar-padding:5px 8px;
+  --bar-title:18px;
+  --bar-height:49px;
+ }
+}
+body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead){
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;flex:none!important;
+ margin:0 calc(-1 * var(--bar-inset))!important;padding:var(--bar-padding)!important;
+ width:auto!important;min-height:var(--bar-height)!important;height:auto!important;
+ background:#076991!important;border:0!important;border-bottom:1px solid #32c6ff!important;
+ border-radius:0!important;text-indent:0!important;box-shadow:inset 0 -1px #39c4f9!important;
+}
+body.referenceHUD :is(#captureMethodDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead) small{display:none!important}
+body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead) h2{
+ margin:0!important;font-size:var(--bar-title)!important;line-height:1.15!important;
+ text-align:left!important;color:white!important;overflow-wrap:anywhere;
+}
+body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead) > button{
+ width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;
+ min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+ flex:none!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;
+ border:1px solid #ff647e!important;border-radius:6px!important;background:#7c283f!important;
+ line-height:1!important;box-shadow:none!important;color:white!important;
+}

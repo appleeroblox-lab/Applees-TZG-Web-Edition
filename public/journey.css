@@ -108,3 +108,55 @@ body.referenceHUD #friendSearch :is(select,.gameSelectTrigger){max-width:24%;min
 body.referenceHUD #friendSearch input{min-width:0!important;flex:1;font-size:10px!important}
 body.referenceHUD #friendsPanel #friendNewGroup{font-size:10px!important}
 body.referenceHUD #friendsPanel.inConversation #friendSearch,body.referenceHUD #friendsPanel.inRoomInfo #friendSearch{display:none!important}
+
+/* Daily rewards use the lobby panel without touching the tutorial or chat. */
+body.referenceHUD #dailyRewards.journeyDialog[open]{
+ isolation:isolate;background:#000c14f5!important;border-color:#00aaff!important;
+ border-radius:12px!important;box-shadow:0 0 44px #00aaff38!important;
+}
+body.referenceHUD #dailyRewards[open]::before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18;
+}
+body.referenceHUD #dailyRewards[open] .journeyHead{
+ background:#086994;margin:-12px -12px 9px;padding:8px 12px;box-shadow:inset 0 -1px #00aaff;
+}
+body.referenceHUD #dailyRewards[open] .journeyHead button.journeyClose{
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;
+ border:1px solid red!important;border-radius:4px!important;box-shadow:none!important;
+ color:transparent!important;text-shadow:none!important;padding:0!important;box-sizing:border-box!important;
+ width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+}
+body.referenceHUD #dailyRewards[open] .cycleBadge{
+ background:#001a2c99;border-color:#60cbff;
+}
+body.referenceHUD #dailyRewards[open] .dailyRewardCard{
+ background:#001d31c4;border-color:#3388b5;border-radius:8px;
+}
+body.referenceHUD #dailyRewards[open] .claimedReward{
+ background:#002e2ccc;border-color:#39c39e;
+}
+body.referenceHUD #dailyRewards[open] .currentReward{
+ background:linear-gradient(#71541adb,#32250ae8);border-color:#ffdf73;
+}
+body.referenceHUD #dailyRewards[open] .rewardFooter button.primary{
+ background:linear-gradient(#086e9e,#005583)!important;border-color:#00aaff!important;
+ border-radius:7px!important;box-shadow:inset 0 2px #ffffff24!important;
+}
+body.referenceHUD #dailyRewards[open] .rewardFooter button.primary:enabled{border-color:#1aff66!important}
+/* Day seven carries both currencies. Stack its contents in narrow cards. */
+@media(max-width:600px){
+ body.referenceHUD #dailyRewards[open] .dailyRewardCard:last-child{
+  flex-direction:column;justify-content:space-between;gap:4px;
+ }
+ body.referenceHUD #dailyRewards[open] .dailyRewardCard:last-child .rewardItem{flex-direction:column}
+ body.referenceHUD #dailyRewards[open] .rewardCurrency{white-space:nowrap}
+}
+@media(max-width:380px){
+ body.referenceHUD #dailyRewards[open] .dailyRewardGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.referenceHUD #dailyRewards[open] .dailyRewardGrid .dailyRewardCard{grid-column:span 1}
+ body.referenceHUD #dailyRewards[open] .dailyRewardGrid .dailyRewardCard:last-child{grid-column:span 2}
+}
+@media(max-height:550px){
+ body.referenceHUD #dailyRewards[open] .journeyHead{padding-block:5px}
+}

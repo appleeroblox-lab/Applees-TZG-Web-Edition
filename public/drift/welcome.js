@@ -3,7 +3,7 @@ const shown = new Set()
 export function showTerrainWelcome(account, home) {
   const id = account?.loadedId
   if (!id || account.guest || !account.ready || !home?.active || home.root.hidden) return
-  const key = 'tzg-terrain-release-324:' + id
+  const key = 'tzg-ui-release-325:' + id
   if (shown.has(key) || document.getElementById('terrainWelcome')) return
   try { if (localStorage.getItem(key) === '1') return } catch {}
   const panel = document.createElement('dialog')
@@ -29,8 +29,8 @@ export function showTerrainWelcome(account, home) {
       <path fill="#1eb6eb" d="M140 120 271 91 200 81 248 72 213 81 288 92 220 120"/>
       <path fill="#136b51" d="M30 91 52 35 74 91ZM80 104 94 65 109 104ZM340 91 355 48 370 91ZM366 105 389 34 412 105Z"/>
     </svg>
-    <h2 id="terrainWelcomeTitle">New Terrains</h2>
-    <p id="terrainWelcomeCopy">Explore new bases, islands and caves in every mode. Swim on Earth or dive into Titan’s golden methane lakes.</p>
+    <h2 id="terrainWelcomeTitle">New look for v0.0.325</h2>
+    <p id="terrainWelcomeCopy">Try the updated maps, inventory slots and chat pickers. Open Update Logs in More to see what changed.</p>
     <button type="button" autofocus>Got it</button>`
   panel.querySelector('button').onclick = () => panel.close()
   panel.addEventListener('close', () => panel.remove(), { once: true })

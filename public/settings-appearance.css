@@ -172,3 +172,90 @@ body.referenceHUD #settingsDialog[data-appearance] .settingsRangeRow>input[type=
 
 #settingsShield[hidden]{display:none!important}
 body:has(dialog[open][data-fallback-modal]:not([hidden])) #settingsShield[hidden]{display:block!important}
+
+/* Settings shares the lobby artwork without changing saved control sizes. */
+body.referenceHUD #settingsDialog[data-appearance]{
+ --settings-line:#00aaff;--settings-button:linear-gradient(#086e9e,#005583);
+ isolation:isolate;background:#000c14f5!important;border:2px solid var(--settings-line)!important;
+ border-radius:12px!important;box-shadow:0 0 44px #00aaff38!important;
+}
+body.referenceHUD #settingsDialog[data-appearance]::before{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18;
+}
+body.referenceHUD #settingsDialog[data-appearance]>.dialogHead{
+ background:#086994!important;border-color:var(--settings-line)!important;box-shadow:inset 0 -1px #00aaff;
+}
+body.referenceHUD #settingsDialog[data-appearance]>.dialogHead>button[data-close]{
+ box-sizing:border-box!important;flex:0 0 32px!important;min-width:32px!important;min-height:32px!important;
+ width:32px!important;height:32px!important;padding:0!important;margin:0!important;
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;color:transparent!important;
+ border:1px solid red!important;border-radius:4px!important;box-shadow:none!important;text-shadow:none!important;
+}
+#settingsDialog[data-appearance]>.dialogHead>button[data-close] svg{visibility:hidden}
+body.referenceHUD #settingsDialog[data-appearance] #settingsContent{background:transparent!important}
+body.referenceHUD #settingsDialog[data-appearance] #settingsContent .settingsSection{
+ background:#001829a6!important;border-color:#248ac0!important;box-shadow:none!important;
+}
+body.referenceHUD #settingsDialog[data-appearance] #settingsContent .settingsSection>h3{
+ background:#075780!important;border-color:#00aaff!important;color:#effbff!important;
+}
+body.referenceHUD #settingsDialog[data-appearance] .settingsTabs button{
+ background:#04334de6!important;border-color:#248ac0!important;box-shadow:none!important;
+}
+body.referenceHUD #settingsDialog[data-appearance] :is(.settingsFooter button,.settingsQualityChoices button,select,input[type=number],#systemLanguageOpen,#chatLanguageOpen,.multiplayerRosterActions button,.multiplayerPlayerOptions button){
+ background-color:#005d8b!important;border-color:#00aaff!important;box-shadow:inset 0 2px #ffffff24!important;
+}
+body.referenceHUD #settingsDialog[data-appearance] :is(.settingsTabs button[aria-selected=true],.settingsQualityChoices button[aria-pressed=true]){
+ background:linear-gradient(#098ac4,#00669d)!important;border-color:#85eaff!important;
+ box-shadow:inset 0 -2px #84efff,inset 0 2px #ffffff26!important;
+}
+body.referenceHUD #settingsDialog[data-appearance] .settingsFooter{
+ background:#001829db!important;border-color:#008bc9!important;
+}
+body.referenceHUD #settingsDialog[data-appearance] .settingsFooter #resumeGame{background:var(--settings-button)!important;border-color:#1aff66!important}
+body.referenceHUD #settingsDialog[data-appearance] .settingsFooter #leaveGame{background:#681e34!important;border-color:#ff647c!important}
+body.referenceHUD #settingsDialog[data-appearance] #settingsPlayersPage .multiplayerRosterStatus{
+ background:#075780!important;border-color:#00aaff!important;
+}
+#settingsDialog #settingsPlayersPage .multiplayerRosterHeading{color:#91e5ff;background:#002741}
+#settingsDialog #settingsPlayersPage .multiplayerRosterList .multiplayerRosterRow{
+ background:#001a2c99;border-color:#16648a;
+}
+#settingsDialog #settingsPlayersPage .multiplayerRosterList .multiplayerRosterRow:nth-child(even){background:#07395799}
+#settingsDialog #settingsPlayersPage .multiplayerRosterIdentity button.multiplayerProfileLink{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#settingsDialog .multiplayerPlayerOptions{background:#001829;border-color:#00aaff}
+body.referenceHUD #settingsDialog[data-appearance] :is(.settingsFooter button,.settingsQualityChoices button,.multiplayerRosterActions button){
+ background:var(--settings-button)!important;
+}
+body.referenceHUD #settingsDialog[data-appearance] .settingsQualityChoices button[aria-pressed=true]{
+ background:#047caf!important;border-color:#83ebff!important;
+}
+#settingsDialog #settingsPlayersPage .multiplayerRosterRow{
+ grid-template-columns:1.4em minmax(0,1.35fr) minmax(0,.8fr) minmax(72px,.65fr) 126px;
+}
+#settingsDialog #settingsPlayersPage .multiplayerRosterHeading{
+ background:#003853!important;color:#a2ebff!important;border-color:#2086ae;
+}
+#settingsDialog #settingsPlayersPage .multiplayerRosterActions button{
+ box-sizing:border-box;width:38px!important;min-width:0!important;padding:0!important;
+}
+#settingsDialog #settingsPlayersPage .multiplayerProfileLink>div{min-width:0}
+#settingsDialog #settingsPlayersPage .multiplayerRosterActions button:disabled{opacity:.55}
+body.referenceHUD dialog.multiplayerConfirmation{
+ background:linear-gradient(#000c14db,#001829eb),url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;
+ border-color:#00aaff;
+}
+@media(max-width:660px){
+ #settingsDialog #settingsPlayersPage .multiplayerRosterRow{
+  grid-template-columns:1.3em minmax(0,1fr) auto;gap:5px;
+ }
+ #settingsDialog #settingsPlayersPage .multiplayerRosterHeading{display:none}
+ #settingsDialog #settingsPlayersPage .multiplayerRosterIdentity{grid-column:2;grid-row:1}
+ #settingsDialog #settingsPlayersPage .multiplayerRosterRow>span:nth-child(3){grid-column:2;grid-row:2;color:#9de6ff}
+ #settingsDialog #settingsPlayersPage .multiplayerRosterPing{grid-column:3;grid-row:1;justify-self:end}
+ #settingsDialog #settingsPlayersPage .multiplayerRosterActions{grid-column:3;grid-row:2}
+ #settingsDialog #settingsPlayersPage .multiplayerRosterActions button{width:32px!important}
+}

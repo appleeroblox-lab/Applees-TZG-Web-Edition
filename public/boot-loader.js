@@ -4,7 +4,7 @@ import {installStartupLandscape} from './startup-landscape.js?v=164';
 import {playStartupIntro} from './startup-intro.js?v=153';
 import {installGameUI} from './install-game.js?v=187';
 import {authenticateFirst} from './auth-first.js?v=187';
-import {preloadLoginResources} from './resource-preload.js?v=324';
+import {preloadLoginResources} from './resource-preload.js?v=325';
 const $=id=>document.getElementById(id);window.__loadingSources=true;installGameUI();installScanner();window.__tzgBootStarted=true;const startupLandscape=installStartupLandscape();window.__tzgLandscape=startupLandscape;const {lifecycle}=installGameEntryFade();
 async function start(){try{
  await startupLandscape.ready;

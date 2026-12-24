@@ -136,7 +136,7 @@ body.referenceHUD :is(#accountDialog #accountPage-profile,#chatPlayerProfile.sha
  outline:2px solid #48caff;outline-offset:-2px;
 }
 body.referenceHUD #chatPlayerProfile.sharedPlayerProfile{
- --viewer-pad:10px;
+ --head-gap:12px;--head-top:var(--head-gap);padding:var(--head-gap)!important;
  isolation:isolate;background:#000c14f5!important;border-color:#00aaff!important;
  border-radius:12px!important;box-shadow:0 0 44px #00aaff38!important;
  scrollbar-color:#168abd #001625;
@@ -144,19 +144,6 @@ body.referenceHUD #chatPlayerProfile.sharedPlayerProfile{
 body.referenceHUD #chatPlayerProfile.sharedPlayerProfile::before{
  content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18;
-}
-body.referenceHUD #chatPlayerProfile.sharedPlayerProfile>.chatHead{
- margin:calc(-1 * var(--viewer-pad)) calc(-1 * var(--viewer-pad)) 10px;
- padding:5px var(--viewer-pad);background:#086994!important;
- box-shadow:inset 0 -2px #00aaff;align-items:center;
-}
-body.referenceHUD #chatPlayerProfile.sharedPlayerProfile #chatProfileClose{
- box-sizing:border-box!important;flex:0 0 32px!important;
- width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
- max-width:32px!important;max-height:32px!important;margin:0!important;padding:0!important;
- background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;
- color:transparent!important;text-shadow:none!important;border:1px solid red!important;
- border-radius:4px!important;box-shadow:none!important;
 }
 body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .profileBannerHeader{
  background:linear-gradient(120deg,#0b3769,#12668c 55%,#16315d);
@@ -644,12 +631,18 @@ body.referenceHUD #mapDialog #selection:has(>.mapInfoHead){
 body.referenceHUD :is(#messageEditor,#connectionWarning,.chatActionDialog){--head-gap:16px;padding:0 16px 16px!important}
 body.referenceHUD dialog.gameSelectionDialog.loginLanguageChoice[open]{--head-gap:9px;padding:0 9px 9px!important}
 body.referenceHUD dialog.gameSelectionDialog.mapSelectionDialog[open]{--head-gap:12px;padding:0 12px 12px!important}
+body.referenceHUD dialog.guestPublicProfile{--head-gap:16px;--head-top:16px;padding:16px!important}
+@media(max-width:600px),(max-height:550px){
+ body.referenceHUD #chatPlayerProfile.sharedPlayerProfile{--head-gap:10px}
+}
 body.referenceHUD #achievementsMenu{--head-gap:7px;--head-top:7px}
 body.referenceHUD #inventoryDialog.cargoDialog{--head-gap:14px;--head-top:14px}
 @media(max-height:550px){
  body.referenceHUD #inventoryDialog.cargoDialog{--head-gap:12px;--head-top:9px}
 }
 body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead),
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile > .chatHead,
+body.referenceHUD dialog.guestPublicProfile > .guestProfileHead,
 body.referenceHUD #globalChat #chatPanel > .chatHead,
 body.referenceHUD #mapDialog #selection > .mapInfoHead,
 body.referenceHUD #debugAuthorization .authorizationCard .authorizationHead,
@@ -675,6 +668,8 @@ body.referenceHUD #gameRulesDialog .rulesHeader h2,
 body.referenceHUD #debugWindow #debugDrag > strong,
 body.referenceHUD #captureMethodDialog[open] .captureHead h2,
 body.referenceHUD #planetMapMenu #planetMapTitle,
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile > .chatHead > strong,
+body.referenceHUD dialog.guestPublicProfile > .guestProfileHead > h2,
 body.referenceHUD #globalChat #chatPanel > .chatHead > strong{
  margin:0!important;padding:0!important;text-indent:0!important;text-align:left!important;font-size:18px!important;line-height:1.15!important;
  color:white!important;overflow-wrap:anywhere;min-width:0;
@@ -687,6 +682,8 @@ body.referenceHUD #newUpdateDialog .newUpdateCard > header button,
 body.referenceHUD #debugWindow #debugDrag #debugClose,
 body.referenceHUD #captureMethodDialog[open] .captureHead button.captureClose,
 body.referenceHUD #planetMapMenu #planetMapClose,
+body.referenceHUD #chatPlayerProfile.sharedPlayerProfile .chatHead #chatProfileClose,
+body.referenceHUD dialog.guestPublicProfile > .guestProfileHead > button,
 body.referenceHUD #globalChat #chatPanel .chatHead #chatClose:enabled{
  box-sizing:border-box!important;flex:0 0 32px!important;width:32px!important;height:32px!important;
  min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;

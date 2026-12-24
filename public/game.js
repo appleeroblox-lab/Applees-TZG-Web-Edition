@@ -74,7 +74,7 @@ import {biomeWeather,earthBiome,biomeDestination} from './earth-biomes.js?v=122'
 import {installMobileInput} from './mobile-input.js';
 import {GroundWeather} from './ground-weather.js?v=170';
 import {underWeatherClouds} from './weather-state.js?v=170';
-import {beginDestruction,respawnAtEarth} from './ship-destruction.js?v=325.2';
+import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.3';
 import {DebugMenu} from './debug-menu.js?v=188';
 import {rotateSubjectOrbit,shipCameraSubject,placeSubjectOrbit,ORBIT_MIN,ORBIT_MAX} from './subject-camera.js';
 import {padHeightAt} from './surface-layout.js';
@@ -262,7 +262,18 @@ function sampleRenderBudget(frameSeconds){
  if(ratio>.45)renderer.setPixelRatio(Math.max(.45,ratio*(touch ? .80 : .86)));
 }
 let homeWasActive=false,surfaceWasRendered=false,multiplayer=null;
+let recoveredLoss=null;
 function render(){
+ const net=multiplayer?.entered?multiplayer.network:null;
+ const loss=net?.shipLoss;
+ if(loss&&!shipLoss&&started&&!accountLocked&&!homeExperiment?.active&&!webglLost&&!document.hidden){
+  if(loss.ready){
+   if(recoveredLoss!==loss.id){recoverShip();recoveredLoss=loss.id}
+   if(net.ackLoss!==loss.id||net.ackSocket!==net.socket){
+    if(net.send({type:'respawn-ack',id:loss.id})){net.ackLoss=loss.id;net.ackSocket=net.socket}
+   }
+  }else if(recoveredLoss!==loss.id)startShipLoss(loss.reason,net,loss);
+ }
  if(shipLoss){
   clock.getDelta();
   if(homeExperiment?.active||accountLocked||!started){shipLoss.close();return}
@@ -767,6 +778,16 @@ function destroyShip(reason){
     experimental?.isolated||proto?.engaged||flight.nav?.kind==='warp'||experimentalWarpActive||crew.onFoot){
   toast('Board your ship in normal flight or on the launch pad first.');return;
  }
+ if(multiplayer?.entered){
+  if(!multiplayer.requestShipLoss(debugMenu.authorization?.token))toast('Developer access or multiplayer server unavailable.');
+  return;
+ }
+ startShipLoss(reason);
+}
+function recoverShip(){
+ respawnAtEarth(flight,surface,earth,enterSurface);syncThrottle();resetFrameTiming();save();
+}
+function startShipLoss(reason,net,loss){
  debugMenu.close();
  resetLifecycleInput(false);document.exitPointerLock?.();
  routeActive=false;routeDelay=0;explorer.cancelOrbit();flight.cancel();
@@ -783,8 +804,15 @@ function destroyShip(reason){
  try{
   shipLoss=beginDestruction({rig:shipRig,camera,reason,finish,playHit:()=>sfx.play('shipDestruction'),
    draw:eye=>effects.render(surface.active?surfaceView.scene:scene,eye,graphics,{surface:surface.active}),
+   serverTimeLeft:loss?()=>{
+    const left=loss.respawnAt-Date.now()-net.serverOffset;
+    // Remain in the recovery screen until the server has placed us on Earth.
+    if(net.shipLoss?.id===loss.id&&!net.shipLoss.ready&&net.socket?.readyState===1)return Math.max(1,left);
+    return left;
+   }:undefined,
    respawn:()=>{
-    respawnAtEarth(flight,surface,earth,enterSurface);syncThrottle();resetFrameTiming();save();
+    recoverShip();
+    if(loss)recoveredLoss=loss.id;
    }
   });
  }catch(error){finish();throw error}
@@ -954,13 +982,25 @@ if(cloudAccounts){
     group.userData.dispose=()=>{clearHeld();avatar.dispose()};return group;
    }
    const rig=makeShip();let lastPaint=null,paintSignature='',disposed=false;
-   let trailFX,trailPaint,trailWarp;
+   let trailFX,trailPaint,trailWarp,wreck,loaded=false;
    const clean=()=>disposeModel(rig.ship);
-   rig.ship.userData.dispose=()=>{disposed=true;trailFX?.disposeTrails();clean()};
-   rig.ready.then(()=>{if(disposed){clean();return}if(lastPaint)applyShipPaint(rig,lastPaint)});
+   rig.ship.userData.dispose=()=>{disposed=true;wreck?.dispose();trailFX?.disposeTrails();clean()};
+   rig.ready.then(()=>{if(disposed){clean();return}loaded=true;if(lastPaint)applyShipPaint(rig,lastPaint)});
    rig.ship.userData.animate=(packet,now,{dt,origin,camera})=>{
     const key=JSON.stringify(packet.paint.parts);if(key!==paintSignature){paintSignature=key;lastPaint=packet.paint.parts;applyShipPaint(rig,lastPaint)}
     rig.model.rotation.x=packet.group.startsWith('body:')&&packet.state==='idle'?Math.PI/2:0;
+    if(packet.loss){
+     if(!wreck&&loaded){
+      wreck=remoteBreakup(rig,glow);
+      if(packet.age<.9){
+       const distance=camera?.position.distanceTo(rig.ship.position)??0;
+       sfx.start('shipDestruction',false,sfx.volume*.65/(1+distance/180));
+      }
+      trailFX?.disposeTrails();trailFX=null;
+     }
+     wreck?.update(packet.age);return;
+    }
+    if(wreck){wreck.dispose();wreck=null}
     const thrust=packet.engine??['fly','boost','takeoff','warp'].includes(packet.state);
     for(const flame of rig.flames){flame.visible=thrust;flame.scale.z=(packet.state==='warp'?3.8:packet.state==='boost'?1.9:1)+Math.sin(now*.018)*.14}
     const enabled=shipTrails&&packet.trails&&rig.ship.visible;

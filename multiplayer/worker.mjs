@@ -1,9 +1,35 @@
 import {motionIssue} from '../public/singularity-motion.js';
-export const BACKEND_VERSION = 'multiplayer-v6';
+export const BACKEND_VERSION = 'multiplayer-v7';
 const HOUR=3600000, LEASE=100000, GRACE=45000, MAX_MESSAGE=20000;
 const limits=(value,maximum,fallback)=>Math.max(1,Math.min(maximum,Number.parseInt(value)||fallback));
 const short=(value,max)=>typeof value==='string'&&value.length>0&&value.length<=max;
 const finiteAnchor=(anchor)=>Array.isArray(anchor)&&anchor.length===3&&anchor.every(n=>Number.isFinite(n)&&Math.abs(n)<=1e13);
+
+const RESPAWN_MS=5700;
+const rangeFor=group=>group.startsWith('space:')?30000:1200;
+const near=(a,b,range)=>finiteAnchor(a)&&finiteAnchor(b)&&Math.hypot(...a.map((x,i)=>x-b[i]))<=range;
+
+function visibleLoss(player,viewer){
+ const loss=player.loss;
+ if(!loss)return;
+ const {id,at,respawnAt,reason}=loss;
+ if(player===viewer)return {id,at,respawnAt,reason,ready:loss.ready};
+ if(!loss.ready&&viewer?.location===player.location&&near(viewer.anchor,loss.pos,rangeFor(player.location)*1.25))return loss;
+ // Hide stale direct peer poses without disclosing distant ship coordinates.
+ return {id,hidden:true};
+}
+
+async function developerAllowed(env,token){
+ if(!short(token,8192)||!env.SUPABASE_PUBLIC_KEY||!env.SUPABASE_URL)return false;
+ try{
+  const response=await fetch(new URL('/rest/v1/rpc/tzg_debug_authorize',env.SUPABASE_URL),{
+   method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),
+   headers:{apikey:env.SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify({p_command:null})
+  });
+  return response.ok&&(await response.json())?.authorized===true;
+ }catch{return false}
+}
 
 export class Lobby {
  constructor(storage,env){this.rooms=storage;this.capacity=limits(env.MAX_ROOM_PLAYERS,10,5);this.maximum=limits(env.MAX_ROOMS,5,2)}
@@ -139,7 +165,8 @@ export class MultiplayerLobby {
  peers(id){return this.ctx.getWebSockets(id)}
  stateFor(user){
   const l=this.lobby,room=l.rooms.find(r=>r.players.some(p=>p.id===user));
-  return {type:'state',poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(({id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping})=>({id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping}))}:null};
+  const viewer=room?.players.find(p=>p.id===user);
+  return {type:'state',shipLossEnabled:true,poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(player=>{const {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping}=player;return {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping,loss:visibleLoss(player,viewer)}})}:null};
  }
  broadcast(){
   for(const ws of this.ctx.getWebSockets()){
@@ -148,7 +175,11 @@ export class MultiplayerLobby {
  }
  async persist(){
   await this.ctx.storage.put('rooms',this.lobby.rooms);
-  if(this.lobby.rooms.length&&await this.ctx.storage.getAlarm()===null)await this.ctx.storage.setAlarm(Date.now()+30000);
+  if(this.lobby.rooms.length){
+   const next=Math.min(Date.now()+30000,...this.lobby.rooms.flatMap(r=>r.players.filter(p=>p.loss&&!p.loss.ready).map(p=>p.loss.respawnAt)));
+   const alarm=await this.ctx.storage.getAlarm();
+   if(alarm==null||next<alarm)await this.ctx.storage.setAlarm(next);
+  }
  }
  async fetch(request){
   if(!this.quota()||this.ctx.getWebSockets().length>=30)return new Response('Experimental capacity reached',{status:503});
@@ -185,6 +216,31 @@ export class MultiplayerLobby {
   const room=this.lobby.rooms.find(r=>r.players.some(p=>p.id===a.id));
   const p=room?.players.find(p=>p.id===a.id);
   try{
+   if(m.type==='destroy-ship'){
+    const deny=()=>this.send(ws,{type:'notice',message:'Ship test declined. Check developer access and ship location.'});
+    if(!p?.connected||p.loss||p.last+LEASE<=now||m.room!==room.id||m.epoch!==room.epoch||
+       m.group!==p.location||!/^(body|space):.+/.test(p.location)||
+       !near(m.pos,p.anchor,rangeFor(p.location)*1.25)||!Array.isArray(m.q)||m.q.length!==4||
+       !m.q.every(Number.isFinite)||Math.abs(Math.hypot(...m.q)-1)>.04||
+       (a.lastTest&&now-a.lastTest<3000))return deny();
+    const recent=this.motion.get(p);
+    if(recent&&recent.group===p.location&&now-recent.time<1500&&recent.mode!=='ship')return deny();
+    a.lastTest=now;ws.serializeAttachment(a);
+    // Only the authenticated socket's own ship is eligible. Never retain the developer credential.
+    if(!await developerAllowed(this.env,m.developer))return deny();
+    const at=Date.now();
+    if(!this.lobby.rooms.includes(room)||!room.players.includes(p)||!p.connected||p.loss||
+       ws.readyState!==1||room.epoch!==m.epoch||p.location!==m.group||room.expires<=at||
+       a.authUntil<=at||p.last+LEASE<=at||!near(m.pos,p.anchor,rangeFor(p.location)*1.25))return deny();
+    p.loss={id:crypto.randomUUID(),at,respawnAt:at+RESPAWN_MS,reason:'Developer Test',
+     pos:m.pos,q:m.q,parked:m.parked===true,ready:false};
+    this.motion.delete(p);
+    await this.persist();this.broadcast();return;
+   }
+   if(m.type==='respawn-ack'&&p?.loss?.ready&&m.id===p.loss.id){
+    delete p.loss;this.motion.delete(p);
+    await this.persist();this.broadcast();return;
+   }
    if(m.type==='list'){this.send(ws,this.stateFor(a.id));return}
    if(m.type==='quick')this.lobby.quickJoin(a,now);
    else if(m.type==='create'||m.type==='join')this.lobby.join(a,m.id,now,m.type==='create');
@@ -207,6 +263,10 @@ export class MultiplayerLobby {
     }
    }
    else if(m.type==='presence'&&p&&short(m.location,100)&&finiteAnchor(m.anchor)){
+    if(p.loss){
+     // Keep the session alive during recovery without accepting a new location.
+     p.last=now;p.until=now+LEASE+GRACE;return;
+    }
     Object.assign(p,{location:m.location,anchor:m.anchor,foreground:m.foreground!==false,last:now,until:now+LEASE+GRACE,connected:true,
      device:['PC','Mobile','Tablet'].includes(m.device)?m.device:'Unknown',level:limits(m.level,100,1),capability:Math.max(0,Math.min(32,Number(m.capability)||0)),ping:Math.max(0,Math.min(999,Number(m.ping)||999))});
     this.lobby.elect(room,now);
@@ -225,7 +285,7 @@ export class MultiplayerLobby {
   if(!Array.isArray(packet)||![7,8].includes(packet.length)||!Array.isArray(to)||to.length>9||!finiteAnchor(packet[2]))return;
   const room=this.lobby.rooms.find(room=>room.expires>now&&room.players.some(p=>p.id===id));
   const sender=room?.players.find(p=>p.id===id);
-  if(!sender?.connected||sender.last+LEASE<=now||epoch!==room.epoch||!sender.location||sender.location!==packet[1])return;
+  if(sender?.loss||!sender?.connected||sender.last+LEASE<=now||epoch!==room.epoch||!sender.location||sender.location!==packet[1])return;
   const [sequence,group,pos,q,mode,state,paint]=packet;
   if(!Number.isSafeInteger(sequence)||sequence<0||!paint||typeof paint!=='object'||Array.isArray(paint))return;
   const previous=this.motion.get(sender);
@@ -255,7 +315,13 @@ export class MultiplayerLobby {
  async alarm(){
   const now=Date.now();
   for(const ws of this.ctx.getWebSockets())if(ws.deserializeAttachment()?.authUntil<=now)ws.close(1008,'Sign-in needs renewal');
-  this.lobby.prune(now);await this.persist();this.broadcast();
-  if(this.lobby.rooms.length)await this.ctx.storage.setAlarm(Date.now()+30000);
+  this.lobby.prune(now);
+  for(const room of this.lobby.rooms)for(const p of room.players){
+   if(p.loss&&!p.loss.ready&&p.loss.respawnAt<=now){
+    p.loss.ready=true;p.location='body:Earth';p.anchor=[0,0,0];
+    this.motion.delete(p);
+   }
+  }
+  await this.persist();this.broadcast();
  }
 }

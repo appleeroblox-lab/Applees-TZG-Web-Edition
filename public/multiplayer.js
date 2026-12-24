@@ -561,6 +561,15 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
   for(const player of network.room.players){
    if(player.id===network.self||player.location!==local.group)continue;
    const peer=peers.get(player.id),packet=peer?.pose;
+   if(player.loss){
+    const loss=player.loss,age=(Date.now()+network.serverOffset-loss.at)/1000;
+    if(!loss.hidden&&age<2.7&&distance(loss.pos,local.pos)<=locationRange(local.group)){
+     const wreck={group:player.location,mode:'ship',pos:loss.pos,q:loss.q,state:loss.parked?'idle':'fly',
+      engine:false,paint:packet?.mode==='ship'?packet.paint:{parts:{}},loss,age};
+     draw(player.id,wreck);
+    }
+    continue;
+   }
    const nearby=packet&&now-peer.seen<=8500&&packet.group===local.group&&distance(packet.pos,local.pos)<=locationRange(local.group);
    let separation;
    if(nearby){
@@ -624,5 +633,5 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  };
  inspect.onclick=async()=>{await checkAccess(true);diagnostic();notify(approved?'Multiplayer beta access verified.':'This account has no multiplayer beta access, or signaling is unavailable.')};
  const diagnosticTimer=setInterval(()=>{if(debug.offsetParent)diagnostic()},1000);diagnosticTimer.unref?.();
- return {update,network,disconnect,returnHome,checkAccess,get entered(){return entered}};
+ return {requestShipLoss:developer=>entered&&network.requestShipLoss(pose(),developer),update,network,disconnect,returnHome,checkAccess,get entered(){return entered}};
 }

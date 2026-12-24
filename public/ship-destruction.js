@@ -92,7 +92,7 @@ function fireball(canvas){
  };
 }
 
-export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit}){
+export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,serverTimeLeft}){
  const overlay=document.createElement('dialog');
  overlay.id='shipLoss';overlay.setAttribute('aria-label','Ship Destroyed');
  overlay.innerHTML='<canvas></canvas><section hidden><h2>Ship Destroyed</h2><p>Your ship has been destroyed.</p><p>Reason: <strong></strong></p><div class="respawnRow"><i></i><div>Respawning...<small>Returning to spawn point</small></div><output>3</output></div></section>';
@@ -154,7 +154,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit}
    shown=now;overlay.classList.add('black');card.hidden=false;
    overlay.querySelector('canvas').hidden=true;
   }
-  const left=3000-(now-shown);
+  const left=serverTimeLeft?Math.min(3000,serverTimeLeft()):3000-(now-shown);
   counter.textContent=Math.max(1,Math.ceil(left/1000));
   if(left<=0){
    done=now;restore();card.hidden=true;respawn();overlay.classList.add('returning');
@@ -170,4 +170,20 @@ export function respawnAtEarth(flight,surface,earth,enterSurface){
  surface.event=null;
  surface.body=null;
  enterSurface(earth,true);
+}
+
+// A spatial effect attached to a remote model. Never touches the local HUD or camera.
+export function remoteBreakup(rig,glow){
+ const fragments=fracture(rig);
+ const flare=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xff9b36,blending:T.AdditiveBlending,depthWrite:false}));
+ rig.ship.add(flare);
+ return {
+  update(age){
+   const t=Math.max(0,age-.4);
+   fragments.update(.32*(1-Math.exp(-8*t))+.21*t);
+   flare.scale.setScalar(22*(1-Math.exp(-18*t)));
+   flare.material.opacity=Math.max(0,1-t/1.4)**2;
+  },
+  dispose(){fragments.dispose();flare.removeFromParent();flare.material.dispose()}
+ };
 }

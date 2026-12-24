@@ -123,20 +123,20 @@ export function travelScanner(cover,account){
  }
  rotate();
  let tick=null;
- const tips=setInterval(rotate,5000);
+ const tips=window.setInterval(rotate,5000);
  const set=p=>{panel.firstElementChild.textContent=Math.round(p)+'%'};
  set(0);
  function follow(animation){
   if(!animation?.effect?.getComputedTiming){set(94);return}
-  tick=setInterval(()=>{
+  tick=window.setInterval(()=>{
    const progress=animation.effect.getComputedTiming().progress;
    if(progress!=null)set(progress*94);
-   if(progress===1)clearInterval(tick);
+   if(progress===1)window.clearInterval(tick);
   },80);
  }
  function stop(){
-  clearInterval(tips);clearInterval(tick);panel.remove();travelSessions.delete(cover);
+  window.clearInterval(tips);window.clearInterval(tick);panel.remove();travelSessions.delete(cover);
  }
  travelSessions.set(cover,stop);
- return {set,follow,complete(){clearInterval(tick);set(100)}};
+ return {set,follow,complete(){window.clearInterval(tick);set(100)}};
 }

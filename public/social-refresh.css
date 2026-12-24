@@ -578,41 +578,125 @@ body.referenceHUD #creditsDialog[open] .creditsContent .creditsRoles{background:
 body.referenceHUD #debugWindow #debugContent #debugLogs{background:#00192bcc!important;color:#e6faff!important}
 body.referenceHUD #captureMethodDialog .recordOptions button.recordStart{background:#086890!important;border-color:#73eaff!important}
 
-/* Edge-to-edge title bars follow the Debug Menu's desktop and compact breakpoints. */
-body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open]{
- --bar-padding:8px 12px;
- --bar-title:24px;
- --bar-height:56px;
- --bar-inset:0px;
-}
 body.referenceHUD :is(#captureMethodDialog,#routeDialog)[open]{
- --bar-inset:18px;
- padding:0 var(--bar-inset) 16px!important;
-}
-@media(max-width:650px),(max-height:480px){
- body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open]{
-  --bar-padding:5px 8px;
-  --bar-title:18px;
-  --bar-height:49px;
- }
-}
-body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead){
- box-sizing:border-box!important;display:flex!important;align-items:center!important;
- justify-content:space-between!important;gap:12px!important;flex:none!important;
- margin:0 calc(-1 * var(--bar-inset))!important;padding:var(--bar-padding)!important;
- width:auto!important;min-height:var(--bar-height)!important;height:auto!important;
- background:#076991!important;border:0!important;border-bottom:1px solid #32c6ff!important;
- border-radius:0!important;text-indent:0!important;box-shadow:inset 0 -1px #39c4f9!important;
+ --head-gap:18px;padding:0 18px 16px!important;
 }
 body.referenceHUD :is(#captureMethodDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead) small{display:none!important}
-body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead) h2{
- margin:0!important;font-size:var(--bar-title)!important;line-height:1.15!important;
- text-align:left!important;color:white!important;overflow-wrap:anywhere;
+/* Explorer Guide stays scrollable during flight. */
+body.referenceHUD #helpDialog[open]{
+ position:fixed!important;inset:0!important;margin:auto!important;isolation:isolate;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ width:min(560px,94vw)!important;height:min(530px,90dvh)!important;max-height:90dvh!important;
+ padding:0 9px 9px!important;gap:10px!important;overflow:hidden!important;
+ border:2px solid #00aaff!important;border-radius:10px!important;background:#000c14ef!important;
+ box-shadow:0 0 44px #00aaff38!important;color:white!important;font:15px/1.35 'Fredoka One',sans-serif!important;
 }
-body.referenceHUD :is(#captureMethodDialog,#routeDialog,#creditsDialog)[open] > :is(.captureHead,.dialogHead) > button{
- width:38px!important;height:38px!important;max-width:38px!important;max-height:38px!important;
- min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
- flex:none!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;
- border:1px solid #ff647e!important;border-radius:6px!important;background:#7c283f!important;
- line-height:1!important;box-shadow:none!important;color:white!important;
+body #helpDialog[open]::before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.15;
+}
+body.referenceHUD #helpDialog .helpGuide{
+ display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ scrollbar-gutter:stable;border:1px solid #ffffff80;border-radius:5px;padding:12px;background:#00121aa6;
+}
+body #helpDialog .helpGuide section{margin-bottom:18px;border:0;padding:0}
+body #helpDialog .helpGuide h3{color:#8ae1ff;font-size:16px;margin:0 0 5px}
+body #helpDialog .helpGuide :is(p,li,dt,dd){font-size:14px;line-height:1.5;color:#e1f4ff}
+body.referenceHUD #helpDialog #startBtn{
+ align-self:flex-end;flex:none;box-sizing:border-box;font:400 15px/1.35 'Fredoka One',sans-serif!important;
+ background:#005d8b!important;border:1px solid #1aff66!important;border-radius:5px!important;color:white!important;
+ padding:7px 12px!important;min-height:38px!important;box-shadow:inset 0 0 0 2px #ffffff22!important;margin:0!important;
+}
+body.referenceHUD #helpDialog[open]{--head-gap:9px}
+body.referenceHUD.homeExperimentOpen #helpDialog[open]{--head-top:9px}
+body.referenceHUD #globalChat #chatPanel{
+ --head-gap:7px;padding:0 7px 7px!important;border:2px solid #00aaff!important;border-radius:12px!important;
+ background:linear-gradient(#001728e0,#001728e0),url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y,#021726!important;
+}
+body.referenceHUD #globalChat #chatPanel :is(#chatForm,#chatReportPanel,.chatHead) button:not(#chatClose){
+ background:#06486b!important;border:1px solid #28aeeb!important;color:white!important;border-radius:6px!important;
+}
+body.referenceHUD #globalChat #chatPanel :is(#chatInput,#chatMessages){
+ background:#001a2cbf!important;color:white!important;border:1px solid #3388b5!important;border-radius:6px!important;
+}
+body.referenceHUD #globalChat #chatPanel #chatOnlinePlayers{min-width:0;overflow-wrap:anywhere;color:#b9f0ff}
+body.referenceHUD #globalChat #chatPanel .chatHead>div{display:flex;align-items:center;gap:4px;flex:none}
+
+/* Shared compact title bar. Keep each panel's content spacing below the bar. */
+body.referenceHUD :is(#messageEditor,#connectionWarning,.chatActionDialog){
+ background:linear-gradient(#001728e0,#001728e0),url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y,#021726!important;
+ border:2px solid #00aaff!important;border-radius:12px!important;color:white;
+}
+body.referenceHUD #messageEditor textarea{
+ background:#00243b!important;border-color:#258abe!important;color:white;
+}
+body.referenceHUD :is(#messageEditor .messageEditorActions,#connectionWarning) > button{
+ background:#06486b!important;color:white!important;border:1px solid #28aeeb!important;border-radius:7px!important;
+}
+body.referenceHUD :is(dialog.gameSelectionDialog,dialog.avatarCropPanel,#photoLibrary,dialog[id$="PhotoLibrary"],#dailyRewards,#planetMapMenu,#guestMenu,dialog.accountActionModal,#warpConfirmDialog,#freeCameraConfirmDialog,#hudDialog,#placesDialog,#tourDialog,#craftingDialog,#tradeDialog,#updateLogsDialog)[open],
+body.referenceHUD #planetMapMenu[role=dialog],
+body.referenceHUD #mapDialog #selection:has(>.mapInfoHead){
+ --head-gap:12px;padding:0 var(--head-gap) 12px!important;
+}
+body.referenceHUD #mapDialog #selection:has(>.mapInfoHead){
+ --head-gap:7px;overflow:auto!important;max-height:calc(100dvh - 88px)!important;
+}
+body.referenceHUD :is(#messageEditor,#connectionWarning,.chatActionDialog){--head-gap:16px;padding:0 16px 16px!important}
+body.referenceHUD dialog.gameSelectionDialog.loginLanguageChoice[open]{--head-gap:9px;padding:0 9px 9px!important}
+body.referenceHUD dialog.gameSelectionDialog.mapSelectionDialog[open]{--head-gap:12px;padding:0 12px 12px!important}
+body.referenceHUD #achievementsMenu{--head-gap:7px;--head-top:7px}
+body.referenceHUD #inventoryDialog.cargoDialog{--head-gap:14px;--head-top:14px}
+@media(max-height:550px){
+ body.referenceHUD #inventoryDialog.cargoDialog{--head-gap:12px;--head-top:9px}
+}
+body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead),
+body.referenceHUD #globalChat #chatPanel > .chatHead,
+body.referenceHUD #mapDialog #selection > .mapInfoHead,
+body.referenceHUD #debugAuthorization .authorizationCard .authorizationHead,
+body.referenceHUD #newUpdateDialog .newUpdateCard > header,
+body.referenceHUD #gameRulesDialog .rulesHeader,
+body.referenceHUD #debugWindow #debugDrag,
+body.referenceHUD #captureMethodDialog[open] > .captureHead,
+body.referenceHUD #planetMapMenu[role=dialog] > header{
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex:none!important;gap:7px!important;width:auto!important;min-height:42px!important;height:auto!important;
+ margin-top:calc(-1 * var(--head-top,0px))!important;margin-inline:calc(-1 * var(--head-gap,0px))!important;
+ padding:5px 7px!important;background:#086994!important;border:0!important;border-radius:0!important;
+ box-shadow:inset 0 -1px #00aaff!important;text-indent:0!important;
+}
+body.referenceHUD :is(#messageEditor,#connectionWarning,.chatActionDialog,#photoLibrary,dialog[id$="PhotoLibrary"],#dailyRewards,#planetMapMenu,dialog.gameSelectionDialog) > header,
+body.referenceHUD :is(#photoLibrary,dialog[id$="PhotoLibrary"],#dailyRewards,dialog.gameSelectionDialog:not(.loginLanguageChoice)) > :is(.dialogHead,.journeyHead){margin-bottom:10px!important}
+body.referenceHUD #planetMapMenu>header{top:0!important}
+body.referenceHUD #dailyRewards .journeyHead>div>small{display:none}
+body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead) :is(h1,h2),
+body.referenceHUD #mapDialog #selection .mapInfoHead strong,
+body.referenceHUD #newUpdateDialog .newUpdateCard > header h2,
+body.referenceHUD #gameRulesDialog .rulesHeader h2,
+body.referenceHUD #debugWindow #debugDrag > strong,
+body.referenceHUD #captureMethodDialog[open] .captureHead h2,
+body.referenceHUD #planetMapMenu #planetMapTitle,
+body.referenceHUD #globalChat #chatPanel > .chatHead > strong{
+ margin:0!important;padding:0!important;text-indent:0!important;text-align:left!important;font-size:18px!important;line-height:1.15!important;
+ color:white!important;overflow-wrap:anywhere;min-width:0;
+}
+body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead) > button:last-child,
+body.referenceHUD #mapDialog #selection #mapInfoClose,
+body.referenceHUD #gameRulesDialog .rulesHeader button.entryClose,
+body.referenceHUD #debugAuthorization .authorizationCard .authorizationHead button,
+body.referenceHUD #newUpdateDialog .newUpdateCard > header button,
+body.referenceHUD #debugWindow #debugDrag #debugClose,
+body.referenceHUD #captureMethodDialog[open] .captureHead button.captureClose,
+body.referenceHUD #planetMapMenu #planetMapClose,
+body.referenceHUD #globalChat #chatPanel .chatHead #chatClose:enabled{
+ box-sizing:border-box!important;flex:0 0 32px!important;width:32px!important;height:32px!important;
+ min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;
+ margin:0!important;padding:0!important;box-shadow:none!important;
+ background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;
+ color:transparent!important;text-shadow:none!important;border:1px solid red!important;border-radius:4px!important;
+}
+body.referenceHUD :is(#captureMethodDialog,#creditsDialog,dialog.gameSelectionDialog) :is(.dialogHead,.captureHead)>button:last-child>svg{visibility:hidden}
+body.referenceHUD #mapDialog #selection .mapInfoHead{position:sticky;top:0;z-index:2}
+body.referenceHUD #mapDialog #selection .mapInfoHead{container-type:inline-size}
+body.referenceHUD #mapDialog #selection .mapInfoHead strong{
+ font-size:clamp(11px,8cqi,18px)!important;line-height:1.1!important;
 }

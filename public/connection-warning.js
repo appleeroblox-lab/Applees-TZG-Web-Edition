@@ -19,8 +19,8 @@ export function showConnectionWarning(error){
  if(!dialog){
   dialog=document.createElement('dialog');dialog.id='connectionWarning';
   dialog.setAttribute('aria-labelledby','connectionWarningTitle');
-  dialog.innerHTML='<h2 id="connectionWarningTitle">Uh Oh!! Something went wrong</h2><p>Check your internet connection. If your network provider blocks access, try a VPN, then refresh the page and try again.</p><p class="connectionError"></p><button type="button">Got it</button>';
-  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.innerHTML='<header class="dialogHead"><h2 id="connectionWarningTitle">Uh Oh!! Something went wrong</h2><button type="button" aria-label="Close">×</button></header><p>Check your internet connection. If your network provider blocks access, try a VPN, then refresh the page and try again.</p><p class="connectionError"></p><button type="button">Got it</button>';
+  for(const button of dialog.querySelectorAll('button'))button.onclick=()=>dialog.close();
   for(const type of ['keydown','keyup','pointerdown'])dialog.addEventListener(type,e=>e.stopPropagation());
   document.body.append(dialog);
  }

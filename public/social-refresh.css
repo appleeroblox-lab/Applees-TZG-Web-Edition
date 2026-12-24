@@ -297,36 +297,32 @@ body.referenceHUD :is(#mapDialog #selection,#utilityMenu,#chatReportPanel,#hudDi
  border-color:#08b8ff!important;border-radius:12px!important;
  box-shadow:inset 0 0 0 1px #009edb,0 8px 22px #0006!important;color:white!important;
 }
-body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,
- #warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,
- .gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation){
- & > .dialogHead, & > h2:first-child{
+body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) > .dialogHead, body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) > h2:first-child{
   background:#076991!important;border-radius:6px!important;color:white!important;
   box-shadow:inset 0 -1px #35c9ff!important;text-indent:10px;
  }
- & > .dialogHead > button:last-child{
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) > .dialogHead > button:last-child{
   background:#7c283f!important;color:white!important;border:1px solid #ff647e!important;
   border-radius:6px!important;padding:0!important;text-indent:0;
   aspect-ratio:1;box-shadow:none!important;
  }
- & :is(.warpSummary,.photoBrowse,.systemUnlockPrice,.systemUnlockWallet,textarea){
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) :is(.warpSummary,.photoBrowse,.systemUnlockPrice,.systemUnlockWallet,textarea){
   background:#00243bd9!important;color:white!important;border-color:#258abe!important;
   border-radius:7px!important;
  }
- & :is(.warpActions,.messageEditorActions,.gameSelectionOptions,.avatarCropActions) button,
- & :is(.photoLibraryRetry,.birthdayContinue){
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) :is(.warpActions,.messageEditorActions,.gameSelectionOptions,.avatarCropActions) button,
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) :is(.photoLibraryRetry,.birthdayContinue){
   background:#06486b!important;border:1px solid #28aeeb!important;
   color:white!important;border-radius:6px!important;box-shadow:none!important;
  }
- & :is(.warpActions,.messageEditorActions,.gameSelectionOptions,.avatarCropActions) button:is(:enabled:hover,[aria-pressed=true],.primary,[type=submit]){
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) :is(.warpActions,.messageEditorActions,.gameSelectionOptions,.avatarCropActions) button:is(:enabled:hover,[aria-pressed=true],.primary,[type=submit]){
   background:#087daf!important;border-color:#81ecff!important;
  }
- & .photoBrowse input::file-selector-button{
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) .photoBrowse input::file-selector-button{
   background:#086e99;border:1px solid #52cdff;border-radius:5px;color:white;font:inherit;cursor:pointer;
  }
- & .warpSummaryRow span{color:#91e6ff}
- & .warpSummaryRow #warpPrice{color:#ffe397}
-}
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) .warpSummaryRow span{color:#91e6ff}
+ body.referenceHUD :is(#hudDialog,#placesDialog,#tourDialog,#routeDialog,#installHelpDialog,#creditsDialog,#warpConfirmDialog,#photoLibrary,dialog[id$="PhotoLibrary"],.avatarCropPanel,.gameSelectionDialog,.chatActionDialog,.guestNameDialog,.accountActionModal,.birthdayConfirmation) .warpSummaryRow #warpPrice{color:#ffe397}
 body.referenceHUD .chatActionDialog > p:not([role]){color:#d2f4ff}
 /* The viewer keeps the full canvas available for pan and pinch gestures. */
 body.referenceHUD dialog.imageViewer[open] .imageViewerBar{

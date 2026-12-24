@@ -599,7 +599,12 @@
     "textures/multiplayer-rocket-bg.webp",
     "drift/state.js",
     "drift/switch.js",
-    "drift/welcome.js"
+    "drift/welcome.js",
+    "stellar-hud.js",
+    "stellar-session.js",
+    "icons/durability.png",
+    "sounds/notification.mp3",
+    "sounds/notification-warning.mp3"
   ],
   "versionedFiles": [
     "multiplayer.css",
@@ -900,7 +905,9 @@
     "paint-geometry.js",
     "drift/state.js",
     "drift/switch.js",
-    "drift/welcome.js"
+    "drift/welcome.js",
+    "stellar-hud.js",
+    "stellar-session.js"
   ],
   "fileVersions": {
     "announcement-inbox.css": 325,
@@ -908,7 +915,7 @@
     "debug-announcements.js": 310,
     "icons/inbox.svg": 310,
     "multiplayer.css": "321.15",
-    "multiplayer-network.js": "325.4",
+    "multiplayer-network.js": "325.8",
     "multiplayer.js": "325.4",
     "game-lifecycle.js": 293,
     "account-pages.js": 244,
@@ -940,10 +947,10 @@
     "emoji-picker.js": 187,
     "explorer.js": 262,
     "file-picker.js": 287,
-    "flight.js": 199,
+    "flight.js": "325.8",
     "forestry.js": 323,
     "friends-ui.js": 317,
-    "game.js": "325.7",
+    "game.js": "325.8",
     "gif-gallery.js": 96,
     "ground-weather.js": 288,
     "identity-ui.js": 91,
@@ -966,7 +973,7 @@
     "ship-destruction.js": "325.7",
     "ship-respawn.js": 182,
     "social-ui.js": 291,
-    "sound.js": "325.6",
+    "sound.js": "325.8",
     "sounds/ambience-home.m4a": 272,
     "stellar-glare.js": 196,
     "supabase-config.js": 61,
@@ -1100,7 +1107,7 @@
     "surface-palette.js": 286,
     "minimap.js": 324,
     "minimap.css": 127,
-    "index.html": 325,
+    "index.html": "325.8",
     "warp-effects.js": 264,
     "reentry-plume.js": 182,
     "textures/reentry-shine.png": 128,
@@ -1206,7 +1213,7 @@
     "event-feed.js": 224,
     "guest-profile.js": 232,
     "connection-warning.js": "325.1",
-    "social-refresh.css": "325.7",
+    "social-refresh.css": "325.8",
     "home-experiment.js": 325,
     "home-experiment.css": 325,
     "home-world.js": 324,
@@ -1223,7 +1230,9 @@
     "drift/state.js": 324,
     "drift/switch.js": 324,
     "drift/welcome.js": 325,
-    "compact-v88.css": 325
+    "compact-v88.css": 325,
+    "stellar-hud.js": "325.8",
+    "stellar-session.js": "325.8"
   },
   "publicReleaseVersion": 325,
   "clientVersion": "v0.0.325"

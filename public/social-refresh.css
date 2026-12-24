@@ -722,3 +722,16 @@ body.shipDestroyed #vitals{visibility:hidden!important}
 #shipLoss .lossText .lossReason,#shipLoss .lossText output{color:#ff303c}
 #shipLoss .lossText output{font-size:1.14em}
 @keyframes lossReveal{from{opacity:0}to{opacity:1}}
+
+/* Reuse the temperature track's responsive dimensions and rim. */
+#durability[hidden],body.onFoot #durability,body.shipDestroyed #durability{display:none!important}
+#durability .tempTrack{background:#062642e6!important;display:grid;place-items:center}
+#durability b,#flightNotice i{position:absolute;inset:0;transform-origin:left}
+#durability b{background:#5ec739;transition:transform .38s ease-out,background-color .38s}
+#durability span,#flightNotice{font-family:'Fredoka One',sans-serif;color:white;text-shadow:0 1px 3px #00121d}
+#durability span{position:relative;font-size:clamp(10px,1.65vmin,14px);line-height:1}
+#flightNotice{position:fixed;z-index:1000000;top:0;left:50%;transform:translate(-50%,-120%);transition:transform .2s ease-in;pointer-events:none;width:max-content;max-width:88vw;box-sizing:border-box;overflow-wrap:anywhere;text-align:center;background:#052344f5;border:2px solid #36bce8;border-radius:14px;padding:.66em 1.35em;font-size:clamp(13px,2.1vmin,21px);line-height:1.25}
+#flightNotice.visible{transform:translate(-50%,max(12px,env(safe-area-inset-top)));transition-timing-function:ease-out}
+#flightNotice i{inset:auto 12px 4px;height:3px;border-radius:3px;background:#68dcff}
+#flightNotice.warning{border-color:#ff9668}
+#flightNotice.warning i{background:#ff9668}

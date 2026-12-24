@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import {build} from '../multiplayer/build-stars.mjs';
+import data from '../multiplayer/stellar-data.mjs';
+import {advance,exposure,heatRadius,sample,zones} from '../multiplayer/thermal.mjs';
+import {MultiplayerLobby} from '../multiplayer/worker.mjs';
+import {stellarSession} from '../public/stellar-session.js';
+import {Flight} from '../public/flight.js';
+import {bodies} from '../public/catalog.js';
+
+assert.deepEqual(data,JSON.parse(JSON.stringify(build())),'refresh Worker catalog');
+const systems=zones(),sun=systems.get('Sol')[0];
+assert.equal(sun.outer,.9*578943.759609);
+assert.equal(systems.get('TRAPPIST-1')[0].outer,14400);
+assert.equal(heatRadius({radius:100,luminosity:4},1000),2000);
+assert(systems.has('Proto Solar System'));
+for(const stars of systems.values())for(const star of stars)assert(star.outer>star.radius);
+const at=d=>[sun.pos[0]+d,0,0];
+assert.equal(exposure([sun],at(sun.outer+1)),0);
+assert.equal(exposure([sun],at(sun.outer-1)),1);
+assert.equal(exposure([sun],at(sun.radius+1)),20);
+assert.equal(exposure([sun],at(sun.radius)),Infinity);
+assert.equal(exposure([sun],at(-50000),at(50000)),Infinity);
+const flight=new Flight(bodies);
+flight.pos.fromArray(at(-50000));flight.collide(flight.pos.clone().fromArray(at(50000)));
+assert.equal(flight.event.type,'starContact');
+assert.equal(exposure([sun],flight.pos.toArray()),Infinity);
+const p={};
+advance(p,0,7);advance(p,3499,0);advance(p,3500,1);
+assert.equal(p.hp,100);
+advance(p,14000);advance(p,14000);
+assert.equal(p.hp,97);
+const q=[0,0,0,1];
+const warp={};
+sample(warp,{system:'Sol',body:'Earth',pos:[0,0,0],q},0,systems);
+assert(!sample(warp,{system:'Proxima',pos:[0,0,0],q},100,systems));
+assert(!sample(warp,{system:'Sol',pos:at(1),q},100,systems));
+sample(warp,{system:'Sol',warp:'Sun',pos:[0,0,0],q},200,systems);
+assert.equal(sample(warp,{system:'Sol',pos:at(sun.radius+100),q},10200,systems).heat,20);
+
+const clock=Date.now;
+try{
+ for(const solo of [true,false]){
+  let now=1000000,alarm,boot;
+  Date.now=()=>now;
+  const sockets=(solo?['pilot']:['pilot','peer']).map(id=>({
+   data:{id,name:id,solo,authUntil:now+60000,window:now,messages:0},readyState:1,events:[],
+   serializeAttachment(v){this.data=v},deserializeAttachment(){return structuredClone(this.data)},
+   send(v){this.events.push(JSON.parse(v))},close(){this.readyState=3}
+  }));
+  const store=new Map();
+  const ctx={getWebSockets:id=>sockets.filter(s=>!id||s.data.id===id),blockConcurrencyWhile(fn){boot=fn()},
+   storage:{sql:{exec:()=>[]},get:k=>structuredClone(store.get(k)),put:(k,v)=>store.set(k,structuredClone(v)),getAlarm:()=>alarm,setAlarm:v=>alarm=v}};
+  let server=new MultiplayerLobby(ctx,{});await boot;
+  const room=server.lobby.join(sockets[0].data,null,now,true);
+  const send=m=>server.webSocketMessage(sockets[0],JSON.stringify(m));
+  const view=()=>server.stateFor('pilot').room.players[0];
+  const pose=d=>send({type:'flight',room:room.id,system:'Sol',pos:at(d),q,hp:999,damage:0,durability:999,loss:{ready:true}});
+  if(!solo){
+   server.lobby.join(sockets[1].data,room.id,now);
+   Object.assign(room.players[1],{location:'space:Sol',anchor:at(14000)});
+  }
+  await pose(14000);
+  assert.equal(view().durability,100);assert.equal(alarm,now+3500);
+  now+=3499;await pose(14000);assert.equal(view().durability,100);
+  now++;alarm=null;await server.alarm();assert.equal(view().durability,80);
+  await pose(14000);assert.equal(view().durability,80);
+  server=new MultiplayerLobby(ctx,{});await boot;
+  assert.equal(view().durability,80);
+  now+=14000;alarm=null;await server.alarm();
+  const loss=view().loss;
+  assert.equal(loss.reason,'Thermal Damage');assert.equal(view().durability,0);
+  if(!solo){
+   const observer=sockets[1].events.at(-1).room.players[0];
+   assert.equal(observer.durability,0);assert.deepEqual(observer.loss.pos,at(14000));
+  }
+  await pose(0);await send({type:'respawn-ack',id:loss.id});assert.equal(view().loss.id,loss.id);
+  now=loss.respawnAt;alarm=null;await server.alarm();
+  assert.equal(view().location,'body:Earth');assert.equal(view().durability,100);
+  await send({type:'respawn-ack',id:loss.id});assert(!view().loss);
+  now+=6000;await pose(20000);now+=160;await pose(-20000);
+  assert.equal(view().loss.reason,'Stellar Collision');
+ }
+}finally{Date.now=clock}
+const out=[];
+const net={room:{id:'a',players:[{id:'me',durability:100}]},self:'me',socket:{readyState:1,bufferedAmount:0},send:m=>out.push(m)};
+const client=stellarSession({flight,surface:{},crew:{},hud(){},notice:{}});
+for(let i=0;i<20;i++)client.update(true,{entered:true,network:net},false,false);
+assert.equal(out.length,1);assert.equal(out[0].type,'flight');assert(!('durability' in out[0]));
+console.log('PASS stellar catalog, sweep, time, warp, solo, multiplayer, reconnect, Earth recovery and sample coalescing');
+
+const {durabilityHUD,notifications}=await import('../public/stellar-hud.js');
+let extraHits=0;
+const alerts=[],row={querySelector:()=>({style:{}})};
+const draw=durabilityHUD(row,{show:(...args)=>alerts.push(args),damage(){extraHits++},hide(){}});
+draw({durability:100,heat:false},true);assert(!row.hidden);
+for(const durability of [100,80,60,40,20,1])draw({durability,heat:true},true);
+draw({durability:1,heat:true},true);
+assert.equal(extraHits,3);
+draw({durability:1,heat:false},true);
+assert.deepEqual(alerts.map(a=>a[0]),['Warning: Entering Heat Zone','Your ship is taking thermal damage!',
+ 'Warning: Critical Ship Durability','You have exited the Heat Zone']);
+draw({durability:1},false);assert(row.hidden);
+draw({durability:0,loss:{}},true);assert(row.hidden);
+const cues=[],stops=[],label={},timers=new Map(),bar={animate(frames,opts){assert.equal(opts.duration,3000)}};
+const realTimer=setTimeout,clear=clearTimeout;
+try{
+ globalThis.setTimeout=(fn,ms)=>{timers.set(ms,fn);return ms};
+ globalThis.clearTimeout=id=>timers.delete(id);
+ const notice=notifications({querySelector:q=>q==='i'?bar:label,classList:{toggle(){},remove(){},add(){}}},
+  {start:async name=>{cues.push(name);return {source:{stop(){stops.push(name)}}}}});
+ notice.show('Normal');await Promise.resolve();
+ notice.show('Normal');notice.show('Warning',true);
+ assert.deepEqual(stops,['notification']);assert.equal(label.textContent,'Normal');
+ timers.get(200)();await Promise.resolve();
+ assert.equal(label.textContent,'Warning');assert.deepEqual(cues,['notification','notificationWarning']);
+ timers.get(3200)();assert.equal(stops.length,2);
+}finally{globalThis.setTimeout=realTimer;globalThis.clearTimeout=clear}
+console.log('PASS durability HUD, warning thresholds, replacement, countdown and audio cancellation');
+
+draw({durability:10,heat:true},true);
+draw({durability:0,loss:{reason:'Thermal Damage'}},true);
+draw({durability:0,loss:{reason:'Thermal Damage'}},true);
+assert.equal(extraHits,4);

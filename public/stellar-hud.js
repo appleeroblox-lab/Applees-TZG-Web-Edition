@@ -1,0 +1,64 @@
+export function notifications(node,sfx){
+ const label=node.querySelector('span'),bar=node.querySelector('i');
+ let timer,current='',sound,sequence=0,shown=false,lastCue='',lastAt=-Infinity;
+ function hide(){
+  clearTimeout(timer);sequence++;
+  sound?.source.stop();sound=null;
+  node.classList.remove('visible');shown=false;current='';
+ }
+ function play(cue,force=false){
+  if(!force&&lastCue===cue&&performance.now()-lastAt<750)return;
+  lastCue=cue;lastAt=performance.now();
+  const id=sequence;
+  sfx.start(cue,false,sfx.volume,()=>id===sequence).then(node=>{if(id===sequence)sound=node;else node?.source.stop()});
+ }
+ function damage(){
+  hide();
+  play('notificationWarning',true);
+ }
+ function show(text,warning=false,hit=false){
+  if(!text||current===text)return;
+  const replacing=shown||!!current;
+  hide();current=text;
+  const id=sequence;
+  const enter=()=>{
+   if(sequence!==id)return;
+   shown=true;label.textContent=text;
+   node.classList.toggle('warning',warning);
+   node.classList.add('visible');
+   bar.getAnimations?.().forEach(a=>a.cancel());
+   bar.animate?.([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:3000,delay:200,fill:'both'});
+   play(warning?'notificationWarning':'notification',hit);
+   timer=setTimeout(hide,3200);
+  };
+  if(replacing)timer=setTimeout(enter,200);else enter();
+ }
+ return {show,hide,damage};
+}
+
+export function durabilityHUD(row,notice){
+ const text=row.querySelector('span'),fill=row.querySelector('b');
+ let hp,hot=false,damageWarned=false;
+ return (pilot,aboard)=>{
+  row.hidden=!Number.isFinite(pilot?.durability)||!aboard||!!pilot.loss;
+  if(!Number.isFinite(pilot?.durability)||pilot.loss){
+   if(hot&&hp>0&&pilot?.loss?.reason==='Thermal Damage')notice.damage();
+   else if(hot)notice.hide();
+   hot=false;damageWarned=false;hp=undefined;return;
+  }
+  const next=pilot.durability;
+  if(next!==hp){
+   text.textContent=next+'%';
+   fill.style.transform='scaleX('+next/100+')';
+   fill.style.backgroundColor=next<=20?'#ee3544':next<=40?'#ff8927':next<=65?'#f5cc24':'#5ec739';
+  }
+  if(!pilot.heat&&hot){notice.show('You have exited the Heat Zone');damageWarned=false}
+  else if(pilot.heat&&next<=20&&(hp===undefined||hp>20))notice.show('Warning: Critical Ship Durability',true,next<hp);
+  else if(pilot.heat&&!hot)notice.show('Warning: Entering Heat Zone',true);
+  else if(pilot.heat&&next<hp&&!damageWarned&&next>20){
+   notice.show('Your ship is taking thermal damage!',true,true);damageWarned=true;
+  }
+  else if(pilot.heat&&next<hp)notice.damage();
+  hp=next;hot=pilot.heat;
+ };
+}

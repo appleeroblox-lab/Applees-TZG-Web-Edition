@@ -80,11 +80,15 @@ export class Flight {
   // Segment/sphere sweep catches fast crossings, not only endpoints inside a world.
   for(const b of this.active){
    if(['NEBULA','STAR CLUSTER','GALAXY','WORMHOLE'].includes(b.type))continue;
-   const entering=this.allowInterior&&((b.solid&&b.landable!==false)||/GAS GIANT|ICE GIANT/.test(b.type));const floor=(entering?atmosphereBoundary(b):collisionRadius(b,this.bodies))+(entering?0:(typeof padding==='function'?padding(b):padding)),delta=this.pos.clone().sub(before),length=delta.length();
+   const entering=this.allowInterior&&((b.solid&&b.landable!==false)||/GAS GIANT|ICE GIANT/.test(b.type));const floor=(entering?atmosphereBoundary(b):collisionRadius(b,this.bodies))+(entering||b.type==='STAR'?0:(typeof padding==='function'?padding(b):padding)),delta=this.pos.clone().sub(before),length=delta.length();
    let hit=null;
    if(before.distanceTo(b.pos)>floor&&length>0){const ray=new T.Ray(before,delta.clone().normalize());const p=ray.intersectSphere(new T.Sphere(b.pos,floor),V());if(p&&p.distanceTo(before)<=length)hit=p}
-   if(this.pos.distanceTo(b.pos)<floor)hit=this.pos.clone();
+   if(b.type==='STAR'?(!hit&&this.pos.distanceTo(b.pos)<=floor):this.pos.distanceTo(b.pos)<floor)hit=this.pos.clone();
    if(!hit)continue;
+   if(b.type==='STAR'){
+    const normal=hit.clone().sub(b.pos).normalize();
+    this.pos.copy(b.pos).addScaledVector(normal,collisionRadius(b,this.bodies));
+   }
    if(b.type==='STAR'||b.type==='BLACK HOLE'){this.nav=null;this.vel.set(0,0,0);this.throttle=0;this.cruiseSpeed=0;this.event={type:b.type==='BLACK HOLE'?'blackHoleContact':'starContact',b};return}
    const normal=hit.sub(b.pos).normalize();if(normal.lengthSq()<.1)normal.set(0,1,0);
    if(entering){this.nav=null;this.event={type:'enter',b,normal};return}

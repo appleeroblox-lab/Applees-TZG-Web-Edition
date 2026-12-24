@@ -1,5 +1,6 @@
+import {advance,MAX_HP,reset,sample,zones} from './thermal.mjs';
 import {motionIssue} from '../public/singularity-motion.js';
-export const BACKEND_VERSION = 'multiplayer-v8';
+export const BACKEND_VERSION = 'multiplayer-v9';
 const HOUR=3600000, LEASE=100000, GRACE=45000, MAX_MESSAGE=20000;
 const limits=(value,maximum,fallback)=>Math.max(1,Math.min(maximum,Number.parseInt(value)||fallback));
 const short=(value,max)=>typeof value==='string'&&value.length>0&&value.length<=max;
@@ -131,28 +132,34 @@ export default {
   if(url.pathname==='/health')return json({version:BACKEND_VERSION,enabled:env.BETA_ENABLED==='true'});
   if(!origins(env).includes(origin)||!origin)return json({error:'Origin unavailable.'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization',Vary:'Origin'}});
-  if(env.BETA_ENABLED!=='true')return json({error:'Experimental multiplayer is disabled.'},503,origin);
-  if(request.method!=='GET'||!['/access','/socket'].includes(url.pathname))return json({error:'Not found.'},404,origin);
+  const solo=url.pathname==='/solo';
+  if(!solo&&env.BETA_ENABLED!=='true')return json({error:'Experimental multiplayer is disabled.'},503,origin);
+  if(request.method!=='GET'||!['/access','/socket','/solo'].includes(url.pathname))return json({error:'Not found.'},404,origin);
   const protocols=(request.headers.get('Sec-WebSocket-Protocol')||'').split(',').map(s=>s.trim());
-  if(url.pathname==='/socket'&&(request.headers.get('Upgrade')?.toLowerCase()!=='websocket'||protocols[0]!=='tzg-beta'))return json({error:'WebSocket required.'},426,origin);
+  if(url.pathname!=='/access'&&(request.headers.get('Upgrade')?.toLowerCase()!=='websocket'||protocols[0]!=='tzg-beta'))return json({error:'WebSocket required.'},426,origin);
   try{
-   const token=url.pathname==='/socket'?protocols[1]:request.headers.get('Authorization')?.replace(/^Bearer /,'');
-   const user=await authenticate(token,env);
+   const token=url.pathname!=='/access'?protocols[1]:request.headers.get('Authorization')?.replace(/^Bearer /,'');
+   const guest=solo&&token==='guest';
+   const key=guest&&/^[a-f0-9-]{36}$/.test(protocols[2])?protocols[2]:crypto.randomUUID();
+   const user=guest?{id:'guest-'+key,name:'Guest',authUntil:Date.now()+HOUR}:await authenticate(token,env);
+   if(user&&solo)user.solo=true;
    if(!user)return json({error:'This account does not have multiplayer beta access.'},403,origin);
    if(url.pathname==='/access')return json({version:BACKEND_VERSION,authorized:true},200,origin);
    const relay=new Request('https://internal/socket',{headers:{Upgrade:'websocket','X-Beta-User':encodeURIComponent(JSON.stringify(user))}});
-   return await env.LOBBY.getByName('experimental-beta').fetch(relay);
+   return await env.LOBBY.getByName(solo?'solo:'+user.id:'experimental-beta').fetch(relay);
   }catch{return json({error:'Multiplayer signaling is temporarily unavailable.'},503,origin)}
  }
 };
 
 export class MultiplayerLobby {
  constructor(ctx,env){
+  this.systems=zones(Number(env.STELLAR_RADIUS_SCALE)>0?Number(env.STELLAR_RADIUS_SCALE):undefined);
   this.ctx=ctx;this.env=env;this.motion=new WeakMap();
   ctx.blockConcurrencyWhile(async()=>{
    const state=await ctx.storage.get('rooms')||[];
    this.lobby=new Lobby(state,env);
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS player_reports (room TEXT, reporter TEXT, target TEXT, reason TEXT, created INTEGER, PRIMARY KEY (room, reporter, target))');
+   ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS ship_state (pilot TEXT PRIMARY KEY, snapshot TEXT NOT NULL)');
    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS usage (day INTEGER PRIMARY KEY, count INTEGER NOT NULL)');
   });
  }
@@ -171,17 +178,34 @@ export class MultiplayerLobby {
  stateFor(user){
   const l=this.lobby,room=l.rooms.find(r=>r.players.some(p=>p.id===user));
   const viewer=room?.players.find(p=>p.id===user);
-  return {type:'state',shipLossEnabled:true,poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(player=>{const {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping}=player;return {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping,loss:visibleLoss(player,viewer)}})}:null};
+  return {type:'state',shipLossEnabled:true,poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(player=>{const {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping}=player;return {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping,durability:player.hp??MAX_HP,heat:!!player.heat,loss:visibleLoss(player,viewer)}})}:null};
  }
  broadcast(){
   for(const ws of this.ctx.getWebSockets()){
    const state=ws.deserializeAttachment();if(state)this.send(ws,this.stateFor(state.id));
   }
  }
+ saveShip(p){
+  // Only retain damage and pending recovery outside a room. No client payloads.
+  if((p.hp??MAX_HP)===MAX_HP&&!p.loss){
+   this.ctx.storage.sql.exec('DELETE FROM ship_state WHERE pilot=?',p.id);return;
+  }
+  this.ctx.storage.sql.exec('INSERT OR REPLACE INTO ship_state VALUES (?,?)',p.id,
+   JSON.stringify({hp:p.hp,loss:p.loss,location:p.loss?p.location:undefined}));
+ }
+ restoreShip(p){
+  if(p.hp!==undefined||p.loss)return;
+  const saved=[...this.ctx.storage.sql.exec('SELECT snapshot FROM ship_state WHERE pilot=?',p.id)][0];
+  if(!saved?.snapshot)return;
+  Object.assign(p,JSON.parse(saved.snapshot));
+  if(p.loss&&p.loss.respawnAt<=Date.now()){
+   reset(p);p.loss.ready=true;p.location='body:Earth';p.anchor=[0,0,0];
+  }
+ }
  async persist(){
   await this.ctx.storage.put('rooms',this.lobby.rooms);
   if(this.lobby.rooms.length){
-   const next=Math.min(Date.now()+30000,...this.lobby.rooms.flatMap(r=>r.players.filter(p=>p.loss&&!p.loss.ready).map(p=>p.loss.respawnAt)));
+   const next=Math.min(Date.now()+30000,...this.lobby.rooms.flatMap(r=>r.players.map(p=>p.loss?(p.loss.ready?Infinity:p.loss.respawnAt):p.nextHit||Infinity)));
    const alarm=await this.ctx.storage.getAlarm();
    if(alarm==null||next<alarm)await this.ctx.storage.setAlarm(next);
   }
@@ -195,21 +219,73 @@ export class MultiplayerLobby {
   server.serializeAttachment({...user,window:0,messages:0});
   const current=this.lobby.rooms.find(r=>r.players.some(p=>p.id===user.id));
   this.lobby.prune(Date.now());
-  if(current?.players.some(p=>p.id===user.id)&&this.lobby.rooms.includes(current)){
+  if(user.solo){
+   const room=this.lobby.join(user,null,Date.now(),true);
+   this.lobby.join(user,room.id,Date.now());
+   this.restoreShip(room.players[0]);
+   room.expires=Date.now()+2*HOUR;
+   await this.persist();this.broadcast();
+  }else if(current?.players.some(p=>p.id===user.id)&&this.lobby.rooms.includes(current)){
    this.lobby.join(user,current.id,Date.now());
    await this.persist();this.broadcast();
   }else this.send(server,this.stateFor(user.id));
   return new Response(null,{status:101,webSocket:client,headers:{'Sec-WebSocket-Protocol':'tzg-beta'}});
  }
+ breakShip(p,reason,now){
+  const {pos,q,system}=p.track;
+  p.location='space:'+system;p.anchor=pos;p.hp=0;p.nextHit=0;p.heat=0;
+  p.loss={id:crypto.randomUUID(),at:now,respawnAt:now+RESPAWN_MS,reason,pos,q,parked:false,ready:false};
+  this.motion.delete(p);
+ }
+ async flight(ws,a,m,now){
+  const room=this.lobby.rooms.find(r=>r.players.some(p=>p.id===a.id));
+  const p=room?.players.find(p=>p.id===a.id);
+  if(!p?.connected||p.loss||p.last+LEASE<=now||room.expires<=now||room.id!==m.room||
+     !finiteAnchor(m.pos)||!Array.isArray(m.q)||m.q.length!==4||!m.q.every(Number.isFinite)||
+     Math.abs(Math.hypot(...m.q)-1)>.04)return;
+  const before=p.hp,hot=!!p.heat;
+  const frame=sample(p,m,now,this.systems);
+  if(!frame){
+   if(p.track&&!m.warp&&now-(p.rejectedAt||0)>1000){
+    p.rejectedAt=now;
+    this.send(ws,{type:'flight-correction',room:room.id,track:p.track});
+   }
+   return;
+  }
+  if(a.solo){
+   p.last=now;p.until=now+LEASE+GRACE;
+   p.location=m.body?'body:'+m.body:'space:'+m.system;p.anchor=m.pos;
+  }
+  const reason=advance(p,now,frame.heat);
+  if(reason)this.breakShip(p,reason,now);
+  const changed=before!==p.hp||hot!==!!p.heat;
+  // Checkpoint on zone changes, damage and heartbeat. Live poses stay in memory.
+  if(changed)this.saveShip(p);
+  if(changed||now-(p.checkpoint||0)>15000){
+   p.checkpoint=now;await this.persist();
+  }
+  if(changed){
+   for(const peer of room.players)for(const socket of this.peers(peer.id))
+    this.send(socket,this.stateFor(peer.id));
+  }
+ }
  async webSocketMessage(ws,message){
   const a=ws.deserializeAttachment(),now=Date.now();
   if(a&&a.authUntil<=now){ws.close(1008,'Sign-in needs renewal');return}
   if(!a||typeof message!=='string'||message.length>MAX_MESSAGE){ws.close(1008,'Invalid message');return}
+  let m;try{m=JSON.parse(message)}catch{return}
+  if(!m||typeof m!=='object')return;
+  if(m.type==='flight'){
+   if(message.length>1024)return;
+   if(now-(a.flightWindow||0)>=1000){a.flightWindow=now;a.samples=0}
+   if((a.samples=(a.samples||0)+1)>24)return;
+   ws.serializeAttachment(a);
+   return this.flight(ws,a,m,now);
+  }
   if(now-a.window>=10000){a.window=now;a.messages=0}
   if(++a.messages>70){ws.close(1008,'Experimental request limit');return}
   ws.serializeAttachment(a);
-  let m;try{m=JSON.parse(message)}catch{return}
-  if(!m||typeof m!=='object')return;
+  if(a.solo&&!['destroy-ship','respawn-ack','developer-travel'].includes(m.type))return;
   if(m.type==='relay-pose'){
    if(now-(a.relayAt??0)<900||message.length>7000)return;
    a.relayAt=now;ws.serializeAttachment(a);
@@ -221,6 +297,16 @@ export class MultiplayerLobby {
   const room=this.lobby.rooms.find(r=>r.players.some(p=>p.id===a.id));
   const p=room?.players.find(p=>p.id===a.id);
   try{
+   if(m.type==='developer-travel'){
+    if(!p?.connected||p.loss||!short(m.body,120)||now-(a.travelAt||0)<1000)return;
+    a.travelAt=now;ws.serializeAttachment(a);
+    if(await developerDenial(this.env,m.developer))return;
+    if(p.connected&&!p.loss&&room.players.includes(p)&&ws.readyState===1){
+     p.debugTarget=m.body;
+     this.send(ws,{type:'travel-approved',room:room.id,body:m.body});
+    }
+    return;
+   }
    if(m.type==='destroy-ship'){
     const deny=reason=>this.send(ws,{type:'notice',message:'Ship test declined. '+reason});
     if(!p?.connected||p.last+LEASE<=now)return deny('Reconnect to the multiplayer server.');
@@ -243,11 +329,11 @@ export class MultiplayerLobby {
        a.authUntil<=at||p.last+LEASE<=at||!near(m.pos,p.anchor,rangeFor(p.location)*1.25))return deny('Your session or ship position changed. Retry when stationary.');
     p.loss={id:crypto.randomUUID(),at,respawnAt:at+RESPAWN_MS,reason:'Developer Test',
      pos:m.pos,q:m.q,parked:m.parked===true,ready:false};
-    this.motion.delete(p);
+    this.motion.delete(p);this.saveShip(p);
     await this.persist();this.broadcast();return;
    }
    if(m.type==='respawn-ack'&&p?.loss?.ready&&m.id===p.loss.id){
-    delete p.loss;this.motion.delete(p);
+    delete p.loss;this.motion.delete(p);this.saveShip(p);
     await this.persist();this.broadcast();return;
    }
    if(m.type==='list'){this.send(ws,this.stateFor(a.id));return}
@@ -286,6 +372,10 @@ export class MultiplayerLobby {
     if(target&&valid)for(const peer of this.peers(target.id))this.send(peer,{type:'signal',from:a.id,epoch:room.epoch,signal:s});
     return;
    }else return;
+   if(!p&&['create','join','quick'].includes(m.type)){
+    const joined=this.lobby.rooms.flatMap(r=>r.players).find(row=>row.id===a.id);
+    if(joined)this.restoreShip(joined);
+   }
    await this.persist();this.broadcast();
   }catch(error){this.send(ws,{type:'error',message:error.message||'Multiplayer request failed.'})}
  }
@@ -326,9 +416,15 @@ export class MultiplayerLobby {
   for(const ws of this.ctx.getWebSockets())if(ws.deserializeAttachment()?.authUntil<=now)ws.close(1008,'Sign-in needs renewal');
   this.lobby.prune(now);
   for(const room of this.lobby.rooms)for(const p of room.players){
+   if(!p.loss&&p.nextHit&&p.nextHit<=now){
+    const reason=advance(p,now);
+    if(reason)this.breakShip(p,reason,now);
+    this.saveShip(p);
+   }
    if(p.loss&&!p.loss.ready&&p.loss.respawnAt<=now){
+    reset(p);
     p.loss.ready=true;p.location='body:Earth';p.anchor=[0,0,0];
-    this.motion.delete(p);
+    this.motion.delete(p);this.saveShip(p);
    }
   }
   await this.persist();this.broadcast();

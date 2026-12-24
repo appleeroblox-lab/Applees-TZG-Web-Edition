@@ -101,6 +101,7 @@ export class MultiplayerNetwork {
     socket.onmessage=e=>{
      if(this.socket!==socket)return;
      let m;try{m=JSON.parse(e.data)}catch{return}
+     if(m.type==='flight-correction'||m.type==='travel-approved')this.flightMessage?.(m);
      if(m.type==='state'){if(!this.snapshot)this.directoryPing=Math.round(clock()-sentAt);clearTimeout(timer);this.receiveState(m);resolve()}
      if(m.type==='error'){this.lastError=m.message;this.onError(m.message)}
      if(m.type==='notice')this.onNotice(m.message);

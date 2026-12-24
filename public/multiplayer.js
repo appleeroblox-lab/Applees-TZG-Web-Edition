@@ -1,3 +1,4 @@
+import {travelScanner,endTravel} from './singularity.js';
 import {writeUI} from './localization.js?v=187';
 import {WormholeVisual} from './proto-visuals.js?v=195';
 import {setAvatar} from './social-ui.js?v=187';
@@ -88,6 +89,10 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  const loading=node('div',null,'multiplayerLoading');loading.hidden=true;
  const loadingTitle=node('h2'),retry=node('button','Retry'),back=node('button','Back to Home');
  const create=node('button','Create new server');create.hidden=true;
+ const travel=node('div',null,'mpTravel');
+ travel.innerHTML='<div class="homeTravelTitle">The Zero Gravity<span>Web Edition</span></div><div class="homeTravelTrack"><i></i></div>';
+ loading.append(travel);travel.hidden=true;
+ function clearTravel(){endTravel(travel);travel.hidden=true;loading.classList.remove('sgJoining')}
  const loadingActions=node('div',null,'multiplayerLoadingActions');loadingActions.append(create,retry,back);
  loadingTitle.setAttribute('role','status');loading.append(loadingTitle,loadingActions);document.body.append(loading);
  const exitNotice=node('div',null,'multiplayerExitNotice');
@@ -415,17 +420,21 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
    const prepare=async()=>{
     retry.hidden=back.hidden=create.hidden=true;
     loadingTitle.textContent=action==='quick'?'Searching for Multiplayer Server....':action==='create'?'Creating Multiplayer Server...':'Joining Multiplayer Server...';
+    travel.hidden=false;loading.classList.add('sgJoining');
+    const scanner=travelScanner(travel,account());
+    const progress=p=>{scanner.set(p);travel.querySelector('i').style.transform='scaleX('+(p/100)+')'};
+    progress(10);
     loading.classList.add('revealed');loading.hidden=false;
     loading.getBoundingClientRect();
     loading.classList.remove('revealed');
     try{
-     await network.enter(action,id,pose,text=>loadingTitle.textContent=text);
-     loadingTitle.textContent='Preparing World...';
+     await network.enter(action,id,pose,text=>{loadingTitle.textContent=text;progress(65)});
+     loadingTitle.textContent='Preparing World...';progress(85);
      await ready();
-     home.close();entered=true;enter();loading.classList.add('revealed');
-     setTimeout(()=>{if(!busy)loading.hidden=true},350);
+     progress(100);home.close();entered=true;enter();loading.classList.add('revealed');
+     setTimeout(()=>{if(!busy&&loading.classList.contains('revealed')){loading.hidden=true;clearTravel()}},350);
     }catch(error){
-     network.close();
+     clearTravel();network.close();
      const empty=error.message==='No active multiplayer server found.';
      const full=error.message==='All server are full now, Multiplayer Unavailable.';
      loadingTitle.textContent=empty?'No server found. Create a new server?':error.message;
@@ -437,7 +446,7 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
   }finally{busy=false;renderMenu()}
  }
 
- function disconnect(){if(confirmation.open)confirmation.close();if(profileInfo.open)profileInfo.close();entered=false;network.leave();clearGhosts();closeOptions();loading.hidden=true}
+ function disconnect(){clearTravel();if(confirmation.open)confirmation.close();if(profileInfo.open)profileInfo.close();entered=false;network.leave();clearGhosts();closeOptions();loading.hidden=true}
  async function returnHome(reason,kind){
   disconnect();
   try{await leave()}finally{

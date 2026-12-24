@@ -1,3 +1,4 @@
+import {travelScanner,endTravel} from './singularity.js';
 import {menuMotion,menuVisible} from './menu-motion.js?v=187';
 import {gameLifecycle,afterPaint} from './game-lifecycle.js?v=290';
 import {chatDialog} from './chat-dialog.js?v=282';
@@ -207,20 +208,21 @@ export function applyShipPaint(rig,paint,selectedRegion){
 }
 
 // Both Home/game handoffs use the same artwork and progress style as departure.
-function startHomeLoading(cover,caption){
+function startHomeLoading(cover,caption,account){
  cover.dataset.homeLoading='';cover.setAttribute('role','status');cover.removeAttribute('aria-hidden');
  cover.innerHTML='<div class="homeTravelTitle">The Zero Gravity<span>Web Edition</span></div><div class="homeTravelCaption"></div><div class="homeTravelTrack"><i></i></div>';
  cover.querySelector('.homeTravelCaption').textContent=caption;
  const fill=cover.querySelector('.homeTravelTrack i');
  const animateFill=(from,to,duration)=>{try{return fill.animate?.([{transform:`scaleX(${from})`},{transform:`scaleX(${to})`}],{duration,easing:'linear',fill:'forwards'})}catch{return null}};
  const motion=animateFill(0,.94,3000);
+ const scanner=travelScanner(cover,account);scanner.follow(motion);
  const wait=async(animation,timeout)=>{
   if(document.hidden||!animation?.finished)return;
   let timer;try{await Promise.race([animation.finished.catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,timeout)})])}finally{clearTimeout(timer)}
  };
  return async()=>{
   // No visual DOM or suspended tab should deadlock the handoff.
-  await wait(motion,3200);motion?.cancel?.();fill.style.transform='scaleX(1)';
+  await wait(motion,3200);motion?.cancel?.();scanner.complete();fill.style.transform='scaleX(1)';
   if(!document.hidden)await wait(animateFill(.94,1,180),430);
  };
 }
@@ -1018,14 +1020,14 @@ export class HomeExperiment{
  async transition(change){
   if(this.busy)return;
   this.busy=true;this.fade.hidden=false;this.fade.style.pointerEvents='auto';
-  const finish=startHomeLoading(this.fade,'Loading Home Page…');
+  const finish=startHomeLoading(this.fade,'Loading Home Page…',this.account());
   try{
    await afterPaint(window);
    await change();
    await afterPaint(window);
    await finish();
   }finally{
-   this.fade.hidden=true;this.fade.style.pointerEvents='none';delete this.fade.dataset.homeLoading;this.fade.replaceChildren();this.busy=false;
+   this.fade.hidden=true;this.fade.style.pointerEvents='none';endTravel(this.fade);delete this.fade.dataset.homeLoading;this.fade.replaceChildren();this.busy=false;
   }
  }
  async open({animate=true}={}){
@@ -1140,7 +1142,7 @@ export class HomeExperiment{
    const [title,edition]=overlay.querySelectorAll('.homePlayTitles > *');
    const [top,bottom]=frames.children;
    const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-   if(reduced){stage.hidden=true;const finish=startHomeLoading(cover,'Loading Game…');cover.style.opacity='1';await handoff();if(!document.hidden)await afterPaint(window);if(!onCovered)await finish();return;}
+   if(reduced){stage.hidden=true;const finish=startHomeLoading(cover,'Loading Game…',this.account());cover.style.opacity='1';await handoff();if(!document.hidden)await afterPaint(window);if(!onCovered)await finish();return;}
    const finishers=new Set();
    this.finishPlayAnimations=()=>{for(const finish of [...finishers])finish()};
    const animate=(element,keyframes,duration,easing='cubic-bezier(.22,.61,.36,1)')=>{
@@ -1175,7 +1177,7 @@ export class HomeExperiment{
     animate(stage,[{transform:'translate(0)'},{transform:'translate(4px,-2px)'},{transform:'translate(-3px,2px)'},{transform:'translate(2px,0)'},{transform:'translate(0)'}],180,'linear')
    ]);
    await animate(frames,[{transform:'scale(1)'},{transform:'scale(1.12)'}],220);
-   const finish=startHomeLoading(cover,'Loading Game…');
+   const finish=startHomeLoading(cover,'Loading Game…',this.account());
    await animate(cover,[{opacity:0},{opacity:1}],220);
    cover.style.opacity='1';stage.hidden=true;
    await handoff();
@@ -1184,7 +1186,7 @@ export class HomeExperiment{
    await animate(cover,[{opacity:1},{opacity:0}],220);
   }finally{
    if(this.active&&!handedOff&&!onCovered)await handoff();
-   overlay?.remove();this.finishPlayAnimations=null;this.playCamera=null;this.skipPlayAnimation=false;chrome.inert=false;
+   endTravel(overlay?.querySelector('.homePlayCover'));overlay?.remove();this.finishPlayAnimations=null;this.playCamera=null;this.skipPlayAnimation=false;chrome.inert=false;
    this.root.classList.remove('homePlayLeaving');this.leaving=false;if(this.active)this.root.classList.add('homeChromeVisible');
   }
  }

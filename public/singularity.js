@@ -83,7 +83,7 @@ export function checkResponse(account,data){
    void finish();
   }
  }
- throw Object.assign(Error(reason),{code:'22023',singularity:true});
+ throw Object.assign(Error(data.filterMessage||reason),{code:'22023',singularity:true});
 }
 
 // Reject non-release specifiers before boot builds a dynamic game import.
@@ -95,4 +95,48 @@ export function checkedGameVersion(manifest){
    !Array.isArray(manifest.files)||!manifest.files.includes('game.js'))
   throw Error('Singularity: invalid game source manifest.');
  return version;
+}
+
+const travelSessions=new WeakMap();
+export function endTravel(cover){
+ travelSessions.get(cover)?.();
+}
+export function travelScanner(cover,account){
+ endTravel(cover);
+ const panel=document.createElement('div');
+ panel.className='sgPanel sgTravel';panel.translate=false;
+ panel.innerHTML='<span class="sgPercent"></span><span class="sgScan"><img src="./images/singularity.png" alt=""><span></span></span><div class="sgTip"></div>';
+ cover.append(panel);
+ // Use the current game session only. Never strike a player for stale local data.
+ const scan=panel.querySelector('.sgScan span');
+ const invalid=account?.ready&&!account.guest&&account.user?.id&&account.loadedId&&account.user.id!==account.loadedId;
+ scan.textContent=invalid?'Singularity 1.0 · ⚠':strings()[0];
+ if(invalid)account.block?.(true);
+ let last=-1;
+ function rotate(){
+  const t=strings(),n=Math.floor(Math.random()*(last<0?8:7));
+  last=n>=last&&last>=0?n+1:n;
+  const tip=panel.lastElementChild;
+  tip.textContent=t[1]+t[last+2];
+  if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+   tip.animate?.([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.92},{opacity:0}],5000);
+ }
+ rotate();
+ let tick=null;
+ const tips=setInterval(rotate,5000);
+ const set=p=>{panel.firstElementChild.textContent=Math.round(p)+'%'};
+ set(0);
+ function follow(animation){
+  if(!animation?.effect?.getComputedTiming){set(94);return}
+  tick=setInterval(()=>{
+   const progress=animation.effect.getComputedTiming().progress;
+   if(progress!=null)set(progress*94);
+   if(progress===1)clearInterval(tick);
+  },80);
+ }
+ function stop(){
+  clearInterval(tips);clearInterval(tick);panel.remove();travelSessions.delete(cover);
+ }
+ travelSessions.set(cover,stop);
+ return {set,follow,complete(){clearInterval(tick);set(100)}};
 }

@@ -262,3 +262,162 @@ body.referenceHUD .sgWarning button.sgAction{width:55%;min-height:32px;padding-b
 .sgWarning button:enabled:hover{filter:brightness(1.25)}
 .sgWarning button:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-height:340px){.sgWarning .sgReason{padding:7px}.sgWarning .sgReason p{margin-top:6px}}
+
+/* Shared flight, Home and multiplayer transitions. */
+.homePlayCover[data-home-loading],#homeExperimentFade[data-home-loading],.multiplayerLoading.sgJoining{
+ --sgBottom:max(7%,calc(env(safe-area-inset-bottom) + 31px));
+ --sgTrack:clamp(3px,.52vmin,6px);
+ font-family:'Fredoka One',sans-serif;color:white
+}
+.mpTravel{position:absolute;inset:0;pointer-events:none}
+.multiplayerLoading.sgJoining .multiplayerLoadingActions{display:none}
+.multiplayerLoading.sgJoining .homeTravelTitle{line-height:1.15}
+.sgJoining .homeTravelTrack i{transition:transform .16s linear}
+[data-home-loading] .homeTravelTrack,.sgJoining .homeTravelTrack{bottom:var(--sgBottom);height:var(--sgTrack)}
+.sgTravel{position:absolute;left:4%;width:92%;height:var(--sgTrack);bottom:var(--sgBottom);pointer-events:none;
+ font:clamp(10px,min(3.5vmin,1.64vw),30px)/1.2 'Fredoka One',sans-serif;color:white;text-shadow:none}
+[data-home-loading] .homeTravelCaption,body .multiplayerLoading.sgJoining h2{
+ position:absolute!important;inset:auto auto calc(var(--sgBottom) + 2.4vmin) 32%!important;
+ width:36%!important;text-align:center;margin:0!important;padding:0!important;
+ color:white;font:clamp(11px,min(3.5vmin,1.85vw),32px)/1.15 'Fredoka One',sans-serif!important
+}
+@media(max-width:620px){
+ .homePlayCover[data-home-loading],#homeExperimentFade[data-home-loading],.multiplayerLoading.sgJoining{--sgBottom:max(54px,env(safe-area-inset-bottom) + 44px)}
+ [data-home-loading] .homeTravelCaption,body .multiplayerLoading.sgJoining h2{left:35%!important;width:30%!important}
+}
+
+/* Keep the original entry layout and animation, restyle only its four controls. */
+body.referenceHUD #accountGate .entryMethods button{
+ background:#005d8be8!important;border:1px solid #00aaff!important;border-radius:5px!important;
+ box-shadow:inset 0 0 0 2px #ffffff26,0 2px 5px #0006!important;
+ text-shadow:0 1px 1px #0009!important
+}
+body.referenceHUD #accountGate .entryMethods #entryGuest{border-color:#1aff66!important;background:#005168ed!important}
+body.referenceHUD #accountGate .entryMethods button:enabled:hover{filter:brightness(1.22)}
+body.referenceHUD #accountGate .entryMethods button:enabled:active{filter:brightness(.88)}
+body.referenceHUD #accountGate .entryMethods button:focus-visible{outline:2px solid white;outline-offset:3px}
+
+/* Login submenus share the multiplayer lobby frame. Keep the welcome row independent. */
+body.referenceHUD #accountGate[data-entry=form]>.accountCard,
+body.referenceHUD #accountGate #gameRulesDialog[open],
+body.referenceHUD dialog.gameSelectionDialog.loginLanguageChoice[open]{
+ box-sizing:border-box!important;isolation:isolate;display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+ width:min(438px,94vw)!important;height:auto!important;min-height:0!important;
+ padding:9px!important;gap:10px!important;border:2px solid #00aaff!important;border-radius:10px!important;
+ background:#000c14ef!important;box-shadow:0 0 44px #00aaff38!important;
+ color:white!important;font:15px/1.35 'Fredoka One',sans-serif!important;text-shadow:none!important
+}
+body.referenceHUD #accountGate[data-entry=form]>.accountCard{
+ max-height:calc(100dvh - 134px)!important;overflow-y:auto!important;translate:0 -10px;aspect-ratio:auto!important
+}
+body.referenceHUD #accountGate #gameRulesDialog[open]{width:min(560px,94vw)!important;height:min(530px,90dvh)!important;max-height:90dvh!important}
+body.referenceHUD dialog.gameSelectionDialog.loginLanguageChoice[open]{max-height:calc(100dvh - 22px)!important;overflow:hidden!important}
+#accountGate[data-entry=form]>.accountCard::before,#accountGate #gameRulesDialog[open]::before,
+dialog.gameSelectionDialog.loginLanguageChoice[open]::before{
+ content:''!important;position:absolute!important;inset:0!important;pointer-events:none;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y!important;
+ opacity:.15!important;z-index:-1;border-radius:8px!important
+}
+body.referenceHUD #accountGate[data-entry=form] #accountTitle,
+body.referenceHUD #accountGate #gameRulesDialog .rulesHeader,
+body.referenceHUD dialog.loginLanguageChoice .dialogHead{
+ box-sizing:border-box!important;position:relative!important;inset:auto!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex:none!important;height:auto!important;min-height:46px!important;width:100%!important;
+ background:#086994!important;border:1px solid #00aaff!important;border-radius:5px!important;
+ padding:5px 7px 5px 12px!important;margin:0!important;box-shadow:none!important
+}
+body.referenceHUD #accountGate #gameRulesDialog .rulesHeader h2,
+body.referenceHUD dialog.loginLanguageChoice .dialogHead h2,
+body.referenceHUD #accountGate[data-entry=form] #accountTitle{
+ font:400 19px/1.25 'Fredoka One',sans-serif!important;text-align:left!important;color:white!important;
+ margin:0!important;text-shadow:none!important;letter-spacing:0!important
+}
+body.referenceHUD #accountGate[data-entry=form] #accountTitle{padding-right:50px!important}
+body.referenceHUD #accountGate[data-entry=form] #entryBack,
+body.referenceHUD #accountGate #gameRulesDialog .entryClose,
+body.referenceHUD dialog.loginLanguageChoice.gameSelectionDialog .dialogHead>button{
+ position:static!important;flex:0 0 32px!important;width:32px!important;height:32px!important;
+ min-width:32px!important;min-height:32px!important;padding:0!important;margin:0!important;
+ color:#fff!important;background:#ff000066!important;border:1px solid red!important;
+ border-radius:4px!important;box-shadow:none!important;display:grid!important;place-items:center!important
+}
+body.referenceHUD #accountGate[data-entry=form] #entryBack{position:absolute!important;inset:16px 17px auto auto!important;z-index:3}
+body.referenceHUD #accountGate[data-entry=form] #accountForm{margin:0 7px 4px!important;gap:10px!important}
+body.referenceHUD #accountGate[data-entry=form] #accountForm label{font-size:14px!important;color:#fff!important;line-height:1.35!important}
+body.referenceHUD #accountGate[data-entry=form] #accountForm input:not([type=file]){
+ background:#001526!important;border:1px solid #318bc1!important;border-radius:5px!important;
+ height:36px!important;max-height:none!important;padding:5px 10px!important;font-size:15px!important;margin-top:3px!important
+}
+body.referenceHUD #accountGate[data-entry=form] #accountForm input:focus{outline:2px solid #38caff!important;outline-offset:1px}
+body.referenceHUD #accountGate[data-entry=form] #accountForm button:not([hidden]),
+body.referenceHUD #accountGate[data-entry=form] #accountConnected button:not([hidden]),
+body.referenceHUD #accountGate #gameRulesDialog #rulesAccept,
+body.referenceHUD dialog.loginLanguageChoice .gameSelectionOptions button[data-language]{
+ box-sizing:border-box!important;font:400 15px/1.35 'Fredoka One',sans-serif!important;color:white!important;
+ background:#005d8b!important;border:1px solid #00aaff!important;border-radius:5px!important;
+ padding:7px 12px!important;min-height:38px!important;box-shadow:inset 0 0 0 2px #ffffff22!important
+}
+body.referenceHUD #accountGate[data-entry=form] #accountForgot{color:#a9e4ff!important;font-size:14px!important;padding:5px!important;margin:0!important;align-self:center}
+body.referenceHUD #accountGate[data-entry=form] #signupProfile:not([hidden]){
+ display:grid!important;grid-template-columns:105px minmax(0,1fr)!important;gap:10px 14px!important
+}
+body.referenceHUD #accountGate[data-entry=form] #signupProfile .signupAvatarLabel{grid-column:1!important;grid-row:1/3!important}
+body.referenceHUD #accountGate[data-entry=form] #signupProfile :is(#accountNameRow,#accountUsernameRow){grid-column:2!important}
+body.referenceHUD #accountGate[data-entry=form] #signupProfile #signupAvatarPreview{width:65px!important;height:65px!important}
+body.referenceHUD #accountGate[data-entry=form] #accountForm #signupAvatarChoose{font-size:12px!important;padding:5px!important;width:100%!important}
+body.referenceHUD #accountGate #gameRulesDialog .rulesContent{border:1px solid #ffffff80;border-radius:5px;padding:12px!important;background:#00121aa6}
+body.referenceHUD #accountGate #gameRulesDialog .rulesPage h3{color:#8ae1ff!important;font-size:16px!important;margin:0 0 5px!important}
+body.referenceHUD #accountGate #gameRulesDialog .rulesPage :is(p,li){font-size:14px!important;line-height:1.5!important}
+body.referenceHUD #accountGate #gameRulesDialog .rulesActions{justify-content:space-between}
+body.referenceHUD #accountGate #gameRulesDialog #rulesAccept{min-width:105px!important}
+body.referenceHUD #accountGate #gameRulesDialog #rulesAccept:enabled{border-color:#1aff66!important}
+body.referenceHUD dialog.loginLanguageChoice .gameSelectionOptions.languageChoiceOptions{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-self:stretch!important;
+ justify-items:stretch!important;gap:8px!important;width:100%!important;min-height:0;
+ overflow-y:auto!important;box-sizing:border-box;padding:3px!important
+}
+body.referenceHUD dialog.loginLanguageChoice .gameSelectionOptions button[data-language]{
+ position:relative!important;display:block!important;width:100%!important;max-width:none!important;
+ min-height:50px!important;height:auto!important;font-size:18px!important;line-height:1.5!important;
+ margin:0!important;padding:8px 40px!important;text-align:center!important
+}
+body.referenceHUD dialog.loginLanguageChoice .gameSelectionOptions button[aria-pressed=true][data-language]{
+ border-color:#36f6ad!important;background:#005951!important
+}
+body.referenceHUD dialog.loginLanguageChoice button[data-language][aria-pressed=true]::after{
+ content:'';position:absolute;right:20px;top:50%;width:7px;height:14px;transform:translateY(-65%) rotate(45deg);
+ border:solid #7affd1;border-width:0 3px 3px 0
+}
+body.referenceHUD dialog.loginLanguageChoice button[data-language]:hover{filter:brightness(1.18)}
+body.referenceHUD dialog.loginLanguageChoice button[data-language]:focus-visible{outline:2px solid white;outline-offset:1px}
+@media(max-height:420px) and (min-width:500px){
+ body.referenceHUD dialog.loginLanguageChoice .gameSelectionOptions.languageChoiceOptions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.referenceHUD dialog.loginLanguageChoice .gameSelectionOptions button[data-language]:last-child{grid-column:1/-1}
+ body.referenceHUD #accountGate[data-entry=form]>.accountCard{max-height:calc(100dvh - 104px)!important;gap:5px!important}
+ body.referenceHUD #accountGate[data-entry=form] #accountForm{gap:5px!important}
+}
+body.referenceHUD:has(#accountGate:not([hidden])) dialog.gameSelectionDialog.loginLanguageChoice[open]{
+ height:fit-content!important;display:flex!important;margin:auto!important;gap:9px!important
+}
+@media(max-height:420px) and (min-width:500px){
+ body.referenceHUD #accountGate[data-entry=form]:is([data-mode=login],[data-mode=signup])>.accountCard{width:min(530px,94vw)!important;padding:6px!important}
+ body.referenceHUD #accountGate[data-entry=form] #entryBack{inset:13px 14px auto auto!important}
+ body.referenceHUD #accountGate[data-entry=form][data-mode=login] #accountForm{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start
+ }
+ body.referenceHUD #accountGate[data-entry=form][data-mode=login] #accountForm #signupPasswordFields{grid-column:2!important;grid-row:1!important}
+ body.referenceHUD #accountGate[data-entry=form][data-mode=login] #accountForm #accountSubmit{grid-column:1/-1!important}
+ body.referenceHUD #accountGate[data-entry=form] #accountForgot{min-height:26px!important;padding:2px!important}
+}
+@media(max-height:360px) and (min-width:500px){
+ body.referenceHUD #accountGate[data-entry=form][data-mode=login]>.accountCard{gap:2px!important}
+ body.referenceHUD #accountGate[data-entry=form] #accountForm #signupProfile:not([hidden]){
+  grid-template-columns:95px repeat(2,minmax(0,1fr))!important;gap:4px 9px!important
+ }
+ body.referenceHUD #accountGate[data-entry=form] #accountForm #signupProfile #accountUsernameRow{grid-column:3!important}
+ body.referenceHUD #accountGate[data-entry=form] #accountForm #signupProfile #signupAvatarPreview{width:40px!important;height:40px!important}
+ body.referenceHUD #accountGate[data-entry=form] #accountForm #signupProfile .signupAvatarLabel{grid-row:1!important}
+ body.referenceHUD #accountGate[data-entry=form] #accountForm #signupProfile .signupAvatarLabel span{display:none}
+}

@@ -41,6 +41,13 @@ for(const signature of ['chat_send(p_body text,p_mutation uuid)','chat_send_imag
  await db.exec("create function public.tzg_"+signature+" returns jsonb language sql as $$select '{\"ok\":true}'::jsonb$$");
 }
 await db.exec(readFileSync(new URL('../supabase/migrations/20261224000100_achievements_singularity.sql',import.meta.url),'utf8'));
+await db.exec(`create function tzg_private.clean_text(p_text text,p_max integer) returns text language plpgsql as $$
+begin
+ if p_text='test-filter-block' then raise invalid_parameter_value using message='Text blocked by the language filter. Please rephrase.';end if;
+ if p_text='test-unrelated' then raise invalid_parameter_value using message='Other validation failure';end if;
+ return p_text;
+end$$`);
+await db.exec(readFileSync(new URL('../supabase/migrations/20261224080000_achievements_singularity_chat.sql',import.meta.url),'utf8'));
 const rpc=async(sql,args=[])=>(await db.query('select '+sql+' result',args)).rows[0].result;
 const chat=(body,key=crypto.randomUUID())=>rpc('public.tzg_chat_send($1,$2)',[body,key]);
 const save=(fp,rc)=>rpc('public.tzg_player_save($1,0,$2,$3)',[id,crypto.randomUUID(),JSON.stringify({inventory:[],fp,rc})]);
@@ -66,5 +73,14 @@ for(let i=0;i<4;i++){
 assert.equal(await rpc('(select count(*)::int from tzg_private.sg_events)'),7);
 await db.exec(`create or replace function auth.jwt() returns jsonb language sql as $$select '{"session_id":"third"}'::jsonb$$`);
 assert.equal((await rpc(`tzg_private.achievement_observe($1,2,'{"fp":4}')`,[id])).singularity.reason,'state');
+await assert.rejects(chat('test-unrelated'),/Other validation failure/);
+const blockedId=crypto.randomUUID();
+for(let i=0;i<2;i++){
+ const response=await chat('test-filter-block',blockedId);
+ assert.equal(response.filterMessage,'Text blocked by the language filter. Please rephrase.');
+ assert.equal(response.singularity.count,2);
+}
+assert.equal((await chat('test-filter-block')).singularity.count,3);
+await assert.rejects(chat('hello'),/sign in again/);
 await db.close();
 console.log('PASS Singularity movement, snapshots, SQL guards, chat, duplicate requests, reset and session revocation');

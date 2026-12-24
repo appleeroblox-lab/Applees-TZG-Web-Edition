@@ -15,6 +15,7 @@ for(const file of baseMigrations.filter(f=>f>publicIdsMigration))await migrate(f
 
 await db.exec(await fs.readFile('supabase/migrations/20261105134834_achievements_tracking.sql','utf8')).catch(e=>{throw Error(e.message+' at '+e.position+' '+(e.where||''))});
 await db.exec(await fs.readFile('supabase/migrations/20261105135845_achievements_event_guards.sql','utf8'));
+await migrate('20261224000100_achievements_singularity.sql');
 const a=crypto.randomUUID(),sa=crypto.randomUUID();
 await db.query('insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),$3)',[a,'tracking@example.test',JSON.stringify({username:'tracking_test',display_name:'Tracker'})]);
 await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[sa,a]);

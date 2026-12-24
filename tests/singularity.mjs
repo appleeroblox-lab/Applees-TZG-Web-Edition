@@ -40,7 +40,7 @@ create function tzg_private.achievement_player_save(p_account uuid,p_expected_re
 for(const signature of ['chat_send(p_body text,p_mutation uuid)','chat_send_image(p_body text,p_image text,p_mutation uuid)','social_send(p_room uuid,p_body text,p_image text,p_mutation uuid)','guest_chat_send(p_visitor uuid,p_body text,p_mutation uuid)',"message_change(p_kind text,p_message bigint,p_action text,p_body text default '',p_image text default null,p_replace_image boolean default false)"]){
  await db.exec("create function public.tzg_"+signature+" returns jsonb language sql as $$select '{\"ok\":true}'::jsonb$$");
 }
-await db.exec(readFileSync(new URL('../supabase/migrations/20261224000100_singularity.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261224000100_achievements_singularity.sql',import.meta.url),'utf8'));
 const rpc=async(sql,args=[])=>(await db.query('select '+sql+' result',args)).rows[0].result;
 const chat=(body,key=crypto.randomUUID())=>rpc('public.tzg_chat_send($1,$2)',[body,key]);
 const save=(fp,rc)=>rpc('public.tzg_player_save($1,0,$2,$3)',[id,crypto.randomUUID(),JSON.stringify({inventory:[],fp,rc})]);

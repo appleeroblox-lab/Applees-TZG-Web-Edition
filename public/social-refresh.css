@@ -700,3 +700,31 @@ body.referenceHUD #mapDialog #selection .mapInfoHead{container-type:inline-size}
 body.referenceHUD #mapDialog #selection .mapInfoHead strong{
  font-size:clamp(11px,8cqi,18px)!important;line-height:1.1!important;
 }
+
+/* Ship loss uses the same rocket texture and blue trim as multiplayer. */
+dialog#shipLoss[open]{
+ position:fixed!important;inset:0!important;display:grid!important;place-items:center;
+ width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ background:transparent!important;border:0!important;margin:0!important;padding:0!important;
+ overflow:hidden;box-shadow:none!important;transition:background-color .48s,opacity .42s;
+ font:clamp(14px,min(4vw,5vh),21px)/1.25 'Fredoka One',Fredoka,sans-serif;color:white;
+}
+#shipLoss::backdrop{background:transparent;backdrop-filter:none}
+dialog#shipLoss.black[open]{background-color:black!important}
+dialog#shipLoss.returning[open]{opacity:0!important}
+#shipLoss canvas{position:absolute;inset:0;pointer-events:none}
+#shipLoss [hidden]{display:none!important}
+#shipLoss section{
+ width:min(92vw,560px);text-align:center;border:2px solid #00bfff;border-radius:15px;
+ background:linear-gradient(#000f1be8,#000f1be8),url('./textures/multiplayer-rocket-bg.webp') center/cover;
+ overflow:hidden;animation:shipNotice .25s ease-out;
+}
+#shipLoss h2{font:inherit;font-size:1.4em;text-transform:uppercase;background:#086994;padding:.38em;margin:0;border-bottom:2px solid #00bfff}
+#shipLoss p{margin:.72em .5em}
+#shipLoss strong{color:#ff665d!important;font-weight:inherit}
+#shipLoss .respawnRow{display:flex!important;align-items:center;gap:1em;text-align:left;background:#002033;border:2px solid #00bfff;border-radius:10px;margin:1em;padding:.65em}
+#shipLoss small{display:block!important;color:#a5e3ff!important;margin-top:.15em;font-size:.78em}
+#shipLoss output{margin-left:auto;font-size:1.6em;color:white}
+#shipLoss i{display:block!important;width:1.65em;aspect-ratio:1;flex:none;border:.21em solid white;border-right-color:#ffffff42;border-radius:50%;animation:shipSpinner .85s linear infinite}
+@keyframes shipSpinner{to{transform:rotate(360deg)}}
+@keyframes shipNotice{from{opacity:0;transform:translateY(12px) scale(.96)}}

@@ -1,0 +1,173 @@
+import * as T from './vendor/three.module.js';
+
+// Split the material batches at Blender part boundaries. The original meshes
+// and their shared paint materials stay intact for the next flight.
+export function fracture({model,gear,exhaust}){
+ const debris=new T.Group(),pieces=[],hidden=[],center=new T.Vector3();
+ model.updateWorldMatrix(true,true);
+ const inverse=model.matrixWorld.clone().invert();
+ new T.Box3().setFromObject(model).getCenter(center).applyMatrix4(inverse);
+ model.traverseVisible(mesh=>{
+  if(!mesh.isMesh||mesh.userData.reentryShine)return;
+  hidden.push(mesh);
+  const geometry=mesh.geometry,position=geometry.attributes.position;
+  const parts=mesh.userData.sourceParts;
+  const ranges=parts?.length?parts:[{start:0,count:geometry.index?.count??position.count}];
+  const local=new T.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);
+  const stride=Math.ceil(ranges.length/16);
+  for(let i=0;i<ranges.length;i+=stride){
+   const {start}=ranges[i],last=ranges[Math.min(i+stride,ranges.length)-1];
+   const count=last.start+last.count-start;
+   if(!count)continue;
+   const bounds=new T.Box3(),point=new T.Vector3();
+   for(let j=start;j<start+count;j++)bounds.expandByPoint(point.fromBufferAttribute(position,geometry.index?geometry.index.getX(j):j));
+   const origin=bounds.getCenter(new T.Vector3()).applyMatrix4(local);
+   const slice=new T.BufferGeometry();
+   for(const [name,attr] of Object.entries(geometry.attributes))slice.setAttribute(name,attr);
+   slice.setIndex(geometry.index);slice.setDrawRange(start,count);
+   const chunk=new T.Mesh(slice,mesh.material);
+   chunk.applyMatrix4(local);chunk.position.sub(origin);
+   const pivot=new T.Group();pivot.position.copy(origin);pivot.add(chunk);debris.add(pivot);
+   const velocity=origin.clone().sub(center).addScaledVector(new T.Vector3().randomDirection(),1.4).normalize().multiplyScalar(4+Math.random()*7);
+   pieces.push({pivot,chunk,origin,velocity,axis:new T.Vector3().randomDirection(),spin:1+Math.random()*3});
+  }
+ });
+ for(const obj of [gear,exhaust])if(obj.visible)hidden.push(obj);
+ hidden.forEach(obj=>obj.visible=false);model.add(debris);
+ return {
+  update(t){
+   for(const {pivot,origin,velocity,axis,spin} of pieces){
+    pivot.position.copy(origin).addScaledVector(velocity,t);
+    pivot.quaternion.setFromAxisAngle(axis,spin*t);
+   }
+  },
+  dispose(){
+   debris.removeFromParent();hidden.forEach(obj=>obj.visible=true);
+   for(const {chunk} of pieces){
+    // Shared attributes belong to the intact ship.
+    chunk.geometry.attributes={};chunk.geometry.setIndex(null);chunk.geometry.dispose();
+   }
+  }
+ };
+}
+
+function slideControls(){
+ const animations=[];
+ const controls=document.querySelectorAll('#flightRight,#flightPad,#flightGauge,#moveStick,#lookStick,#gearBar,#shipQuickActions,#surfacePanel,#launchCountdown,#walkTouch,#exploreControls,#gameTop,#surfaceMinimap,#hudDock,#freeCameraSpeed,#orbitZoom');
+ for(const el of controls){
+  const r=el.getBoundingClientRect();
+  if(!r.width||!r.height)continue;
+  const edges=[[-r.right-24,0],[innerWidth-r.left+24,0],[0,-r.bottom-24],[0,innerHeight-r.top+24]];
+  const [x,y]=['flightRight','surfacePanel'].includes(el.id)?edges[1]:edges.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b))[0];
+  animations.push(el.animate([{opacity:getComputedStyle(el).opacity},{translate:x+'px '+y+'px',opacity:0}],{duration:430,easing:'cubic-bezier(.5,0,.75,.35)',fill:'forwards'}));
+ }
+ return animations;
+}
+
+function fireball(canvas){
+ const ctx=canvas.getContext('2d');
+ const sparks=Array.from({length:100},()=>({a:Math.random()*Math.PI*2,s:.24+Math.random()*.76}));
+ const clouds=Array.from({length:22},()=>({x:Math.random()-.5,y:Math.random()-.5,r:.2+Math.random()*.4}));
+ const heat=ctx.createRadialGradient(0,0,0,0,0,1);
+ for(const [at,c] of [[0,'#fffbd8'],[.24,'#ffbe49'],[.55,'#ff5619bb'],[1,'#b82d0000']])heat.addColorStop(at,c);
+ return (t,x,y)=>{
+  if(canvas.width!==innerWidth||canvas.height!==innerHeight){canvas.width=innerWidth;canvas.height=innerHeight}
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const size=Math.min(innerWidth,innerHeight)*.42;
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+  ctx.globalCompositeOperation='lighter';
+  for(const c of clouds){
+   const radius=c.r*(1-Math.exp(-12*t));
+   ctx.save();ctx.translate(c.x*t,c.y*t-t*t*.15);ctx.scale(radius,radius);
+   ctx.globalAlpha=Math.max(0,1-t/(c.r+1))**3;
+   ctx.fillStyle=heat;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  }
+  ctx.lineWidth=.006;ctx.strokeStyle='#ffbf59';ctx.globalAlpha=Math.max(0,1-t/2);
+  ctx.beginPath();
+  for(const {a,s} of sparks){
+   const r=s*(1-Math.exp(-3*t))*1.6,dx=Math.cos(a),dy=Math.sin(a);
+   ctx.moveTo(dx*r,dy*r);ctx.lineTo(dx*(r+.06*s),dy*(r+.06*s));
+  }
+  ctx.stroke();ctx.restore();
+ };
+}
+
+export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit}){
+ const overlay=document.createElement('dialog');
+ overlay.id='shipLoss';overlay.setAttribute('aria-label','Ship Destroyed');
+ overlay.innerHTML='<canvas></canvas><section hidden><h2>Ship Destroyed</h2><p>Your ship has been destroyed.</p><p>Reason: <strong></strong></p><div class="respawnRow"><i></i><div>Respawning...<small>Returning to spawn point</small></div><output>3</output></div></section>';
+ overlay.querySelector('strong').textContent=reason;
+ overlay.oncancel=e=>e.preventDefault();
+ document.body.append(overlay);overlay.showModal();
+ const card=overlay.querySelector('section'),counter=overlay.querySelector('output');
+ const blast=fireball(overlay.querySelector('canvas')),animations=slideControls();
+ const eye=camera.clone(),ship=rig.ship,visible=ship.visible;
+ ship.visible=true;
+ const origin=ship.getWorldPosition(new T.Vector3());
+ const direction=eye.position.clone().sub(origin);
+ if(direction.length()<6||direction.length()>36)direction.set(7,4,13).applyQuaternion(ship.quaternion);
+ eye.up.set(0,1,0).applyQuaternion(camera.quaternion);
+ const fragments=fracture(rig),start=performance.now();
+ let shown=0,done=0,disposed=false,impact=start+400;
+ // Allow the clip's rising attack to play during the HUD exit.
+ let ready=!playHit;
+ Promise.resolve(playHit?.()).then(node=>{
+  if(disposed||ready){node?.source.stop();return}
+  if(node)impact=performance.now()+400;
+  ready=true;
+ });
+ const view=document.getElementById('space');
+ let focus=null;
+
+ function restore(){
+  if(disposed)return;
+  disposed=true;fragments.dispose();ship.visible=visible;
+  animations.forEach(a=>a.cancel());
+ }
+ function close(){
+  restore();overlay.close();overlay.remove();finish();
+ }
+ return {close,frame(){
+  const now=performance.now();
+  if(!ready){if(now-start<600)return;ready=true;impact=now}
+  const t=Math.max(0,(now-impact)/1000);
+  if(t>0&&!focus&&view){
+   focus=view.animate([
+    {filter:'none'},
+    {filter:'brightness(1.35) saturate(.85)',offset:.07},
+    {filter:'grayscale(.68) contrast(1.12) blur(.8px)',offset:.48},
+    {filter:'grayscale(1) blur(6px) brightness(.36)'}
+   ],{duration:2050,fill:'forwards'});
+   animations.push(focus);
+  }
+  if(done){if(now-done>=450)close();return}
+  if(t<2.3){
+   const slow=.32*(1-Math.exp(-8*t))+.21*t;
+   eye.position.copy(origin).addScaledVector(direction,1+.35*slow);
+   eye.lookAt(origin);eye.updateMatrixWorld();
+   fragments.update(slow);draw(eye);
+   if(t>0)blast(t,innerWidth/2,innerHeight/2);
+   if(t>1.65)overlay.classList.add('black');
+   return;
+  }
+  if(!shown){
+   shown=now;overlay.classList.add('black');card.hidden=false;
+   overlay.querySelector('canvas').hidden=true;
+  }
+  const left=3000-(now-shown);
+  counter.textContent=Math.max(1,Math.ceil(left/1000));
+  if(left<=0){
+   done=now;restore();card.hidden=true;respawn();overlay.classList.add('returning');
+  }
+ },get returning(){return !!done}};
+}
+
+// Destruction is a local recovery, never a paid warp or an account reset.
+export function respawnAtEarth(flight,surface,earth,enterSurface){
+ flight.system=earth.system;
+ flight.landed=null;
+ flight.event=null;
+ surface.event=null;
+ surface.body=null;
+ enterSurface(earth,true);
+}

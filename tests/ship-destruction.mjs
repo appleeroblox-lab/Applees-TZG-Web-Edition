@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as T from '../public/vendor/three.module.js';
+import {modelFromData} from '../public/models.js';
+import {fracture,respawnAtEarth} from '../public/ship-destruction.js';
+import {bodies,earth} from '../public/catalog.js';
+import {Flight} from '../public/flight.js';
+import {SurfaceSession} from '../public/surface.js';
+
+const model=modelFromData(JSON.parse(readFileSync(new URL('../public/models/player-ship.json',import.meta.url))));
+const original=[...model.children],gear=new T.Group(),exhaust=new T.Group();
+gear.visible=false;
+for(let i=0;i<3;i++){
+ const fx=fracture({model,gear,exhaust});
+ const pieces=model.children.at(-1).children;
+ assert(pieces.length>original.length);
+ assert(original.every(o=>!o.visible));
+ const origins=pieces.map(p=>p.position.clone());
+ fx.update(.45);
+ assert(pieces.every((p,j)=>p.position.distanceTo(origins[j])>1&&p.quaternion.w<1));
+ fx.dispose();
+ assert.deepEqual(model.children,original);
+ assert(original.every(o=>o.visible)&&!gear.visible&&exhaust.visible);
+}
+const flight=new Flight(bodies),surface=new SurfaceSession(flight);
+flight.system='Proxima';flight.vel.set(0,10,0);flight.throttle=1;
+surface.vel.set(3,4,5);surface.remaining=4;surface.phase='countdown';
+respawnAtEarth(flight,surface,earth,surface.enter.bind(surface));
+assert.equal(surface.body.name,'Earth');
+assert.equal(flight.system,'Sol');
+assert.equal(surface.phase,'parked');
+assert.equal(surface.remaining+surface.vel.length()+flight.vel.length()+flight.throttle,0);
+assert(surface.requestLaunch());
+console.log('PASS ship breakup, mesh restoration, Earth recovery and launch');

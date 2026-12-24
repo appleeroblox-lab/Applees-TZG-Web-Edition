@@ -1,5 +1,5 @@
 import {stellarSession} from './stellar-session.js?v=325.8';
-import {durabilityHUD,notifications} from './stellar-hud.js?v=325.8';
+import {durabilityHUD,notifications} from './stellar-hud.js?v=325.9';
 import {showTerrainWelcome} from './drift/welcome.js'
 import {terrain as terrainState} from './drift/state.js'
 import {selectBody} from './drift/state.js'
@@ -76,7 +76,7 @@ import {biomeWeather,earthBiome,biomeDestination} from './earth-biomes.js?v=122'
 import {installMobileInput} from './mobile-input.js';
 import {GroundWeather} from './ground-weather.js?v=170';
 import {underWeatherClouds} from './weather-state.js?v=170';
-import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.7';
+import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.9';
 import {DebugMenu} from './debug-menu.js?v=188';
 import {rotateSubjectOrbit,shipCameraSubject,placeSubjectOrbit,ORBIT_MIN,ORBIT_MAX} from './subject-camera.js';
 import {padHeightAt} from './surface-layout.js';

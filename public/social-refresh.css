@@ -730,8 +730,27 @@ body.shipDestroyed #vitals{visibility:hidden!important}
 #durability b{background:#5ec739;transition:transform .38s ease-out,background-color .38s}
 #durability span,#flightNotice{font-family:'Fredoka One',sans-serif;color:white;text-shadow:0 1px 3px #00121d}
 #durability span{position:relative;font-size:clamp(10px,1.65vmin,14px);line-height:1}
-#flightNotice{position:fixed;z-index:1000000;top:0;left:50%;transform:translate(-50%,-120%);transition:transform .2s ease-in;pointer-events:none;width:max-content;max-width:88vw;box-sizing:border-box;overflow-wrap:anywhere;text-align:center;background:#052344f5;border:2px solid #36bce8;border-radius:14px;padding:.66em 1.35em;font-size:clamp(13px,2.1vmin,21px);line-height:1.25}
-#flightNotice.visible{transform:translate(-50%,max(12px,env(safe-area-inset-top)));transition-timing-function:ease-out}
+#flightNotice{position:fixed;z-index:11;top:0;left:50%;transform:translate(-50%,-120%);transition:transform .2s ease-in;pointer-events:none;width:max-content;max-width:88vw;box-sizing:border-box;overflow-wrap:anywhere;text-align:center;background:#052344f5;border:2px solid #36bce8;border-radius:14px;padding:.66em 1.35em;font-size:clamp(13px,2.1vmin,21px);line-height:1.25}
+#flightNotice.visible{transform:translate(-50%,max(var(--notice-y,12px),env(safe-area-inset-top)));transition-timing-function:ease-out}
 #flightNotice i{inset:auto 12px 4px;height:3px;border-radius:3px;background:#68dcff}
 #flightNotice.warning{border-color:#ff9668}
 #flightNotice.warning i{background:#ff9668}
+
+body.shipDestroyed #objectLabels,body.shipDestroyed #reticle,body.shipDestroyed .objectLabel{display:none!important;visibility:hidden!important}
+#damageEdge,#lossGlass{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1}
+#damageEdge{
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+ -webkit-mask-image:radial-gradient(ellipse closest-side,transparent 68%,#000 108%);
+ mask-image:radial-gradient(ellipse closest-side,transparent 68%,#000 108%)
+}
+#lossGlass{
+ background:rgba(20,22,26,.18);
+ -webkit-backdrop-filter:grayscale(1) brightness(.64) blur(10px);
+ backdrop-filter:grayscale(1) brightness(.64) blur(10px)
+}
+
+body.referenceHUD #vitals{translate:0 clamp(-30px,-3.5dvh,-12px)}
+@media(orientation:portrait){body.referenceHUD #vitals{translate:0 -9px}}
+#durability span.critical{animation:criticalDurability .9s ease-in-out infinite}
+@keyframes criticalDurability{0%,100%{opacity:1}50%{opacity:.28}}
+@media(prefers-reduced-motion:reduce){#durability span.critical{animation:none}}

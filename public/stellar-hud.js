@@ -1,6 +1,23 @@
 export function notifications(node,sfx){
  const label=node.querySelector('span'),bar=node.querySelector('i');
  let timer,current='',sound,sequence=0,shown=false,lastCue='',lastAt=-Infinity;
+ // Only measure when a notice is shown or a visible HUD row changes size.
+ const doc=node.ownerDocument;
+ const anchors=['wallet','bodyReadout','earthWeather','previewHeader'].map(id=>doc?.getElementById(id)).filter(Boolean);
+ function position(){
+  let bottom=0;
+  for(const anchor of anchors){
+   const rect=anchor.getBoundingClientRect();
+   if(rect.height&&doc.defaultView?.getComputedStyle?.(anchor)?.visibility!=='hidden')bottom=Math.max(bottom,rect.bottom);
+  }
+  node.style?.setProperty('--notice-y',Math.ceil(bottom+10)+'px');
+ }
+ if(doc&&typeof ResizeObserver!=='undefined'){
+  const refresh=()=>{if(shown)position()};
+  const observer=new ResizeObserver(refresh);
+  for(const anchor of anchors)observer.observe(anchor);
+  doc.defaultView?.addEventListener('resize',refresh);
+ }
  function hide(){
   clearTimeout(timer);sequence++;
   sound?.source.stop();sound=null;
@@ -23,7 +40,7 @@ export function notifications(node,sfx){
   const id=sequence;
   const enter=()=>{
    if(sequence!==id)return;
-   shown=true;label.textContent=text;
+   shown=true;label.textContent=text;position();
    node.classList.toggle('warning',warning);
    node.classList.add('visible');
    bar.getAnimations?.().forEach(a=>a.cancel());
@@ -38,17 +55,25 @@ export function notifications(node,sfx){
 
 export function durabilityHUD(row,notice){
  const text=row.querySelector('span'),fill=row.querySelector('b');
- let hp,hot=false,damageWarned=false;
+ const edge=row.ownerDocument?.getElementById('damageEdge');
+ let hp,hot=false,damageWarned=false,pulse;
+ function hit(){
+  pulse?.cancel();
+  pulse=edge?.animate?.([{opacity:0},{opacity:1,offset:.23},{opacity:0}],{duration:800,easing:'ease-out'});
+ }
  return (pilot,aboard)=>{
-  row.hidden=!Number.isFinite(pilot?.durability)||!aboard||!!pilot.loss;
-  if(!Number.isFinite(pilot?.durability)||pilot.loss){
-   if(hot&&hp>0&&pilot?.loss?.reason==='Thermal Damage')notice.damage();
-   else if(hot)notice.hide();
+  row.hidden=!(Number.isFinite(pilot?.durability)&&pilot.durability>0)||!aboard||!!pilot.loss;
+  if(!(Number.isFinite(pilot?.durability)&&pilot.durability>0)||pilot.loss){
+   if(hot&&hp>0&&pilot?.loss?.reason==='Thermal Damage')hit();
+   if(hot||pilot?.loss||pilot?.durability===0)notice.hide();
+   text.classList?.remove('critical');
    hot=false;damageWarned=false;hp=undefined;return;
   }
   const next=pilot.durability;
+  if(next<hp&&aboard)hit();
   if(next!==hp){
    text.textContent=next+'%';
+   text.classList?.toggle('critical',next<=20);
    fill.style.transform='scaleX('+next/100+')';
    fill.style.backgroundColor=next<=20?'#ee3544':next<=40?'#ff8927':next<=65?'#f5cc24':'#5ec739';
   }

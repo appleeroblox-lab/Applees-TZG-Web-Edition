@@ -25,9 +25,9 @@ flight.pos.fromArray(at(-50000));flight.collide(flight.pos.clone().fromArray(at(
 assert.equal(flight.event.type,'starContact');
 assert.equal(exposure([sun],flight.pos.toArray()),Infinity);
 const p={};
-advance(p,0,7);advance(p,3499,0);advance(p,3500,1);
+advance(p,0,7);advance(p,3999,0);advance(p,4000,1);
 assert.equal(p.hp,100);
-advance(p,14000);advance(p,14000);
+advance(p,16000);advance(p,16000);
 assert.equal(p.hp,97);
 const q=[0,0,0,1];
 const warp={};
@@ -60,13 +60,13 @@ try{
    Object.assign(room.players[1],{location:'space:Sol',anchor:at(14000)});
   }
   await pose(14000);
-  assert.equal(view().durability,100);assert.equal(alarm,now+3500);
-  now+=3499;await pose(14000);assert.equal(view().durability,100);
+  assert.equal(view().durability,100);assert.equal(alarm,now+4000);
+  now+=3999;await pose(14000);assert.equal(view().durability,100);
   now++;alarm=null;await server.alarm();assert.equal(view().durability,80);
   await pose(14000);assert.equal(view().durability,80);
   server=new MultiplayerLobby(ctx,{});await boot;
   assert.equal(view().durability,80);
-  now+=14000;alarm=null;await server.alarm();
+  now+=16000;alarm=null;await server.alarm();
   const loss=view().loss;
   assert.equal(loss.reason,'Thermal Damage');assert.equal(view().durability,0);
   if(!solo){
@@ -120,4 +120,20 @@ console.log('PASS durability HUD, warning thresholds, replacement, countdown and
 draw({durability:10,heat:true},true);
 draw({durability:0,loss:{reason:'Thermal Damage'}},true);
 draw({durability:0,loss:{reason:'Thermal Damage'}},true);
-assert.equal(extraHits,4);
+assert.equal(extraHits,3,'no warning on a fatal hit');
+const classes=new Set(),percent={style:{},classList:{
+ toggle(k,on){if(on)classes.add(k);else classes.delete(k)},remove(k){classes.delete(k)}
+}};
+const events=[];
+const update=durabilityHUD({querySelector:()=>percent},{damage:()=>events.push('warning'),show:t=>events.push(t),hide(){}});
+for(const durability of [100,80,60,40,20]){
+ update({durability,heat:true},true);
+ assert.equal(classes.has('critical'),durability===20);
+}
+assert.equal(events.length,5);
+update({durability:0,heat:false},true);
+update({durability:0,loss:{reason:'Thermal Damage'}},true);
+assert.equal(events.length,5);
+assert(!classes.has('critical'));
+update({durability:100,heat:false},true);assert(!classes.has('critical'));
+console.log('PASS red text blink threshold, silent fatal hit and reset');

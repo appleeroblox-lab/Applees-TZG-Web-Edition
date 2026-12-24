@@ -1,5 +1,5 @@
 import data from './stellar-data.mjs';
-export const MAX_HP=100, INTERVAL=3500;
+export const MAX_HP=100, INTERVAL=4000;
 const byId=new Map(data.map(b=>[b.id,b]));
 const knownSystems=new Set(data.map(b=>b.system));
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));

@@ -123,7 +123,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   animations.push(...slideControls());
   Promise.resolve(playHit?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
  }catch(error){restore();overlay.remove();throw error}
- const view=document.getElementById('space');
+ const view=document.getElementById('lossGlass');
  let focus=null,reveal=null;
 
  function restoreModel(){
@@ -143,11 +143,9 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   const t=.045+Math.max(0,(now-start)/1000);
   if(done){if(now-done>=450)close();return}
   if(!focus&&view){
-   focus=view.animate([
-    {filter:'none'},
-    {filter:'brightness(1.35) saturate(.85)',offset:.07},
-    {filter:'brightness(.88) saturate(1)'}
-   ],{duration:2050,fill:'forwards'});
+   // A translucent wash leaves the breakup visible. The stronger blur
+   // arrives with the text and cue, independent of the canvas color grading.
+   focus=view.animate([{opacity:0},{opacity:.38}],{duration:2300,easing:'ease-out',fill:'both'});
    animations.push(focus);
   }
   if(now-start<2300){
@@ -166,9 +164,9 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
    reveal=text.animate([{opacity:0},{opacity:1}],fade);
    animations.push(reveal);
    if(view){
-    const filter=getComputedStyle(view).filter;
+    const opacity=getComputedStyle(view).opacity;
     focus.cancel();
-    focus=view.animate([{filter},{filter:'grayscale(1) blur(6px) brightness(.22)'}],fade);
+    focus=view.animate([{opacity},{opacity:1}],fade);
     animations.push(focus);
    }
    Promise.resolve(playReveal?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
@@ -180,10 +178,10 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   if(left<=0){
    // Keep the server's recovery deadline. Reveal the restored scene underneath the text.
    done=now;
-   const filter=view&&getComputedStyle(view).filter;
+   const opacity=view&&getComputedStyle(view).opacity;
    restoreModel();focus?.cancel();reveal?.cancel();
    text.classList.add('leaving');
-   if(view)animations.push(view.animate([{filter},{filter:'none'}],{duration:420,easing:'ease-out'}));
+   if(view)animations.push(view.animate([{opacity},{opacity:0}],{duration:420,easing:'ease-out'}));
    respawn();
   }
  },get returning(){return !!done}};

@@ -1,5 +1,5 @@
-import {stellarSession} from './stellar-session.js?v=325.8';
-import {durabilityHUD,notifications} from './stellar-hud.js?v=325.9';
+import {stellarSession} from './stellar-session.js?v=325.12';
+import {durabilityHUD,notifications} from './stellar-hud.js?v=325.12';
 import {showTerrainWelcome} from './drift/welcome.js'
 import {terrain as terrainState} from './drift/state.js'
 import {selectBody} from './drift/state.js'
@@ -76,7 +76,7 @@ import {biomeWeather,earthBiome,biomeDestination} from './earth-biomes.js?v=122'
 import {installMobileInput} from './mobile-input.js';
 import {GroundWeather} from './ground-weather.js?v=170';
 import {underWeatherClouds} from './weather-state.js?v=170';
-import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.9';
+import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.12';
 import {DebugMenu} from './debug-menu.js?v=188';
 import {rotateSubjectOrbit,shipCameraSubject,placeSubjectOrbit,ORBIT_MIN,ORBIT_MAX} from './subject-camera.js';
 import {padHeightAt} from './surface-layout.js';
@@ -108,7 +108,7 @@ import {SurfaceSession,surfaceHeight} from './surface.js?v=170';
 import {SurfaceView} from './surface-view.js?v=194';
 import {DEFAULT_EXPOSURE,Explorer,formatSpeed} from './explorer.js?v=262';
 import {TextureCache} from './textures.js?v=110';
-import {updateReferenceHUD} from './reference-hud.js?v=185';
+import {updateReferenceHUD} from './reference-hud.js?v=325.12';
 import {SystemAtlas} from './atlas-3d.js?v=194';
 import {ShipBoost} from './boost.js';
 import {updateBlackHole} from './black-hole-effects.js?v=110';
@@ -626,7 +626,7 @@ function nextStop(){const next=bodies.find(b=>b.id===route[routeIndex]);if(next&
 function routeStep(dt){if(!routeActive)return;if(flight.event?.type==='arrive'){routeDelay=2.5;routeIndex++;flight.event=null;renderRoute()}if(routeDelay>0){routeDelay-=dt;if(routeDelay<=0)nextStop()}}
 $('routeBtn').onclick=()=>{renderRoute();open('routeDialog')};$('addStop').onclick=()=>{if(requireSystemUnlock(selected.system))return;if(route.length>=8)return toast('Route supports up to eight stops');route.push(selected.id);storeRoute();renderRoute();toast(selected.name+' added to route')};$('startRoute').onclick=()=>{if(surface.active)return toast('Launch and leave the body before starting a route');closeDialog($('routeDialog'));routeActive=true;routeIndex=0;routeDelay=0;nextStop()};$('stopRoute').onclick=()=>{routeActive=false;routeDelay=0;stop();renderRoute()};$('clearRoute').onclick=()=>{routeActive=false;route=[];storeRoute();renderRoute()};
 
-function enterSurface(body,spawn=false){if(experimental?.isolated)return;if(body?.landable===false)return toast('This small object has no landing surface. Choose a main asteroid.');bodyTransition.play('enter',body);shipBoost.selected=false;shipBoost.active=false;boostSelected=false;flight.boostWindow=false;flight.speedCapHeld=0;if(spawn){stableCamera=false;shipCameras.select('chase');shipCameras.valid=false}explorer.cancelOrbit();routeActive=false;surface.enter(body,spawn);explorer.enabled=false;if(spawn){cockpit=false;orbitDistance=16}document.body.classList.toggle('cockpit',cockpit);$('orbitZoom').hidden=true;if(!spawn&&stableCamera)camQ.premultiply(new T.Quaternion().setFromRotationMatrix(surfaceFrame(body,surface.normal,bodies))).normalize();else camQ.copy(flight.q);clearInputs();terrain.clear();setTarget(body,true);syncExplorer();updateSurfaceControls();visited.add(body.name);awardDiscovery(body);surfaceView.build();prospecting.key='';prospecting.sync();toast(spawn?body.name+' · launch pad ready':surface.phase==='gas'?body.name+' · gas interior · fly away from the core to exit':body.name+' · airborne entry · you have control; choose Land to descend')}
+function enterSurface(body,spawn=false,recovering=false){if(experimental?.isolated)return;if(body?.landable===false)return toast('This small object has no landing surface. Choose a main asteroid.');if(!recovering)bodyTransition.play('enter',body);shipBoost.selected=false;shipBoost.active=false;boostSelected=false;flight.boostWindow=false;flight.speedCapHeld=0;if(spawn){stableCamera=false;shipCameras.select('chase');shipCameras.valid=false}explorer.cancelOrbit();routeActive=false;surface.enter(body,spawn);explorer.enabled=false;if(spawn){cockpit=false;orbitDistance=16}document.body.classList.toggle('cockpit',cockpit);$('orbitZoom').hidden=true;if(!spawn&&stableCamera)camQ.premultiply(new T.Quaternion().setFromRotationMatrix(surfaceFrame(body,surface.normal,bodies))).normalize();else camQ.copy(flight.q);clearInputs();terrain.clear();setTarget(body,true);syncExplorer();updateSurfaceControls();visited.add(body.name);awardDiscovery(body);surfaceView.build();prospecting.key='';prospecting.sync();if(!recovering)toast(spawn?body.name+' · launch pad ready':surface.phase==='gas'?body.name+' · gas interior · fly away from the core to exit':body.name+' · airborne entry · you have control; choose Land to descend')}
 function launchSurface(){if(surface.requestLaunch()){clearInputs();updateSurfaceControls();updateSurfaceHUD();toast('Launch sequence started · T minus 5 seconds')}else toast('Launch is available while resting on the surface')}
 function handleSurfaceEvent(e){if(!e)return;if(e.type==='obstacleContact'){const landing=surface.requestLand(true);clearInputs();syncThrottle();if(performance.now()-(handleSurfaceEvent.obstacleAt||0)>2000){handleSurfaceEvent.obstacleAt=performance.now();toast(landing?'Obstacle contact · landing on nearby clear ground':'Ship blocked by '+e.obstacle)}return;}if(e.type==='coreContact'){sfx.play('burn');restartWithFade();toast('Core contact · restarted at Earth launch pad');return;}if(e.type==='ignition'){sfx.play('launch');}if(e.type==='ignition')toast('Liftoff · hold Space for thrust · WASD steer · Q / E roll');if(e.type==='touchdown'){sfx.play('land');clearInputs();syncThrottle();visited.add(e.b.name);updateJournal();save();toast('Touchdown · engines off · ship resting on landing gear')}if(e.type==='exit'){bodyTransition.play('leave',e.b);if(!hasAtmosphere(e.b)&&!hasGlobeMode(e.b))flight.cruiseSpeed=0;flight.speedCapHeld=0;prospecting.layer.hidden=true;forestry.label.hidden=true;clearInputs();if(stableCamera&&(hasAtmosphere(e.b)||hasGlobeMode(e.b)))camQ.premultiply(new T.Quaternion().setFromRotationMatrix(surfaceFrame(e.b,surface.normal,bodies)).invert()).normalize();else camQ.copy(flight.q);camera.far=180000000;camera.near=.025;camera.updateProjectionMatrix();scene.add(ship);updateSurfaceControls();save();toast('Left '+e.b.name+' · space drive unlocked')}}
 function updateSurfaceControls(){$('orbitZoom').hidden=!(stableCamera||shipCameras.mode==='flyby')||crew.onFoot||explorer.enabled;document.body.classList.toggle('insideBody',surface.active);for(const id of ['warpBtn','approachBtn','railGo','railOrbit','railHome','orbitBtn','centerBtn','modeBtn']){$(id).disabled=surface.active;$(id).hidden=surface.active}$('landBtn').disabled=!canLandHere(surface);writeUI($('landBtn'),'↓ Land');$('alignBtn').disabled=surface.active;$('alignBtn').hidden=surface.active;$('landBtn').hidden=!canLandHere(surface);$('surfacePanel').hidden=!surface.active||explorer.enabled;$('surfaceLaunchBtn').disabled=crew.onFoot||!surface.onGround||surface.phase==='countdown';$('surfaceLandBtn').disabled=!canLandHere(surface);$('surfaceAbortBtn').disabled=!surface.active||surface.phase==='parked';document.body.classList.toggle('onFoot',crew.onFoot);$('exitShipBtn').hidden=!surface.active;$('exitShipBtn').disabled=crew.onFoot?!crew.canBoard:!surface.onGround||surface.phase!=='parked';writeUI($('exitShipBtn'),crew.onFoot?'Board ship · F':'Leave ship · F');$('walkHint').hidden=!crew.onFoot;writeUI($('walkHint'),crew.onFoot?(crew.canBoard?'Board ship · F':'Ship '+crew.distance.toFixed(0)+' m · walk back to board'):'');$('launchCountdown').hidden=surface.phase!=='countdown';const second=Math.ceil(surface.remaining);if(surface.phase==='countdown'&&second!==updateSurfaceControls.lastSecond)sfx.play('countdown');updateSurfaceControls.lastSecond=second;$('countdownNumber').textContent=second;$('launchCountdown').dataset.stage=second>=4?'green':second>=2?'yellow':'red';$('countdownBody').textContent=surface.body?.name||'';updateReferenceHUD({surface,crew,flight,boostSelected,explorer,shipBoost});}
@@ -806,9 +806,11 @@ function destroyShip(reason){
 }
 function recoverShip(){
  if(proto?.engaged)proto.abort();
- respawnAtEarth(flight,surface,earth,enterSurface);syncThrottle();resetFrameTiming();save();
+ bodyTransition.dispose();
+ respawnAtEarth(flight,surface,earth,(body,spawn)=>enterSurface(body,spawn,true));syncThrottle();resetFrameTiming();save();
 }
 function startShipLoss(reason,net,loss){
+ bodyTransition.dispose();notice.hide();
  // Decode during the breakup so the pilot's second cue can start on the text reveal.
  if(sfx.enabled&&sfx.context)sfx.buffer('shipLossImpact').catch(()=>{});
  debugMenu.close();

@@ -3,14 +3,14 @@ export function notifications(node,sfx){
  let timer,current='',sound,sequence=0,shown=false,lastCue='',lastAt=-Infinity;
  // Only measure when a notice is shown or a visible HUD row changes size.
  const doc=node.ownerDocument;
- const anchors=['wallet','bodyReadout','earthWeather','previewHeader'].map(id=>doc?.getElementById(id)).filter(Boolean);
+ const anchors=['bodyReadout'].map(id=>doc?.getElementById(id)).filter(Boolean);
  function position(){
   let bottom=0;
   for(const anchor of anchors){
    const rect=anchor.getBoundingClientRect();
    if(rect.height&&doc.defaultView?.getComputedStyle?.(anchor)?.visibility!=='hidden')bottom=Math.max(bottom,rect.bottom);
   }
-  node.style?.setProperty('--notice-y',Math.ceil(bottom+10)+'px');
+  node.style?.setProperty('--notice-y',Math.ceil(bottom+5)+'px');
  }
  if(doc&&typeof ResizeObserver!=='undefined'){
   const refresh=()=>{if(shown)position()};
@@ -29,9 +29,8 @@ export function notifications(node,sfx){
   const id=sequence;
   sfx.start(cue,false,sfx.volume,()=>id===sequence).then(node=>{if(id===sequence)sound=node;else node?.source.stop()});
  }
- function damage(){
-  hide();
-  play('notificationWarning',true);
+ function damage(critical=false){
+  show(critical?'Warning: Critical Ship Durability':'Your ship is taking thermal damage!',true,true);
  }
  function show(text,warning=false,hit=false){
   if(!text||current===text)return;
@@ -48,7 +47,7 @@ export function notifications(node,sfx){
    play(warning?'notificationWarning':'notification',hit);
    timer=setTimeout(hide,3200);
   };
-  if(replacing)timer=setTimeout(enter,200);else enter();
+  if(replacing&&!hit)timer=setTimeout(enter,200);else enter();
  }
  return {show,hide,damage};
 }
@@ -59,7 +58,7 @@ export function durabilityHUD(row,notice){
  let hp,hot=false,damageWarned=false,pulse;
  function hit(){
   pulse?.cancel();
-  pulse=edge?.animate?.([{opacity:0},{opacity:1,offset:.23},{opacity:0}],{duration:800,easing:'ease-out'});
+  pulse=edge?.animate?.([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.48},{opacity:0}],{duration:1100,easing:'ease-out'});
  }
  return (pilot,aboard)=>{
   row.hidden=!(Number.isFinite(pilot?.durability)&&pilot.durability>0)||!aboard||!!pilot.loss;
@@ -79,11 +78,13 @@ export function durabilityHUD(row,notice){
   }
   if(!pilot.heat&&hot){notice.show('You have exited the Heat Zone');damageWarned=false}
   else if(pilot.heat&&next<=20&&(hp===undefined||hp>20))notice.show('Warning: Critical Ship Durability',true,next<hp);
-  else if(pilot.heat&&!hot)notice.show('Warning: Entering Heat Zone',true);
+  else if(pilot.heat&&!hot&&!(next<hp))notice.show('Warning: Entering Heat Zone',true);
   else if(pilot.heat&&next<hp&&!damageWarned&&next>20){
    notice.show('Your ship is taking thermal damage!',true,true);damageWarned=true;
   }
-  else if(pilot.heat&&next<hp)notice.damage();
+  else if(next<hp){
+   notice.damage(next<=20);
+  }
   hp=next;hot=pilot.heat;
  };
 }

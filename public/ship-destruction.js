@@ -124,6 +124,11 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   Promise.resolve(playHit?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
  }catch(error){restore();overlay.remove();throw error}
  const view=document.getElementById('lossGlass');
+ // Keep the wash above the explosion and below the recovery message.
+ if(view){
+  overlay.insertBefore(view,text);
+  view.style.zIndex='1';text.style.zIndex='2';text.style.position='relative';
+ }
  let focus=null,reveal=null;
 
  function restoreModel(){
@@ -136,7 +141,9 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   animations.splice(0).forEach(a=>a.cancel());
  }
  function close(){
-  restore();overlay.remove();finish();
+  restore();
+  if(view){document.body.append(view);view.style.zIndex=''}
+  overlay.remove();finish();
  }
  return {close,frame(){
   const now=performance.now();
@@ -145,7 +152,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   if(!focus&&view){
    // A translucent wash leaves the breakup visible. The stronger blur
    // arrives with the text and cue, independent of the canvas color grading.
-   focus=view.animate([{opacity:0},{opacity:.38}],{duration:2300,easing:'ease-out',fill:'both'});
+   focus=view.animate([{opacity:0},{opacity:.76,offset:.48},{opacity:.87}],{duration:2300,easing:'ease-out',fill:'both'});
    animations.push(focus);
   }
   if(now-start<2300){

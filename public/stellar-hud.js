@@ -56,12 +56,15 @@ export function durabilityHUD(row,notice){
  const text=row.querySelector('span'),fill=row.querySelector('b');
  const edge=row.ownerDocument?.getElementById('damageEdge');
  let hp,hot=false,damageWarned=false,pulse;
- function hit(){
+ function hit(rest=0){
   pulse?.cancel();
-  pulse=edge?.animate?.([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.48},{opacity:0}],{duration:1100,easing:'ease-out'});
+  pulse=edge?.animate?.([{opacity:rest},{opacity:1,offset:.15},{opacity:1,offset:.48},{opacity:rest}],{duration:1100,easing:'ease-out'});
  }
  return (pilot,aboard)=>{
   row.hidden=!(Number.isFinite(pilot?.durability)&&pilot.durability>0)||!aboard||!!pilot.loss;
+  const critical=!row.hidden&&pilot.durability<=20;
+  edge?.classList?.toggle('critical',critical);
+  if(row.hidden||hp<=20&&!critical)pulse?.cancel();
   if(!(Number.isFinite(pilot?.durability)&&pilot.durability>0)||pilot.loss){
    if(hot&&hp>0&&pilot?.loss?.reason==='Thermal Damage')hit();
    if(hot||pilot?.loss||pilot?.durability===0)notice.hide();
@@ -69,7 +72,7 @@ export function durabilityHUD(row,notice){
    hot=false;damageWarned=false;hp=undefined;return;
   }
   const next=pilot.durability;
-  if(next<hp&&aboard)hit();
+  if(next<hp&&aboard)hit(critical ? .3 :0);
   if(next!==hp){
    text.textContent=next+'%';
    text.classList?.toggle('critical',next<=20);

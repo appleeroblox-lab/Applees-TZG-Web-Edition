@@ -100,7 +100,7 @@ export function destructionCamera(camera){
  return eye;
 }
 
-export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,serverTimeLeft}){
+export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,playReveal,serverTimeLeft}){
  const overlay=document.createElement('div');
  overlay.id='shipLoss';
  overlay.innerHTML='<canvas aria-hidden="true"></canvas><div class="lossText" role="status" hidden><h2>Ship Destroyed</h2><p class="lossReason"></p><p>Respawning in <output>3</output>...</p></div>';
@@ -160,6 +160,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,
   }
   if(!shown){
    shown=now;text.hidden=false;
+   Promise.resolve(playReveal?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
    overlay.querySelector('canvas').hidden=true;
   }
   const left=serverTimeLeft?Math.min(3000,serverTimeLeft()):3000-(now-shown);

@@ -74,7 +74,7 @@ import {biomeWeather,earthBiome,biomeDestination} from './earth-biomes.js?v=122'
 import {installMobileInput} from './mobile-input.js';
 import {GroundWeather} from './ground-weather.js?v=170';
 import {underWeatherClouds} from './weather-state.js?v=170';
-import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.5';
+import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.6';
 import {DebugMenu} from './debug-menu.js?v=188';
 import {rotateSubjectOrbit,shipCameraSubject,placeSubjectOrbit,ORBIT_MIN,ORBIT_MAX} from './subject-camera.js';
 import {padHeightAt} from './surface-layout.js';
@@ -791,6 +791,8 @@ function recoverShip(){
  respawnAtEarth(flight,surface,earth,enterSurface);syncThrottle();resetFrameTiming();save();
 }
 function startShipLoss(reason,net,loss){
+ // Decode during the breakup so the pilot's second cue can start on the text reveal.
+ if(sfx.enabled&&sfx.context)sfx.buffer('shipLossImpact').catch(()=>{});
  debugMenu.close();
  resetLifecycleInput(false);document.exitPointerLock?.();
  routeActive=false;routeDelay=0;explorer.cancelOrbit();flight.cancel();
@@ -806,6 +808,7 @@ function startShipLoss(reason,net,loss){
  };
  try{
   shipLoss=beginDestruction({rig:shipRig,camera,reason,finish,playHit:()=>sfx.play('shipDestruction'),
+   playReveal:()=>sfx.play('shipLossImpact'),
    draw:eye=>effects.render(surface.active?surfaceView.scene:scene,eye,graphics,{surface:surface.active}),
    serverTimeLeft:loss?()=>{
     const left=loss.respawnAt-Date.now()-net.serverOffset;

@@ -92,30 +92,37 @@ function fireball(canvas){
  };
 }
 
-export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit}){
+// Gameplay cameras contain scene references and a cyclic label-depth cache.
+// Copy only the lens and world position needed by the independent shot.
+export function destructionCamera(camera){
+ const eye=new T.PerspectiveCamera(60,camera.aspect,camera.near,camera.far);
+ camera.getWorldPosition(eye.position);
+ return eye;
+}
+
+export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit,serverTimeLeft}){
  const overlay=document.createElement('dialog');
  overlay.id='shipLoss';overlay.setAttribute('aria-label','Ship Destroyed');
  overlay.innerHTML='<canvas></canvas><section hidden><h2>Ship Destroyed</h2><p>Your ship has been destroyed.</p><p>Reason: <strong></strong></p><div class="respawnRow"><i></i><div>Respawning...<small>Returning to spawn point</small></div><output>3</output></div></section>';
  overlay.querySelector('strong').textContent=reason;
  overlay.oncancel=e=>e.preventDefault();
- document.body.append(overlay);overlay.showModal();
+
  const card=overlay.querySelector('section'),counter=overlay.querySelector('output');
- const blast=fireball(overlay.querySelector('canvas')),animations=slideControls();
- const eye=camera.clone(),ship=rig.ship,visible=ship.visible;
- ship.visible=true;
+ const blast=fireball(overlay.querySelector('canvas')),animations=[];
+ const eye=destructionCamera(camera),ship=rig.ship,visible=ship.visible;
+
  const origin=ship.getWorldPosition(new T.Vector3());
  const direction=eye.position.clone().sub(origin);
  if(direction.length()<6||direction.length()>36)direction.set(7,4,13).applyQuaternion(ship.quaternion);
  eye.up.set(0,1,0).applyQuaternion(camera.quaternion);
  const fragments=fracture(rig),start=performance.now();
- let shown=0,done=0,disposed=false,impact=start+400;
- // Allow the clip's rising attack to play during the HUD exit.
- let ready=!playHit;
- Promise.resolve(playHit?.()).then(node=>{
-  if(disposed||ready){node?.source.stop();return}
-  if(node)impact=performance.now()+400;
-  ready=true;
- });
+ let shown=0,done=0,disposed=false;
+ try{
+  document.body.append(overlay);overlay.showModal();
+  ship.visible=true;
+  animations.push(...slideControls());
+  Promise.resolve(playHit?.()).then(node=>{if(disposed)node?.source.stop()}).catch(()=>{});
+ }catch(error){restore();overlay.remove();throw error}
  const view=document.getElementById('space');
  let focus=null;
 
@@ -129,8 +136,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit}
  }
  return {close,frame(){
   const now=performance.now();
-  if(!ready){if(now-start<600)return;ready=true;impact=now}
-  const t=Math.max(0,(now-impact)/1000);
+  const t=.045+Math.max(0,(now-start)/1000);
   if(t>0&&!focus&&view){
    focus=view.animate([
     {filter:'none'},
@@ -141,7 +147,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit}
    animations.push(focus);
   }
   if(done){if(now-done>=450)close();return}
-  if(t<2.3){
+  if(now-start<2300){
    const slow=.32*(1-Math.exp(-8*t))+.21*t;
    eye.position.copy(origin).addScaledVector(direction,1+.35*slow);
    eye.lookAt(origin);eye.updateMatrixWorld();
@@ -154,7 +160,7 @@ export function beginDestruction({rig,camera,draw,reason,respawn,finish,playHit}
    shown=now;overlay.classList.add('black');card.hidden=false;
    overlay.querySelector('canvas').hidden=true;
   }
-  const left=3000-(now-shown);
+  const left=serverTimeLeft?Math.min(3000,serverTimeLeft()):3000-(now-shown);
   counter.textContent=Math.max(1,Math.ceil(left/1000));
   if(left<=0){
    done=now;restore();card.hidden=true;respawn();overlay.classList.add('returning');
@@ -170,4 +176,20 @@ export function respawnAtEarth(flight,surface,earth,enterSurface){
  surface.event=null;
  surface.body=null;
  enterSurface(earth,true);
+}
+
+// A spatial effect attached to a remote model. Never touches the local HUD or camera.
+export function remoteBreakup(rig,glow){
+ const fragments=fracture(rig);
+ const flare=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xff9b36,blending:T.AdditiveBlending,depthWrite:false}));
+ rig.ship.add(flare);
+ return {
+  update(age){
+   const t=.045+Math.max(0,age);
+   fragments.update(.32*(1-Math.exp(-8*t))+.21*t);
+   flare.scale.setScalar(22*(1-Math.exp(-18*t)));
+   flare.material.opacity=Math.max(0,1-t/1.4)**2;
+  },
+  dispose(){fragments.dispose();flare.removeFromParent();flare.material.dispose()}
+ };
 }

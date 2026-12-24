@@ -131,6 +131,13 @@ export class MultiplayerNetwork {
    return;
   }
   this.room=m.room;
+  // A room snapshot is authoritative even while direct WebRTC packets are in flight.
+  for(const player of previous?.players||[]){
+   if(!player.loss||this.room?.players.some(p=>p.id===player.id&&p.loss))continue;
+   this.relayPeers.delete(player.id);
+   const peer=this.peers.get(player.id);
+   if(peer){peer.frames=[];peer.pose=null;peer.motion=null}
+  }
   this.status=this.room?'Connected':'Online';this.retryDelay=700;
   if(previous&&!this.room){this.clearPeers();this.onExit('This multiplayer server closed or expired.');return}
   if(this.roomRecovery&&this.room?.id===this.roomRecovery){
@@ -319,9 +326,20 @@ export class MultiplayerNetwork {
    .catch(()=>{})
    .finally(()=>{this.pingProbe=null});
  }
+ get shipLoss(){return this.room?.players.find(p=>p.id===this.self)?.loss}
+ requestShipLoss(pose,developer){
+  if(!this.snapshot?.shipLossEnabled||!developer||!pose||this.roomRecovery||!this.room||this.shipLoss||
+     pose.mode!=='ship'||pose.state==='warp'||this.socket?.readyState!==1)return false;
+  const room=this.room;
+  this.update(pose,true);
+  if(this.room!==room)return false;
+  return this.send({type:'destroy-ship',room:this.room.id,epoch:this.room.epoch,developer,
+   group:pose.group,pos:pose.pos,q:pose.q,parked:pose.state==='idle'});
+ }
  update(pose,force=false){
   if(!pose||!this.room||this.roomRecovery)return;
   if(Date.now()+(this.serverOffset||0)>=this.room.expires){this.onExit('This multiplayer server expired.');return}
+  if(this.shipLoss)return;
   const warpChanged=this.local?.warpFx?.kind!==pose.warpFx?.kind;
   this.local=pose;
   const now=clock(),cell=locationRange(pose.group)/5,anchor=pose.pos.map(n=>Math.round(n/cell)*cell);

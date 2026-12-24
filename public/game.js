@@ -74,7 +74,7 @@ import {biomeWeather,earthBiome,biomeDestination} from './earth-biomes.js?v=122'
 import {installMobileInput} from './mobile-input.js';
 import {GroundWeather} from './ground-weather.js?v=170';
 import {underWeatherClouds} from './weather-state.js?v=170';
-import {beginDestruction,respawnAtEarth} from './ship-destruction.js?v=325.2';
+import {beginDestruction,respawnAtEarth,remoteBreakup} from './ship-destruction.js?v=325.4';
 import {DebugMenu} from './debug-menu.js?v=188';
 import {rotateSubjectOrbit,shipCameraSubject,placeSubjectOrbit,ORBIT_MIN,ORBIT_MAX} from './subject-camera.js';
 import {padHeightAt} from './surface-layout.js';
@@ -262,7 +262,18 @@ function sampleRenderBudget(frameSeconds){
  if(ratio>.45)renderer.setPixelRatio(Math.max(.45,ratio*(touch ? .80 : .86)));
 }
 let homeWasActive=false,surfaceWasRendered=false,multiplayer=null;
+let recoveredLoss=null;
 function render(){
+ const net=multiplayer?.entered?multiplayer.network:null;
+ const loss=net?.shipLoss;
+ if(loss&&!shipLoss&&started&&!accountLocked&&!homeExperiment?.active&&!webglLost&&!document.hidden){
+  if(loss.ready){
+   if(recoveredLoss!==loss.id){recoverShip();recoveredLoss=loss.id}
+   if(net.ackLoss!==loss.id||net.ackSocket!==net.socket){
+    if(net.send({type:'respawn-ack',id:loss.id})){net.ackLoss=loss.id;net.ackSocket=net.socket}
+   }
+  }else if(recoveredLoss!==loss.id)startShipLoss(loss.reason,net,loss);
+ }
  if(shipLoss){
   clock.getDelta();
   if(homeExperiment?.active||accountLocked||!started){shipLoss.close();return}
@@ -762,11 +773,24 @@ resetTouchButtons=installTouchButtons(document,window);
 function applyEventWarp(bodyId){if(proto?.transit)return false;let body=bodies.find(b=>b.id===bodyId);if(!body&&bodyId!=='Temporal Exit')return false;if(experimental?.isolated){experimental.command('return');if(experimental.isolated)return false}cancelWarpConfirmation();routeActive=false;explorer.cancelOrbit();explorer.enabled=false;crew.reset();if(surface.active){const old=surface.body;flight.pos.copy(old.pos).addScaledVector(surface.normal,old.r+Math.max(1000,old.r*3));surface.body=null;surface.vel.set(0,0,0);prospecting.layer.hidden=true;forestry.label.hidden=true;terrain.clear();scene.add(ship)}if(!!body?.proto!==!!proto?.past)return proto.travelToEra(!!body?.proto,()=>applyEventWarp(bodyId));if(!body)return false;flight.cancel();flight.landed=null;flight.gear=false;flight.vel.set(0,0,0);flight.cruiseSpeed=0;flight.throttle=0;resetWarpCamera();const end=safeArrival(body,flight.pos,bodies,Math.max(100,body.r));flight.nav={kind:'warp',b:body,mode:'warp',elapsed:0,duration:10,start:flight.pos.clone(),end,phase:false,transitQ:flight.q.clone(),sourceSystem:flight.system};setTarget(body,true);clearInputs();updateSurfaceControls();return true}
 function debugSnapshot(){if(experimental?.isolated)return experimental.status();return ['Renderer: '+(compatibility?'Compatibility':'WebGL')+' · '+graphics,'Location: '+(surface.active?surface.body.name:flight.system)+' · '+(surface.active?surface.phase:'space'),'Position: '+(surface.active?surface.pos:flight.pos).toArray().map(n=>n.toFixed(1)).join(', '),'Speed: '+(flight.cruiseSpeed||0).toFixed(1),'Currency: '+economy.fp+' FP · '+economy.rc+' RC','Inventory stacks: '+economy.inventory.size+' · Placed blocks: '+economy.placements.length,'Frame rate: '+fpsAverage.toFixed(1)+' FPS · Draw calls: '+(renderer.info?.render?.calls||0)+' · Triangles: '+(renderer.info?.render?.triangles||0),'Terrain chunks: '+surfaceStream.chunks.size+' · Ground rebuilds: '+groundWeather.rebuilds,'Precipitation: '+earthWeatherFX.rainDraws+' rain / '+earthWeatherFX.snowDraws+' snow','Foot surface: '+(crew.onFoot?groundWeather.materialAt(crew.pos):'aboard'),'Camera: '+(stableCamera?'Orbit':cockpit?'Cockpit':crew.onFoot?'First person':'Chase'),'Biome: '+(surface.body?.name==='Earth'?earthBiome(camera.position.x,camera.position.z).name:'—')].join('\n')}
 function executeDebugCommand(command){if(proto?.engaged&&command.kind==='experimental')throw Error('Return through the wormhole before entering another experiment.');if(proto?.past&&command.kind==='teleport')throw Error('Use Proto destinations or the return wormhole.');if(command.kind==='experimental')return experimental.command(command.action);if(experimental?.isolated){if(['help','status','position','performance','locate'].includes(command.kind))return experimental.status();if(command.kind==='camera'){experimental.runtime?.setMode(command.value);return 'Experimental camera: '+command.value}throw Error('Return to the previous system before using normal gameplay commands.');}if(command.kind==='help')return 'give/set currency FP|RC amount · give item item-id amount · teleport Body · weather Rain · time 12 · daycycle off · biome forest · camera orbit · graphics low · speed 100 · position · performance · locate · status · stop · save';if(['status','position','performance'].includes(command.kind))return debugSnapshot();if(command.kind==='locate')return surface.active?'Ship: '+surface.pos.toArray().map(n=>n.toFixed(1)).join(', ')+' · '+crew.distance.toFixed(1)+' m away':'Ship is the space-camera subject.';if(command.kind==='weather'){surfaceView.environment.restore({weather:command.name});$('earthWeatherMode').value=command.name;save();return 'Global weather: '+command.name+' · local rain/snow follows biome.'}if(command.kind==='time'){surfaceView.environment.hour=command.value%24;save();return 'Earth time: '+command.value.toFixed(2)}if(command.kind==='daycycle'){surfaceView.environment.running=command.value==='on';save();return 'Day cycle '+command.value}if(command.kind==='speed'){flight.maxSpeedC=Math.min(50,command.value);$('shipMaxSpeed').value=flight.maxSpeedC;$('shipMaxSpeedValue').textContent=flight.maxSpeedC+' c';save();return 'Maximum speed: '+flight.maxSpeedC+' c'}if(command.kind==='graphics'){graphics=GRAPHICS_MODES.find(mode=>mode.toLowerCase()===command.value)||'Medium';applyGraphics();save();return 'Graphics: '+graphics}if(command.kind==='camera'){if(flight.nav?.kind==='warp')throw Error('Camera mode locked during warp');if(crew.onFoot||explorer.enabled)throw Error('Enter spacecraft mode first.');selectShipCamera(command.value);return 'Camera: '+command.value}if(command.kind==='biome'){if(surface.body?.name!=='Earth')throw Error('Teleport to Earth first.');if(!crew.onFoot){if(!surface.onGround)throw Error('Land before visiting a biome.');toggleCrew()}const destination=biomeDestination(command.value);if(!destination)throw Error('Biome unavailable.');crew.pos.set(destination.x,0,destination.z);crew.pos.y=crew.ground();crew.velocityY=0;save();return 'Entered '+earthBiome(destination.x,destination.z).name} if(command.kind==='stop'){stop();return 'Ship stopped.'}if(command.kind==='save'){save();return 'Flight saved on this device.'}if(command.kind==='currency'){const next=command.operation==='set'?command.amount:economy[command.currency]+command.amount;if(!Number.isSafeInteger(next)||next>1e12)throw Error('Currency limit exceeded.');economy[command.currency]=next;economy.changed();persistEconomy();updateEconomyHUD();return command.currency.toUpperCase()+' balance: '+next}if(command.kind==='item'){const definition=economy.definition(command.item);if(!definition)throw Error('Unknown item ID.');if(economy.count(command.item)+command.amount>100000)throw Error('Item stack limit exceeded.');economy.add(command.item,command.amount);economy.changed();persistEconomy();inventoryUI?.render(true);return 'Added '+command.amount+' × '+definition.name}if(command.kind==='teleport'){const body=bodies.find(b=>b.name.toLowerCase()===command.body.toLowerCase());if(!body||!body.solid&&!/GAS GIANT|ICE GIANT/.test(body.type))throw Error('Choose a solid planet, moon, or gas giant.');stop();enterSurface(body,true);save();return 'Teleported to '+body.name}throw Error('Unknown command.')}
+function prepareShipHit(){
+ if(sfx.enabled&&sfx.context)sfx.buffer('shipDestruction').catch(()=>{});
+}
 function destroyShip(reason){
  if(!debugMenu?.active||shipLoss||accountLocked||!started||homeExperiment?.active||webglLost||
     experimental?.isolated||proto?.engaged||flight.nav?.kind==='warp'||experimentalWarpActive||crew.onFoot){
   toast('Board your ship in normal flight or on the launch pad first.');return;
  }
+ if(multiplayer?.entered){
+  if(!multiplayer.requestShipLoss(debugMenu.authorization?.token))toast('Developer access or multiplayer server unavailable.');
+  return;
+ }
+ startShipLoss(reason);
+}
+function recoverShip(){
+ respawnAtEarth(flight,surface,earth,enterSurface);syncThrottle();resetFrameTiming();save();
+}
+function startShipLoss(reason,net,loss){
  debugMenu.close();
  resetLifecycleInput(false);document.exitPointerLock?.();
  routeActive=false;routeDelay=0;explorer.cancelOrbit();flight.cancel();
@@ -783,14 +807,23 @@ function destroyShip(reason){
  try{
   shipLoss=beginDestruction({rig:shipRig,camera,reason,finish,playHit:()=>sfx.play('shipDestruction'),
    draw:eye=>effects.render(surface.active?surfaceView.scene:scene,eye,graphics,{surface:surface.active}),
+   serverTimeLeft:loss?()=>{
+    const left=loss.respawnAt-Date.now()-net.serverOffset;
+    // Remain in the recovery screen until the server has placed us on Earth.
+    if(net.shipLoss?.id===loss.id&&!net.shipLoss.ready&&net.socket?.readyState===1)return Math.max(1,left);
+    return left;
+   }:undefined,
    respawn:()=>{
-    respawnAtEarth(flight,surface,earth,enterSurface);syncThrottle();resetFrameTiming();save();
+    recoverShip();
+    if(loss)recoveredLoss=loss.id;
    }
   });
- }catch(error){finish();throw error}
+  shipLoss.frame();
+ }catch(error){if(shipLoss)shipLoss.close();else finish();throw error}
 
 }
 debugMenu=new DebugMenu({destroyShip:()=>destroyShip('Developer Test'),authorization:cloudAccounts?new SupabaseDebugService(supabaseConfig):null,closeSettings:()=>{closeDialog($('settingsDialog'));closeDialog($('accountDialog'))},clearInputs,eventContext:()=>({user:playerAccount?.user?.id,visitor:playerAccount?.activity?.visitor}),snapshot:()=>debugSnapshot()+'\n\nLifecycle recovery\n'+JSON.stringify({...lifecycle.diagnostics(),webglLost,phase:homeExperiment?.active?'home':proto?.transit||flight.nav?.kind==='warp'?'warp':crew.onFoot?'on foot':started?'flight':'loading'},null,2),execute:executeDebugCommand});
+$('debugDeveloperTab').addEventListener('click',prepareShipHit);
 
 function updateMovementSound(dt){if(!crew.onFoot){wasWalkingAirborne=false;return}const airborne=crew.pos.y>crew.ground()+.05;stepAt-=dt;if(airborne&&!wasWalkingAirborne){const from=crew.pos.clone();from.y=crew.ground();lastFootMaterial=groundWeather.materialAt(from);sfx.movement(lastFootMaterial,'jump')}if(!airborne&&(wasWalkingAirborne||crew.moving&&stepAt<=0)){lastFootMaterial=groundWeather.materialAt(crew.pos);if(wasWalkingAirborne)sfx.movement(lastFootMaterial,'land');else sfx.movement(lastFootMaterial);stepAt=flight.input.boost?.23:.4}wasWalkingAirborne=airborne}
 function saveVisualSettings(){try{localStorage.setItem('zero-gravity-visual-settings',JSON.stringify({globalShadow}))}catch{}}
@@ -954,13 +987,25 @@ if(cloudAccounts){
     group.userData.dispose=()=>{clearHeld();avatar.dispose()};return group;
    }
    const rig=makeShip();let lastPaint=null,paintSignature='',disposed=false;
-   let trailFX,trailPaint,trailWarp;
+   let trailFX,trailPaint,trailWarp,wreck,loaded=false;
    const clean=()=>disposeModel(rig.ship);
-   rig.ship.userData.dispose=()=>{disposed=true;trailFX?.disposeTrails();clean()};
-   rig.ready.then(()=>{if(disposed){clean();return}if(lastPaint)applyShipPaint(rig,lastPaint)});
+   rig.ship.userData.dispose=()=>{disposed=true;wreck?.dispose();trailFX?.disposeTrails();clean()};
+   rig.ready.then(()=>{if(disposed){clean();return}loaded=true;if(lastPaint)applyShipPaint(rig,lastPaint)});
    rig.ship.userData.animate=(packet,now,{dt,origin,camera})=>{
     const key=JSON.stringify(packet.paint.parts);if(key!==paintSignature){paintSignature=key;lastPaint=packet.paint.parts;applyShipPaint(rig,lastPaint)}
     rig.model.rotation.x=packet.group.startsWith('body:')&&packet.state==='idle'?Math.PI/2:0;
+    if(packet.loss){
+     if(!wreck&&loaded){
+      wreck=remoteBreakup(rig,glow);
+      if(packet.age<.9){
+       const distance=camera?.position.distanceTo(rig.ship.position)??0;
+       sfx.start('shipDestruction',false,sfx.volume*.65/(1+distance/180));
+      }
+      trailFX?.disposeTrails();trailFX=null;
+     }
+     wreck?.update(packet.age);return;
+    }
+    if(wreck){wreck.dispose();wreck=null}
     const thrust=packet.engine??['fly','boost','takeoff','warp'].includes(packet.state);
     for(const flame of rig.flames){flame.visible=thrust;flame.scale.z=(packet.state==='warp'?3.8:packet.state==='boost'?1.9:1)+Math.sin(now*.018)*.14}
     const enabled=shipTrails&&packet.trails&&rig.ship.visible;

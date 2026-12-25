@@ -22,7 +22,7 @@ for(const body of all){
   assert.equal(height(entrance.x,entrance.z,profile(body)),0);
  }
  const nodes=minerals(body);
- assert.equal(nodes.length,body.solid?24:0);
+ assert.equal(nodes.length,body.solid?72:0);
  assert.deepEqual(nodes,minerals(body));
  for(const [i,n] of nodes.entries()){
   assert.equal(n.id,body.id+'@'+i);
@@ -44,7 +44,7 @@ for(const def of [...MINERALS,TREE_LOG,SNOW_BALL]){
  assert(Math.abs(Math.max(...size.toArray())-1)<1e-5);
 }
 assert.equal(exitHeight(earth),4000);
-for(const [h,w] of [[-3000,0],[-1500,25],[0,50],[2000,75],[4000,100]])assert.equal(altitudeMeter(h,4000).width,w);
+for(const [h,w] of [[-500,0],[-250,25],[0,50],[2000,75],[4000,100]])assert.equal(altitudeMeter(h,4000).width,w);
 assert.equal(altitudeMeter(0,4000).color,'rgb(37,223,103)');
 const surface={body:earth,active:true,drift:{wet:true},pos:new T.Vector3()};
 const crew=new Crew(surface),economy=new Economy(bodies);
@@ -68,6 +68,22 @@ for(const i of [0,1,2,Math.floor(length/48)]){
  assert.equal(mesh.groups.length,0);
  mesh.dispose();
 }
+assert.equal(core,500);
+assert(floorAt(126)>floorAt(94));
+const sun=new T.DirectionalLight(),torch=new T.PointLight();
+scene.add(sun,torch);
+const probe={onFoot:true,inCave:true,pos:new T.Vector3(center(266),floorAt(266),entrance.z-266)};
+for(const name of ['Moon','Mars','Titan','Earth']){
+ view.update(bodies.find(body=>body.name===name),probe);
+ assert.equal(view.lakes.visible,name==='Earth');
+}
+view.render(()=>{
+ assert(sun.intensity<.02);
+ assert.equal(torch.intensity,1);
+});
+assert.equal(sun.intensity,1);
+scene.remove(sun,torch);
+view.update(earth,crew);
 const first=minerals(earth)[0];
 assert(!economy.hit(first.id,earth,new T.Vector3(0,1,0),true).ok);
 let mined=false,previous=null,now=0;

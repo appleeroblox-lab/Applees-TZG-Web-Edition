@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.js';
-import {pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt,core} from './cave-layout.js';
+import {profile} from './drift/land.js';
+import {pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt} from './cave-layout.js';
 import {terrainColor,surfacePalette} from './surface-palette.js';
 import {biomeColor} from './earth-biomes.js?v=122';
 
@@ -32,8 +33,8 @@ function rock(body,t){
 export function tunnel(body,index){
  const vertices=[],colors=[],faces=[],uv=[];
  const stride=segments+1;
- const start=index===0?openLength:index*span, end=Math.min(start+span,length+3);
- const rows=Math.ceil((end-start)/1.5);
+ const start=index===0?openLength:index*span, end=Math.min((index+1)*span,length+3);
+ const rows=end-start;
  for(let j=0;j<=rows;j++){
   const t=start+(end-start)*j/rows;
   const base=rock(body,t);
@@ -126,15 +127,17 @@ export function tunnel(body,index){
   }
  }
  // Embed the branching chamber in this strip to avoid extra draw calls.
- if(index%3===1&&end-start>=34){
+ for(const [mid,,,,shift,half] of spines){
+  const left=Math.max(start,mid-half),right=Math.min(end,mid+half);
+  if(right<=left)continue;
   const offset=vertices.length/3;
-  for(let row=0;row<=36;row++){
-   const t=start+15+row*.5;
+  for(let row=0;row<=2*(right-left);row++){
+   const t=left+row*.5;
    const base=rock(body,t).multiplyScalar(.64);
    for(let side=0;side<2;side++){
     for(let h=0;h<=10;h++){
      const inset=1+.08*Math.cos(h*2.1+t*.45);
-     const x=center(t)+3.3+(side?1:-1)*pillar(t)*inset;
+     const x=center(t)+shift+(side?1:-1)*pillar(t)*inset;
      const y=floorAt(t)-.3+(ceiling(t)+1)*h/10;
      vertices.push(x,y,entrance.z-t);
      uv.push(t/4.5,(y-floorAt(t))/4.5);
@@ -193,10 +196,19 @@ export class CaveView{
   this.anchor=new T.Vector3(entrance.x,0,entrance.z);
   scene.userData.caveTerrain=true;
   this.rock=stoneMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96});
-  this.warm=new T.Color(0xff8654);
-  this.lamp=new T.PointLight(0xffe6ba,65,22);
   this.group=new T.Group();
-  this.group.add(this.lamp);
+  this.lakes=new T.Group();
+  this.group.add(this.lakes);
+  const water=new T.MeshStandardMaterial({color:0x288e9e,transparent:true,
+   opacity:.69,roughness:.18,side:T.DoubleSide,depthWrite:false});
+  for(const {from,to} of pools){
+   // Extend beneath the banks. Opaque floors and walls clip the shoreline.
+   const mid=(from+to)/2;
+   const lake=new T.Mesh(new T.PlaneGeometry(72,to-from+12),water);
+   lake.rotation.x=-Math.PI/2;
+   lake.position.set(center(mid),floorAt(mid)+.56,entrance.z-mid);
+   this.lakes.add(lake);
+  }
   this.sections=new Map();
   scene.add(this.group);
   this.fog=new T.Fog(0x0d1019,14,63);
@@ -211,11 +223,15 @@ export class CaveView{
    this.rim?.dispose();
    this.rim=body.solid?rimStones(body):null;
    if(this.rim)this.scene.add(this.rim);
+   const field=profile(body);
+   this.hasWater=!!field?.wet&&!field.methane;
    this.body=body;
   }
   if(this.rim)this.rim.visible=!inside||distanceAt(crew.pos.z)<90;
   this.group.visible=!!body.solid;
-  this.lamp.visible=inside;
+  this.station=inside?distanceAt(crew.pos.z):0;
+  this.lakes.visible=inside&&this.hasWater;
+  for(const lake of this.lakes.children)lake.visible=Math.abs(distanceAt(lake.position.z)-this.station)<70;
   if(!inside){
    // The player can see into the tunnel before crossing its threshold.
    const near=crew.pos.distanceToSquared(this.anchor)<90*90;
@@ -236,9 +252,6 @@ export class CaveView{
    this.group.add(m);
    this.sections.set(i,m);
   }
-  this.lamp.position.copy(crew.pos);
-  this.lamp.position.y+=2.4;
-  this.lamp.color.set(0xffedcf).lerp(this.warm,-crew.pos.y/core);
  }
  trim(current){
   for(const [i,m] of this.sections)if(Math.abs(current-i)>2){
@@ -248,10 +261,22 @@ export class CaveView{
   }
  }
  render(draw){
-  if(!this.lamp.visible||distanceAt(this.lamp.position.z)<14)return draw();
+  if(this.station<14)return draw();
+  // Fade daylight underground. Held and placed torch point lights stay intact.
+  const daylight=[];
+  const factor=Math.max(.009,1-(this.station-14)/24);
+  this.scene.traverseVisible(light=>{
+   if(light.isHemisphereLight||light.isDirectionalLight||light.isAmbientLight){
+    daylight.push([light,light.intensity]);
+    light.intensity*=factor;
+   }
+  });
   const {fog,background}=this.scene;
   this.scene.fog=this.fog;
   this.scene.background=this.fog.color;
-  try{return draw()}finally{Object.assign(this.scene,{fog,background})}
+  try{return draw()}finally{
+   for(const [light,intensity] of daylight)light.intensity=intensity;
+   Object.assign(this.scene,{fog,background});
+  }
  }
 }

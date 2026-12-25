@@ -38,9 +38,6 @@ export {bodies,earth,AU};
 for(const [i,name] of ['Sirius A','Sirius B','Vega','Altair','Deneb','Betelgeuse','Rigel','Antares','Arcturus','Polaris','Aldebaran','Procyon','Wolf 359','Tau Ceti','Ross 128','Luyten’s Star'].entries()){
  body(name,'STAR',name==='Sirius B'?45:120+(i%5)*45,['#b8d7ff','#f8eed8','#ff9c6c','#d6e7ff'][i%4],[Math.cos(i*2.39996)*(3500000+i*170000),Math.sin(i*1.731)*(900000+i*65000),Math.sin(i*2.39996)*(3500000+i*170000)],{system:'Beyond',solid:false,desc:'A real named star. Its rendered size and position in this sandbox are illustrative.',texture:'sun.jpg'});
 }
-for(const [i,name] of ['Sagittarius A*','M87*','Cygnus X-1','V404 Cygni'].entries()){
- body(name,'BLACK HOLE',220+i*100,'#ffb366',[i*1500000,0,-i*700000],{system:'Blackholes',solid:false,desc:'A known black hole. Disk, lensing halo, size and placement are artistic approximations. Use Approach for a safe viewing distance.'});
-}
 for(const [i,name] of ['Orion Nebula','Carina Nebula','Crab Nebula','Pleiades Cluster','Omega Centauri'].entries()){
  body(name,i>2?'STAR CLUSTER':'NEBULA',i>2?180000+(i-3)*70000:120000+i*30000,'#bd8df5',[Math.cos(i*2.39996)*3600000,Math.sin(i*1.7)*1200000,Math.sin(i*2.39996)*3600000],{system:'Nebulae',solid:false,desc:'A real astronomical destination shown as a stylized volume of gas and stars, not a telescope photograph.'});
 }
@@ -81,8 +78,7 @@ for(const b of bodies.filter(b=>b.fictional&&b.name.endsWith(' · simulated worl
 const galaxyNames={'Andromeda Galaxy':'Andromeda','Triangulum Galaxy':'Triangulum','Large Magellanic Cloud':'Large Magellanic Cloud','Small Magellanic Cloud':'Small Magellanic Cloud','Whirlpool Galaxy':'M51','Sombrero Galaxy':'M104'};
 for(const b of bodies.filter(b=>b.type==='GALAXY')){b.system='Galaxy:'+galaxyNames[b.name];b.pos.set(0,0,-1800000)}
 
-// M87's black hole belongs to its external-galaxy scene.
-bodies.find(b=>b.name==='M87*').system='Galaxy:M87';
+
 
 for(const [name,r,a,phase,texture,color] of [
  ['Ixion',3.5,39.7,2.2,'ixion.webp','#867d6b'],
@@ -107,6 +103,26 @@ for(const [name,parent,r,angle]of [['Actaea','Salacia',1.5,.3],['Ilmarë','Varda
 body('Planet X','ICE GIANT',110,'#7191b3',[Math.cos(.7)*400*AU-AU,20*AU,Math.sin(.7)*400*AU],{fictional:true,hypothetical:true,solid:false,texture:null,mapKind:'illustration',desc:'HYPOTHETICAL / SIMULATED ice giant. No solid landing surface. Its orbit, size and gas interior are fictional.'});
 for(const [name,r,p]of [['Proxima c',85,[-1400000,90000,1650000]],['Proxima d',45,[27000,-2000,-34000]]])body(name,name==='Proxima c'?'GAS GIANT':'EXOPLANET CANDIDATE',r,'#9b8a7d',p,{system:'Proxima',candidate:true,solid:name!=='Proxima c',texture:null,mapKind:'illustration',desc:name==='Proxima c'?'An illustrated candidate world represented as a gas giant in this game, with no solid landing surface. Size, placement and atmosphere are schematic.':'An illustrated landable candidate world in the Proxima Centauri system. Size, placement and rocky terrain are schematic, not an observed surface map.'});
 for(const asset of robloxTextureAssets){const b=bodies.find(b=>b.name===asset.name);if(!b)continue;b.robloxAssetId=asset.assetId;if(asset.suppliedName!==asset.name)b.aliases=[asset.suppliedName];if(asset.texture){b.texture=asset.texture;if(b.name==='Moon')b.textureLayout='cube-cross';b.mapKind='user-supplied-preview';b.robloxTextureResolution=[asset.width,asset.height];b.desc=b.desc.split(/ Image-based map:| Surface art:| Borrowed lunar| Body-specific| Procedural surface| Surface illustration/)[0]+' User-selected surface artwork; local terrain is procedural.'}}
+
+// Fictional worlds. Distances in each system are local to its central black hole.
+const holeSystems=[
+ ['Sagittarius A*',220,'Saffron','Fleck','Basalt Reach','Kite','#b16b44'],
+ ['Cygnus X-1',420,'Vesper Tide','Nixie','Cobalt Ridge','Wisp','#45758c'],
+ ['V404 Cygni',520,'Emberfall','Scoria','Winterglass','Veil','#b7563a'],
+ ['M87*',320,'Lumen','Pale Echo','Duskvale','Shard','#718a70'],
+ ['TON 618',1800,'Hourglass','Second Hand','Terminus','Stillpoint','#12668b']
+];
+for(const [system,r,inner,first,outer,second,color] of holeSystems){
+ body(system,'BLACK HOLE',r,'#ffb366',[0,0,0],{system,solid:false,desc:'Use Approach for a safe view. Touching the dark core destroys your ship.'});
+ for(const [name,moon,orbit,angle,tint] of [[inner,first,12,0,color],[outer,second,22,2.35,'#8297ae']]){
+  const oceanWorld=name==='Hourglass';
+  const pos=V(Math.sin(angle),0,Math.cos(angle)).multiplyScalar(orbit*r);
+  const common={system,blackHoleHost:system,fictional:true,hasAtmosphere:true,localHour:angle*4};
+  body(name,'SIMULATED PLANET',62,tint,pos.toArray(),{...common,oceanWorld,skyCompanion:system,
+   desc:oceanWorld?'A simulated ocean planet orbiting TON 618. One low island shelters a hangar, antenna and landing pad.':('A simulated atmospheric world orbiting '+system+'. Its moon is '+moon+'.')});
+  body(moon,'MOON',13,'#a9a4a0',pos.clone().add(V(510,172,-320)).toArray(),{...common,parent:name,localHour:common.localHour+3,desc:'A simulated moon of '+name+' with a thin atmosphere.'});
+ }
+}
 
 // Playable rocky worlds use a consistent game scale; other body categories retain their sizes.
 for(const b of bodies)if(b.solid&&/PLANET/.test(b.type)&&!b.parent){b.physicalRadius=b.r;if(b.name!=='Mars')b.r=32;}

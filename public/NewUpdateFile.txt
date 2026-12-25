@@ -1,5 +1,6 @@
-v0.0.325
-- Home, account, friends, party and settings menus now share the Multiplayer look. Credits and the update notice have clearer headers.
-- The Universe Map, Planet Map and flight controls use clearer buttons. Equipped items have matching highlights in Inventory and the hotbar.
-- Chat has refreshed emoji and GIF pickers, image controls and a redesigned announcement inbox.
-- Screenshot and recording options are easier to read. Debug panels now follow the pointer directly while dragging.
+v0.0.326
+- Advanced Blackholes Beta adds animated disks and photon rings visible from space and from the new worlds below.
+- Explore Sagittarius A*, Cygnus X-1, V404 Cygni, M87* and TON 618. Each system has two atmospheric planets with day and night, plus a moon for each planet.
+- Land on the only island on Hourglass and watch TON 618 above the ocean.
+- Look for the five systems at the end of the unlock list. Your previous black hole unlocks carry over.
+- Touching a black hole or gas giant core destroys your ship. Inside gas giants, pressure costs 5 to 10 durability every five seconds as you descend.

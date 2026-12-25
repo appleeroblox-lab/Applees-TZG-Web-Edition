@@ -4,7 +4,8 @@ import * as T from './vendor/three.module.js';
 export function stellarDistanceScale(distance){return Math.max(1,(Number(distance)||0)/PRICE_AU);}
 // Rebase remote stars inside the camera clip range, preserving angular size and physics.
 export function positionRemoteStar(body,origin,camera){const delta=body.pos.clone().sub(origin),distance=delta.length(),scale=Math.min(1,camera.far*.45/Math.max(1,distance));body.mesh.position.copy(delta).multiplyScalar(scale);body.mesh.scale.setScalar(scale);body.mesh.frustumCulled=false;body.mesh.userData.starDistanceScale=stellarDistanceScale(distance);return scale;}
-export const STAR_RENDER_SCALE=1.3,BLACK_HOLE_RENDER_SCALE=1.35;
+export const STAR_RENDER_SCALE=1.3;
+export {BLACK_HOLE_RENDER_SCALE} from './ship-hazards.js';
 export const SHINE_RESPONSE=.65;
 export const STAR_GLOW_SIZE=8.96,STAR_SHINE_SIZE=12.8,STAR_GLOW_OPACITY=.46,STAR_SHINE_OPACITY=.24;
 let textures;

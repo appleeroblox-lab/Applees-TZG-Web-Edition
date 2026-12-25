@@ -178,7 +178,7 @@ export class MultiplayerLobby {
  stateFor(user){
   const l=this.lobby,room=l.rooms.find(r=>r.players.some(p=>p.id===user));
   const viewer=room?.players.find(p=>p.id===user);
-  return {type:'state',shipLossEnabled:true,poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(player=>{const {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping}=player;return {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping,durability:player.hp??MAX_HP,heat:!!player.heat,loss:visibleLoss(player,viewer)}})}:null};
+  return {type:'state',shipLossEnabled:true,poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(player=>{const {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping}=player;return {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping,durability:player.hp??MAX_HP,heat:!!player.heat,gas:!!player.gas,loss:visibleLoss(player,viewer)}})}:null};
  }
  broadcast(){
   for(const ws of this.ctx.getWebSockets()){
@@ -232,8 +232,9 @@ export class MultiplayerLobby {
   return new Response(null,{status:101,webSocket:client,headers:{'Sec-WebSocket-Protocol':'tzg-beta'}});
  }
  breakShip(p,reason,now){
-  const {pos,q,system}=p.track;
-  p.location='space:'+system;p.anchor=pos;p.hp=0;p.nextHit=0;p.heat=0;
+  const {q,system,body,local}=p.track;
+  const pos=local??p.track.pos;
+  p.location=local?'body:'+body:'space:'+system;p.anchor=pos;p.hp=0;p.nextHit=0;p.heat=0;p.gas=0;
   p.loss={id:crypto.randomUUID(),at:now,respawnAt:now+RESPAWN_MS,reason,pos,q,parked:false,ready:false};
   this.motion.delete(p);
  }
@@ -243,7 +244,7 @@ export class MultiplayerLobby {
   if(!p?.connected||p.loss||p.last+LEASE<=now||room.expires<=now||room.id!==m.room||
      !finiteAnchor(m.pos)||!Array.isArray(m.q)||m.q.length!==4||!m.q.every(Number.isFinite)||
      Math.abs(Math.hypot(...m.q)-1)>.04)return;
-  const before=p.hp,hot=!!p.heat;
+  const before=p.hp,hot=!!p.heat,gas=!!p.gas;
   const frame=sample(p,m,now,this.systems);
   if(!frame){
    if(p.track&&!m.warp&&now-(p.rejectedAt||0)>1000){
@@ -256,9 +257,9 @@ export class MultiplayerLobby {
    p.last=now;p.until=now+LEASE+GRACE;
    p.location=m.body?'body:'+m.body:'space:'+m.system;p.anchor=m.pos;
   }
-  const reason=advance(p,now,frame.heat);
+  const reason=frame.impact||advance(p,now,frame.heat,frame.gas||0);
   if(reason)this.breakShip(p,reason,now);
-  const changed=before!==p.hp||hot!==!!p.heat;
+  const changed=before!==p.hp||hot!==!!p.heat||gas!==!!p.gas;
   // Checkpoint on zone changes, damage and heartbeat. Live poses stay in memory.
   if(changed)this.saveShip(p);
   if(changed||now-(p.checkpoint||0)>15000){

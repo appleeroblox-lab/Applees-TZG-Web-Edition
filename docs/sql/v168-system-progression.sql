@@ -6,12 +6,16 @@ create table if not exists tzg_private.system_unlock_catalog(
  system text primary key, position integer unique not null, fp integer not null, rc integer not null,
  check(fp between 1000 and 10000),check(rc between 250 and 2500)
 );
+-- Vacate the old ordinal before moving M87. A second run is safe.
+update tzg_private.system_unlock_catalog set position=1000 where system='Blackholes';
 insert into tzg_private.system_unlock_catalog(system,position,fp,rc) values
  ('Proxima',1,1000,250),('TRAPPIST-1',2,2000,500),('Beyond',3,3000,750),
  ('Nebulae',4,3000,750),('Procedural',5,4000,1000),('Galaxy:Andromeda',6,5000,1250),
  ('Galaxy:Triangulum',7,6000,1500),('Galaxy:Large Magellanic Cloud',8,7000,1750),
  ('Galaxy:Small Magellanic Cloud',9,7000,1750),('Galaxy:M51',10,8000,2000),
- ('Galaxy:M104',11,9000,2250),('Blackholes',12,10000,2500),('Galaxy:M87',13,10000,2500)
+ ('Galaxy:M104',11,9000,2250),('Galaxy:M87',12,10000,2500),
+ ('Sagittarius A*',13,10000,2500),('Cygnus X-1',14,10000,2500),('V404 Cygni',15,10000,2500),
+ ('M87*',16,10000,2500),('TON 618',17,10000,2500)
  on conflict(system) do update set position=excluded.position,fp=excluded.fp,rc=excluded.rc;
 create table if not exists tzg_private.system_unlocks(
  user_id uuid not null references auth.users(id) on delete cascade,
@@ -23,6 +27,18 @@ create table if not exists tzg_private.system_unlock_mutations(
  mutation uuid not null,system text not null,result jsonb not null,
  created_at timestamptz not null default now(),primary key(user_id,mutation)
 );
+-- Convert legacy ownership before deleting its catalog key. No wallet writes.
+insert into tzg_private.system_unlocks(user_id,system,unlocked_at)
+ select u.user_id,t.name,u.unlocked_at from tzg_private.system_unlocks u
+ cross join (values ('Sagittarius A*'),('Cygnus X-1'),('V404 Cygni')) t(name)
+ where u.system='Blackholes' on conflict do nothing;
+insert into tzg_private.system_unlocks(user_id,system,unlocked_at)
+ select a.user_id,'M87*',a.unlocked_at from tzg_private.system_unlocks a
+ join tzg_private.system_unlocks b on b.user_id=a.user_id and b.system='Blackholes'
+ where a.system='Galaxy:M87' on conflict do nothing;
+delete from tzg_private.system_unlocks where system='Blackholes';
+delete from tzg_private.system_unlock_catalog where system='Blackholes';
+
 alter table tzg_private.system_unlock_catalog enable row level security;
 alter table tzg_private.system_unlocks enable row level security;
 alter table tzg_private.system_unlock_mutations enable row level security;
@@ -57,10 +73,10 @@ begin
  if not found or saved.revision is distinct from p_expected_revision then
   raise exception using errcode='40001',message='CLOUD_CONFLICT: reload your saved data before unlocking this system.';
  end if;
+ if not exists(select 1 from tzg_private.system_unlocks where user_id=caller and system=p_system) then
  if exists(select 1 from tzg_private.system_unlock_catalog c where c.position<item.position and not exists(select 1 from tzg_private.system_unlocks u where u.user_id=caller and u.system=c.system)) then
   raise invalid_parameter_value using message='Unlock the previous systems first.';
  end if;
- if not exists(select 1 from tzg_private.system_unlocks where user_id=caller and system=p_system) then
   update tzg_private.player_saves set fp=fp-item.fp,rc=rc-item.rc,revision=revision+1,updated_at=now()
    where user_id=caller and fp>=item.fp and rc>=item.rc returning * into saved;
   if not found then raise invalid_parameter_value using message='Not enough FP or RC to unlock this system.';end if;

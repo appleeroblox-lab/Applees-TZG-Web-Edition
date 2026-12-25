@@ -1,14 +1,192 @@
 import * as T from './vendor/three.module.js';
-// Stylized disk/lensing display, informed by NASA visualizations; not a ray-traced spacetime solver.
-export function createBlackHole(body){const r=body.r,root=new T.Mesh(new T.SphereGeometry(r,64,40),new T.MeshBasicMaterial({color:0x000000,toneMapped:false}));root.userData.body=body;const disk=new T.Group();disk.rotation.x=.98;root.add(disk);body.disk=disk;const material=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,uniforms:{detail:{value:2},time:{value:0},radius:{value:r},blue:{value:body.name==='Cygnus X-1'?1:0}},vertexShader:`#include <common>
+
+// One periodic, mipmapped field shared by every disk. No per-frame texture uploads.
+let turbulence;
+function plasmaField(){
+ if(turbulence)return turbulence;
+ const pixels=new Uint8Array(256*256);
+ let seed=41393;
+ for(let i=0;i<pixels.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  pixels[i]=seed>>>24;
+ }
+ const map=new T.DataTexture(pixels,256,256,T.RedFormat);
+ map.wrapS=map.wrapT=T.RepeatWrapping;
+ map.magFilter=T.LinearFilter;
+ map.minFilter=T.LinearMipmapLinearFilter;
+ map.generateMipmaps=true;
+ map.needsUpdate=true;
+ return turbulence=map;
+}
+
+// Project the orbital plane in the actual camera basis, including camera roll.
+// The proxy sits tangent to the near side of the shadow so plasma can cross it.
+const vertexShader=`
+#include <common>
 #include <logdepthbuf_pars_vertex>
-varying vec3 point;void main(){point=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-#include <logdepthbuf_vertex>
-}`,fragmentShader:`#include <logdepthbuf_pars_fragment>
-uniform float detail;uniform float time;uniform float radius;uniform float blue;varying vec3 point;void main(){
-#include <logdepthbuf_fragment>
-float r=length(point.xy)/radius;float a=atan(point.y,point.x);float heat=clamp(1.-(r-1.65)/5.8,0.,1.);float spiral=a-time*.27+log(r)*3.;float bands=.62+.2*sin(r*39.-time*.9+sin(spiral*6.)*.7)+.15*sin(spiral*17.+r*7.);if(detail>2.)bands+=.08*sin(r*97.+spiral*27.-time*2.);if(detail>3.)bands+=.04*cos(r*167.-spiral*39.+time*3.);float beam=.35+1.25*pow(.5+.5*cos(a+.45),2.);vec3 hot=mix(vec3(1.,.56,.16),vec3(.62,.83,1.),blue);vec3 color=mix(vec3(.35,.035,.005),hot,heat);color=mix(color,vec3(1.,.94,.77),pow(heat,5.)*.7);float edges=smoothstep(1.65,1.9,r)*(1.-smoothstep(6.,7.5,r));gl_FragColor=vec4(color*bands*beam*(1.+max(0.,detail-2.)*.1),edges*.9);
-#include <colorspace_fragment>
-}`});disk.add(new T.Mesh(new T.RingGeometry(r*1.65,r*7.5,160,18),material));body.blackHoleMaterial=material;const lens=new T.Group();root.add(lens);body.lensing=lens;for(let i=0;i<3;i++){const ring=new T.Mesh(new T.TorusGeometry(r*(1.09+i*.055),r*(i===0?.025:.008),8,160),new T.MeshBasicMaterial({color:i===0?0xffefd0:0xffbb69,transparent:true,opacity:i===0?.95:.4,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));lens.add(ring)}for(const side of [-1,1]){const arc=new T.Mesh(new T.TorusGeometry(r*2.1,r*.06,8,128,Math.PI),new T.MeshBasicMaterial({color:0xffd4a0,transparent:true,opacity:side===1?.7:.35,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));arc.scale.y=.83;arc.rotation.z=side<0?Math.PI:0;arc.position.z=-r*.3;lens.add(arc)}if(body.name==='M87*'){for(const sign of [-1,1]){const jet=new T.Mesh(new T.ConeGeometry(r*.65,r*23,32,1,true),new T.MeshBasicMaterial({color:0x8cbfff,transparent:true,opacity:.16,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));jet.rotation.x=sign>0?0:Math.PI;jet.position.y=sign*r*14;disk.add(jet)}}return root}
-export function updateBlackHole(body,time){if(body.blackHoleMaterial)body.blackHoleMaterial.uniforms.time.value=time}
-export function drawBlackHole(x,body,px,py,r,time=0){x.save();x.translate(px,py);const halo=x.createRadialGradient(0,0,r,0,0,r*7.8);halo.addColorStop(0,'#ffbf681c');halo.addColorStop(.4,'#e4702710');halo.addColorStop(1,'#b9470000');x.fillStyle=halo;x.fillRect(-r*8,-r*8,r*16,r*16);x.rotate(-.24);if(body.name==='M87*'){for(const sign of [-1,1]){const jet=x.createLinearGradient(0,0,0,sign*r*22);jet.addColorStop(0,'#b5dfff77');jet.addColorStop(1,'#76aaff00');x.fillStyle=jet;x.beginPath();x.moveTo(-r*.3,sign*r*2);x.lineTo(-r*1.2,sign*r*22);x.lineTo(r*1.2,sign*r*22);x.lineTo(r*.3,sign*r*2);x.fill()}}for(let i=46;i>=0;i--){const radius=r*(1.65+i*.12),heat=1-i/46,hot=body.name==='Cygnus X-1'?new T.Color('#b9dcff'):new T.Color('#ffcf87'),color=new T.Color('#833615').lerp(hot,heat),pulse=.7+.3*Math.sin(i*2.3-time*1.7);x.strokeStyle=color.getStyle();x.globalAlpha=.4+pulse*.5;x.lineWidth=Math.max(1,r*.12);x.beginPath();x.ellipse(0,0,radius,radius*.23,0,0,Math.PI*2);x.stroke()}x.globalAlpha=1;for(const sign of [-1,1]){x.strokeStyle=sign===1?'#ffe9ba':'#bd733988';x.lineWidth=Math.max(1,r*.07);x.beginPath();x.ellipse(0,0,r*2.1,r*1.74,0,sign===1?Math.PI:0,sign===1?Math.PI*2:Math.PI);x.stroke()}x.fillStyle='#000000';x.beginPath();x.arc(0,0,r*1.03,0,Math.PI*2);x.fill();x.strokeStyle='#fff0ce';x.lineWidth=Math.max(1,r*.027);x.beginPath();x.arc(0,0,r*1.09,0,Math.PI*2);x.stroke();x.restore()}
+uniform vec3 axis;
+uniform float radius;
+varying vec2 impact;
+varying float opening,phase,sideSign,ratio;
+void main(){
+ vec3 center=modelViewMatrix[3].xyz;
+ float R=radius*length(modelViewMatrix[0].xyz);
+ float D=max(length(center),.001);
+ vec3 sight=-center/D;
+ vec3 normal=normalize(mat3(viewMatrix)*axis);
+ float cosine=dot(normal,sight);
+ vec3 tangent=cross(normal,sight);
+ vec3 anchor=normalize(mat3(viewMatrix)*normalize(cross(axis,vec3(0.,0.,1.))));
+ vec3 right=length(tangent)>.0001?normalize(tangent):anchor;
+ vec3 up=cross(sight,right);
+ phase=atan(dot(right,cross(normal,anchor)),dot(right,anchor));
+ opening=abs(cosine);
+ ratio=R/D;
+ sideSign=cosine<0.?-1.:1.;
+ vec2 extent=vec2(6.5,max(2.8,6.5*opening+.48));
+ impact=position.xy*extent;
+ float nearScale=max(.08,1.-1.03*ratio);
+ vec3 proxy=(center+R*(right*impact.x+up*impact.y))*nearScale;
+ gl_Position=projectionMatrix*vec4(proxy,1.);
+ #include <logdepthbuf_vertex>
+}`;
+
+const fragmentShader=`
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D field;
+uniform float time,detail;
+varying vec2 impact;
+varying float opening,phase,sideSign,ratio;
+
+// Analytic thin-disk approximation. Compress the far image toward the
+// photon ring, leaving the near image free to pass in front of the shadow.
+float plasma(float r,float az,float blur){
+ float shear=1./sqrt(max(1.,r*r*r));
+ // Periodic flow with bounded shear keeps the lanes stable in long sessions.
+ float a=az+phase-.21*time+.75*shear*sin(az+phase-.29*time+2.*r);
+ float u=log(max(r,.5));
+ vec2 orbit=vec2(cos(a),sin(a));
+ float eddy=texture2D(field,.014*orbit+vec2(u*.026,time*.00065)).r-.5;
+ float lane=u+.045*eddy+.012*sin(3.*a+u*6.);
+ float coarse=texture2D(field,vec2(lane*.118,.022*orbit.y+.012*orbit.x+time*.001)).r;
+ float fine=detail<1.5?coarse:texture2D(field,vec2(lane*.39,.049*orbit.x+time*.0016)).r;
+ float v=.55*coarse+.3*fine+.15*(eddy+.5);
+ if(detail>2.)v+=.16*(texture2D(field,vec2(lane*.93,.092*orbit.y-time*.002)).r-.5);
+ return mix(.52,v,blur);
+}
+vec3 fire(float energy){
+ vec3 bright=vec3(1.8,.46,.062)*energy*mix(vec3(.27,.025,.009),vec3(1.),smoothstep(0.,1.5,energy));
+ bright+=vec3(.35,.55,.42)*max(energy-1.65,0.);
+ return 1.-exp(-bright);
+}
+void main(){
+ #include <logdepthbuf_fragment>
+ vec2 p=impact;
+ p.y*=sideSign;
+ // Match the angular silhouette of the sphere during close passes.
+ float b=length(p);
+ float shadow=b*inversesqrt(1.+min(.999,ratio*ratio)*b*b);
+ float pixel=max(fwidth(shadow),.001);
+ float edge=sqrt(max(0.,1.-opening*opening));
+ float tilt=sqrt(opening*opening+.0025);
+ float crossFade=smoothstep(.0,.09,opening);
+ float farSide=mix(smoothstep(0.,.52,abs(p.y)),smoothstep(0.,.52,p.y),crossFade);
+ float bend=farSide*(1.-tilt)*exp(-3.4*max(b-1.,0.));
+ vec2 q=vec2(p.x,p.y/(tilt+bend));
+ float r=length(q);
+ float width=min(.26,fwidth(r));
+ float gap=abs(shadow-1.012);
+ if(b>6.45|| (b>2.72&&r>6.4))discard;
+ float beam=1.-.23*edge*p.x/max(b,.01);
+ float halo=exp(-gap*6.)*.38*smoothstep(.72,1.,shadow);
+ float ring=.015/max(pixel,.015)*exp(-gap/max(.012,pixel*.61));
+ float arc=max(0.,shadow-1.);
+ float echo=exp(-arc*7.)*smoothstep(.98,1.02,shadow);
+ float fade=smoothstep(1.29-width,1.54+width,r)*(1.-smoothstep(3.6,6.26,r));
+ float az=atan(q.y*crossFade,q.x+.00001);
+ float grain=.52;
+ if(fade>0.&&width<.19)grain=plasma(max(1.2,r),az,1.-smoothstep(.018,.19,width));
+ float density=.19+3.3*grain*grain;
+ float heat=exp(-.79*max(0.,r-1.5));
+ float beamLight=beam*density*fade*heat;
+ float arcGrain=.48;
+ if(arc<.62&&detail>1.)arcGrain=texture2D(field,vec2(arc*.56+.005*sin(az*4.+time*.6),.017*cos(az)+time*.001)).r;
+ float secondary=echo*(.25+1.4*arcGrain)*(.55+.45*farSide);
+ float glow=.21*exp(-abs(p.y)*2.9-b*.4)*smoothstep(.88,1.15,b);
+ float window=1.-smoothstep(2.1,2.68,b);
+ float fringe=.115*exp(-abs(b-2.38)*37.)*arcGrain;
+ float bloom=(halo+secondary+ring*3.9)*window;
+ float lower=smoothstep(.12,.88,-p.y)*crossFade*edge;
+ float echoLight=lower*exp(-abs(arc-.32)*19.)*(.32+arcGrain)*window;
+ bloom*=mix(1.,.10,lower);
+ float light=2.15*beamLight+beam*(bloom+echoLight)+glow*(1.-smoothstep(3.7,6.3,r))+fringe;
+ vec3 col=fire(light)+vec3(.016,.003,.0006)*(glow+halo)*window;
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+}`;
+
+export function createBlackHole(body){
+ const radius=body.r;
+ const root=new T.Mesh(new T.SphereGeometry(radius,40,24),new T.MeshBasicMaterial({color:0,toneMapped:false}));
+ root.userData.body=body;
+ const material=new T.ShaderMaterial({
+  uniforms:{radius:{value:radius},axis:{value:diskAxis},
+   detail:{value:2},time:{value:0},field:{value:plasmaField()}},
+  vertexShader,fragmentShader,transparent:true,depthWrite:false,
+  blending:T.AdditiveBlending,toneMapped:false
+ });
+ const disk=new T.Mesh(new T.PlaneGeometry(2,2),material);
+ disk.geometry.boundingSphere=new T.Sphere(new T.Vector3(),radius*10);
+ disk.raycast=()=>{};
+ disk.name='Lensed accretion disk';
+ root.add(disk);
+ body.blackHoleMaterial=material;
+ return root;
+}
+export function updateBlackHole(body,time){
+ if(body.blackHoleMaterial)body.blackHoleMaterial.uniforms.time.value=time;
+}
+
+// Compatibility renderer: draw the far lanes first, then the shadow and near lanes.
+const diskAxis=new T.Vector3(.2,.96,.18).normalize();
+const lineOfSight=new T.Vector3(),screenAxis=new T.Vector3(),inverseCamera=new T.Quaternion();
+export function drawBlackHole(ctx,body,px,py,r,time=0,camera){
+ if(!(r>0))return;
+ let tilt=.18,roll=.205;
+ if(camera&&body.mesh){
+  lineOfSight.subVectors(camera.position,body.mesh.position).normalize();
+  tilt=diskAxis.dot(lineOfSight);
+  inverseCamera.copy(camera.quaternion).invert();
+  screenAxis.crossVectors(diskAxis,lineOfSight).applyQuaternion(inverseCamera);
+  roll=Math.atan2(-screenAxis.y,screenAxis.x);
+ }
+ const k=Math.max(.05,Math.abs(tilt)),sign=tilt<0?-1:1;
+ const lanes=r<6?6:r<36?13:26;
+ ctx.save();
+ ctx.translate(px,py);ctx.rotate(roll);
+ const halo=ctx.createRadialGradient(0,0,r*.88,0,0,r*2.55);
+ halo.addColorStop(0,'#ffba4f99');halo.addColorStop(.24,'#ff730836');halo.addColorStop(1,'#ff440000');
+ ctx.fillStyle=halo;ctx.fillRect(-3*r,-3*r,6*r,6*r);
+ function drawLanes(far){
+  for(let i=lanes;i>=0;i--){
+   const u=i/lanes,d=1.38+4.65*u;
+   const flicker=.5+.5*Math.sin(i*3.85+time*2/d);
+   const h=d*k+(far?(1-k)*(1.04+u*.7):0);
+   ctx.lineWidth=Math.max(.65,r*4.9/lanes*(far?1:k+.07));
+   ctx.strokeStyle=u<.11?'#fff3bc':u<.3?'#ffc04a':u<.6?'#ff7615':'#cc3905';
+   ctx.globalAlpha=(1-u)*(.48+.46*flicker);
+   ctx.beginPath();
+   const start=far===(sign>0)?Math.PI:0;
+   ctx.ellipse(0,0,d*r,h*r,0,start,start+Math.PI);
+   ctx.stroke();
+  }
+ }
+ drawLanes(true);
+ ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);
+ ctx.fillStyle='#020101';ctx.fill();
+ ctx.strokeStyle='#ffe7a6';ctx.lineWidth=Math.max(.7,.036*r);ctx.stroke();
+ ctx.globalAlpha=.38*(1-k);ctx.beginPath();
+ ctx.arc(0,0,1.29*r,0,Math.PI*2);ctx.strokeStyle='#ffa643';ctx.stroke();
+ drawLanes(false);
+ ctx.restore();
+}

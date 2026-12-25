@@ -24,10 +24,10 @@ function noise(x,z,scale,seed) {
 export function profile(b) {
   if (!b?.solid || b.landable === false) return null
   const earth=b.name==='Earth'&&!b.proto, methane=b.name==='Titan'
-  const wet=earth||methane||b.name==='Proto Mars'||(b.proto&&b.terrainBase==='Mars')
+  const wet=!!b.oceanWorld||earth||methane||b.name==='Proto Mars'||(b.proto&&b.terrainBase==='Mars')
   const seed=[...String(b.id)+'/'+b.name].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619),2166136261)
   const cratered=!wet&&!b.volcanic&&(b.type==='MOON'||/Moon|Mercury|Ceres|Phobos|Deimos/.test(b.name))
-  return {earth,wet,methane,seed,cratered,volcanic:!!b.volcanic,
+  return {oceanWorld:!!b.oceanWorld,earth,wet,methane,seed,cratered,volcanic:!!b.volcanic,
     scale:75+hash(1,1,seed)*65, relief:earth?36:methane?19:b.volcanic?59:cratered?17:24+hash(2,1,seed)*28,
     basinX:earth?494:420+hash(3,0,seed)*160, basinZ:earth?0:hash(4,0,seed)*260-130}
 }
@@ -53,6 +53,16 @@ function shoreline(x,z,P,warp,detail) {
   return min(shore,river,lake)
 }
 export function height(x,z,P) {
+  if(P.oceanWorld){
+    // A raised shelf under the pad, hangar and dish, with a single tidal beach.
+    const dx=x+16,dz=z+10
+    const d=hypot(dx*.85,dz*1.16)
+    if(d>105)return SEA-28
+    if(d<42)return 0
+    const shore=67+noise(x,z,31,P.seed)*7+noise(x,z,11,P.seed+1)*2
+    const dune=(.65+1.35*noise(x,z,14,P.seed+3))*smooth((d-42)/9)
+    return dune*(1-smooth((d-52)/10))-3.8*smooth((d-shore+9)/17)-26.2*smooth((d-shore-7)/19)
+  }
   const pad=smooth(max(abs(x)-56,abs(z+10)-44)/18)
   if (!pad) return 0
   const cave=smooth((16-abs(x+114))/8)*smooth((32-abs(z+38))/11)

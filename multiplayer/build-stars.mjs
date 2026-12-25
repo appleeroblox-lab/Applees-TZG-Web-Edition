@@ -1,5 +1,6 @@
 import {createProtoBodies,wormholeDestination,presentReturnPosition} from '../public/proto-data.js';
 // Run before bundling the Worker. Keep Three.js and render assets out of the isolate.
+import {BLACK_HOLE_RENDER_SCALE,gasExitRadius} from '../public/ship-hazards.js';
 import {writeFileSync} from 'node:fs';
 import {bodies} from '../public/catalog.js';
 import {collisionRadius} from '../public/star-size.js';
@@ -17,9 +18,12 @@ export function catalog(rows){
  }
  return rows.map(b=>{
   const star=b.type==='STAR';
-  const radius=star?collisionRadius(b,rows):atmosphereBoundary(b);
+  const hole=b.type==='BLACK HOLE';
+  const radius=hole?b.r*BLACK_HOLE_RENDER_SCALE:star?collisionRadius(b,rows):atmosphereBoundary(b);
   return {id:b.id,system:b.system,pos:b.pos.toArray(),radius,
    ...(b.landable!==false&&(b.solid||/GAS GIANT|ICE GIANT/.test(b.type))?{surface:true}:{}),
+   ...(hole?{hole:true}:{}),
+   ...(/GAS GIANT|ICE GIANT/.test(b.type)?{gasExit:gasExitRadius(b)}:{}),
    ...(star?{star:true,nearest:nearest.get(b),luminosity:b.luminosity??(b.r/6963.4)**2}:{})};
  });
 }

@@ -13,7 +13,7 @@ import {SYSTEM_ORDER,systemUnlocked,systemUnlockQuote} from '../public/system-un
 
 assert.deepEqual(new Set(SYSTEM_ORDER),new Set([...new Set(bodies.map(b=>b.system))].filter(s=>s!=='Sol')));
 assert(!systemUnlocked('TRAPPIST-1',['TRAPPIST-1']));assert(systemUnlocked('TRAPPIST-1',['Proxima','TRAPPIST-1']));
-assert.equal(systemUnlockQuote('Proxima').fp,1000);assert.equal(systemUnlockQuote('Blackholes').fp,10000);
+assert.equal(systemUnlockQuote('Proxima').fp,1000);assert.equal(systemUnlockQuote('Sagittarius A*').fp,10000);
 const makemake=bodies.find(body=>body.name==='Makemake');
 for(const name of ['Ixion','Varuna']){
  const matches=bodies.filter(body=>body.id===name);

@@ -55,7 +55,7 @@ export function notifications(node,sfx){
 export function durabilityHUD(row,notice){
  const text=row.querySelector('span'),fill=row.querySelector('b');
  const edge=row.ownerDocument?.getElementById('damageEdge');
- let hp,hot=false,damageWarned=false,pulse;
+ let hp,gas=false,hot=false,damageWarned=false,pulse;
  function hit(rest=0){
   pulse?.cancel();
   pulse=edge?.animate?.([{opacity:rest},{opacity:1,offset:.15},{opacity:1,offset:.48},{opacity:rest}],{duration:1100,easing:'ease-out'});
@@ -67,9 +67,9 @@ export function durabilityHUD(row,notice){
   if(row.hidden||hp<=20&&!critical)pulse?.cancel();
   if(!(Number.isFinite(pilot?.durability)&&pilot.durability>0)||pilot.loss){
    if(hot&&hp>0&&pilot?.loss?.reason==='Thermal Damage')hit();
-   if(hot||pilot?.loss||pilot?.durability===0)notice.hide();
+   if(gas||hot||pilot?.loss||pilot?.durability===0)notice.hide();
    text.classList?.remove('critical');
-   hot=false;damageWarned=false;hp=undefined;return;
+   gas=false;hot=false;damageWarned=false;hp=undefined;return;
   }
   const next=pilot.durability;
   if(next<hp&&aboard)hit(critical ? .3 :0);
@@ -79,7 +79,16 @@ export function durabilityHUD(row,notice){
    fill.style.transform='scaleX('+next/100+')';
    fill.style.backgroundColor=next<=20?'#ee3544':next<=40?'#ff8927':next<=65?'#f5cc24':'#5ec739';
   }
-  if(!pilot.heat&&hot){notice.show('You have exited the Heat Zone');damageWarned=false}
+  if(pilot.gas){
+   if(next<hp||!gas||next<=20&&hp>20){
+    const message=next<=20?'Warning: Critical durability from gas giant pressure!':
+     next<hp?'Gas giant pressure is damaging your ship!':'Warning: Gas giant pressure increases near the core';
+    notice.show(message,true,next<hp);
+   }
+   damageWarned=false;
+  }
+  else if(gas&&!pilot.heat)notice.hide();
+  else if(!pilot.heat&&hot){notice.show('You have exited the Heat Zone');damageWarned=false}
   else if(pilot.heat&&next<=20&&(hp===undefined||hp>20))notice.show('Warning: Critical Ship Durability',true,next<hp);
   else if(pilot.heat&&!hot&&!(next<hp))notice.show('Warning: Entering Heat Zone',true);
   else if(pilot.heat&&next<hp&&!damageWarned&&next>20){
@@ -88,6 +97,6 @@ export function durabilityHUD(row,notice){
   else if(next<hp){
    notice.damage(next<=20);
   }
-  hp=next;hot=pilot.heat;
+  hp=next;gas=!!pilot.gas;hot=pilot.heat;
  };
 }

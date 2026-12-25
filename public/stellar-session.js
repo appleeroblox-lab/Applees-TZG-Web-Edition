@@ -59,7 +59,7 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
   const now=performance.now(),warp=temporal?.()||(flight.nav?.kind==='warp'?flight.nav.b.id:null);
   const body=surface.active&&!warp?surface.body.id:null;
   const key=warp||body||flight.system;
-  if(!force&&socket===net.socket&&key===previous&&now-last<(body?10000:100))return;
+  if(!force&&socket===net.socket&&key===previous&&now-last<(body&&surface.phase!=='gas'?10000:100))return;
   if(net.socket.bufferedAmount>16384)return;
   const pos=(body?surface.pos:flight.pos).toArray();
   // The alarm continues to apply damage while the ship is stationary.
@@ -78,8 +78,8 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
   if(net===solo)solo.connect(multi?.network,guest).catch(()=>{});
   const pilot=net.room?.players.find(p=>p.id===net.self);
   flight.inHeatZone=!!pilot?.heat&&!pilot.loss&&!destroyed;
-  if(pilot!==previousPilot||pilot?.durability!==update.hp||pilot?.heat!==update.heat||pilot?.loss!==update.loss||destroyed||crew.onFoot!==update.foot){
-   hud(pilot,!crew.onFoot&&!destroyed);previousPilot=pilot;update.hp=pilot?.durability;update.heat=pilot?.heat;update.loss=pilot?.loss;update.foot=crew.onFoot;
+  if(pilot!==previousPilot||pilot?.durability!==update.hp||pilot?.heat!==update.heat||pilot?.gas!==update.gas||pilot?.loss!==update.loss||destroyed||crew.onFoot!==update.foot){
+   hud(pilot,!crew.onFoot&&!destroyed);previousPilot=pilot;update.hp=pilot?.durability;update.heat=pilot?.heat;update.gas=pilot?.gas;update.loss=pilot?.loss;update.foot=crew.onFoot;
   }
   update.ready=net.socket?.readyState===1&&(net!==solo||solo.live)&&Number.isFinite(pilot?.durability);
   if(!update.ready){

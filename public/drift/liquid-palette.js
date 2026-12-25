@@ -5,5 +5,5 @@ const protoMars = { surface: [.14,.39,.36], horizon: [.51,.69,.59], fog: 0x18454
 
 export function liquidPalette(field) {
   if (field.methane) return methane
-  return field.earth ? ocean : protoMars
+  return field.earth || field.oceanWorld ? ocean : protoMars
 }

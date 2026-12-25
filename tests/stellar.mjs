@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {build} from '../multiplayer/build-stars.mjs';
 import data from '../multiplayer/stellar-data.mjs';
-import {advance,exposure,heatRadius,sample,zones} from '../multiplayer/thermal.mjs';
+import {SurfaceSession} from '../public/surface.js';
+import {gasDamage,advance,exposure,heatRadius,sample,zones} from '../multiplayer/thermal.mjs';
 import {MultiplayerLobby} from '../multiplayer/worker.mjs';
 import {stellarSession} from '../public/stellar-session.js';
 import {Flight} from '../public/flight.js';
@@ -59,6 +60,35 @@ try{
    server.lobby.join(sockets[1].data,room.id,now);
    Object.assign(room.players[1],{location:'space:Sol',anchor:at(14000)});
   }
+  const pilot=room.players[0];
+  const gasPose=z=>send({type:'flight',room:room.id,system:'Sol',body:'Jupiter',pos:[0,0,z],q});
+  await gasPose(479);
+  assert(view().gas&&!view().heat);
+  assert.equal(alarm,now+5000);
+  now+=4999;await gasPose(479);assert.equal(view().durability,100);
+  now++;alarm=null;await server.alarm();assert.equal(view().durability,95);
+  await gasPose(105);
+  now+=5000;alarm=null;await server.alarm();assert.equal(view().durability,85);
+  await gasPose(104);
+  assert.equal(view().loss.reason,'Gas Giant Core Collision');
+  assert.deepEqual(pilot.loss.pos,[0,0,104]);
+  assert.equal(view().location,'body:Jupiter');
+  async function recover(){
+   const loss=view().loss;now=loss.respawnAt;alarm=null;await server.alarm();
+   assert.equal(view().durability,100);
+   await send({type:'respawn-ack',id:loss.id});
+   assert(!view().loss&&!view().gas);
+  }
+  await recover();
+  // Start a separate flight in the black-hole group.
+  delete pilot.track;
+  const blackHolePose=z=>send({type:'flight',room:room.id,system:'TON 618',pos:[0,0,z],q});
+  await blackHolePose(5000);
+  assert(!view().loss,'the luminous disk is safe');
+  now+=150;await blackHolePose(-5000);
+  assert.equal(view().loss.reason,'Black Hole Collision');
+  await recover();
+  delete pilot.track;
   await pose(14000);
   assert.equal(view().durability,100);assert.equal(alarm,now+4000);
   now+=3999;await pose(14000);assert.equal(view().durability,100);
@@ -150,3 +180,40 @@ for(const [distance,expected] of [[(sun.radius+sun.outer)/2,3],[sun.outer,5],[su
  }
 }
 console.log('PASS heat boundary, distance scaling and configured ceiling during boost');
+
+const holes=bodies.filter(b=>b.type==='BLACK HOLE');
+const ton=holes.find(b=>b.name==='TON 618');
+assert(ton&&ton.pos.length()===0);
+for(const b of holes){
+ assert.equal(b.name,b.system);assert.equal(b.pos.length(),0);assert.equal(holes.filter(h=>h.system===b.system).length,1);assert.equal(bodies.filter(p=>p.system===b.system&&p.type==='MOON').length,2);
+ const f=new Flight(bodies);f.system=b.system;
+ const start=b.pos.clone();start.z+=b.r*4;
+ f.pos.copy(b.pos);f.pos.z-=b.r*4;
+ f.collide(start);
+ assert.equal(f.event.type,'blackHoleContact');
+ const radius=data.find(d=>d.id===b.id).radius;
+ assert(Math.abs(f.pos.distanceTo(b.pos)-radius)<1e-5);
+ const frame=sample({},{system:b.system,pos:f.pos.toArray(),q},0,systems);
+ assert.equal(frame.impact,'Black Hole Collision');
+}
+const jupiter=bodies.find(b=>b.name==='Jupiter');
+const gasFlight=new Flight(bodies),interior=new SurfaceSession(gasFlight);
+interior.enter(jupiter);interior.pos.set(0,0,104.01);gasFlight.q.identity();
+interior.step(1/60,{z:1});
+assert.equal(interior.event.type,'coreContact');assert(interior.coreDistance<=104);
+const pressure={};
+advance(pressure,0,0,5);advance(pressure,4999,0,0);advance(pressure,6000);
+assert.equal(pressure.hp,100);assert.equal(pressure.nextHit,0);
+advance(pressure,7000,0,10);assert.equal(advance(pressure,57000),'Gas Giant Pressure');
+assert.equal(pressure.hp,0);
+for(const b of data.filter(b=>b.gasExit)){
+ assert.equal(gasDamage(b.gasExit-1,b.gasExit),5);
+ assert.equal(gasDamage(105,b.gasExit),10);
+ assert.equal(gasDamage((b.gasExit+104)/2,b.gasExit),8);
+}
+const warnings=[];
+const showPressure=durabilityHUD({querySelector:()=>({style:{}})},{show:(...args)=>warnings.push(args),hide(){}});
+for(const durability of [100,95,20])showPressure({durability,gas:true},true);
+assert.equal(warnings.length,3);
+assert(warnings.every(([message,warn])=>warn&&/pressure/i.test(message)));
+console.log('PASS pressure timing, core destruction, black hole sweeps, TON 618, solo and multiplayer recovery');

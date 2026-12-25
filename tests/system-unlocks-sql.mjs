@@ -13,9 +13,9 @@ assert.deepEqual((await rpc('tzg_system_unlock_state')).systems,[]);
 await assert.rejects(rpc('tzg_system_unlock',['TRAPPIST-1',state.revision,crypto.randomUUID()]),/previous/);
 await assert.rejects(rpc('tzg_system_unlock',['Proxima',state.revision,crypto.randomUUID()]),/Not enough/);
 assert.equal((await rpc('tzg_player_load')).revision,state.revision);
-await db.exec('reset role');await db.query('update tzg_private.player_saves set fp=100000,rc=100000 where user_id=$1',[a]);await login();state=await rpc('tzg_player_load');
+await db.exec('reset role');await db.query('update tzg_private.player_saves set fp=200000,rc=100000 where user_id=$1',[a]);await login();state=await rpc('tzg_player_load');
 const mutation=crypto.randomUUID(),paid=await rpc('tzg_system_unlock',['Proxima',state.revision,mutation]);
-assert.equal(paid.state.fp,99000);assert.equal(paid.state.rc,99750);assert.deepEqual(paid.systems,['Proxima']);assert.equal(paid.revision,state.revision+1);
+assert.equal(paid.state.fp,199000);assert.equal(paid.state.rc,99750);assert.deepEqual(paid.systems,['Proxima']);assert.equal(paid.revision,state.revision+1);
 assert.deepEqual(await rpc('tzg_system_unlock',['Proxima',state.revision,mutation]),paid,'retry after lost response never charges twice');
 await assert.rejects(rpc('tzg_system_unlock',['TRAPPIST-1',state.revision,mutation]),/same pending/);
 await assert.rejects(rpc('tzg_system_unlock',['TRAPPIST-1',state.revision,crypto.randomUUID()]),/CLOUD_CONFLICT/);
@@ -23,7 +23,7 @@ const again=await rpc('tzg_system_unlock',['Proxima',paid.revision,crypto.random
 const {SYSTEM_ORDER,systemUnlockQuote}=await import('../public/system-unlocks.js');
 state=again;for(const system of SYSTEM_ORDER.slice(1)){const quote=systemUnlockQuote(system),result=await rpc('tzg_system_unlock',[system,state.revision,crypto.randomUUID()]);assert.equal(state.state.fp-result.state.fp,quote.fp);assert.equal(state.state.rc-result.state.rc,quote.rc);state=result;}
 assert.deepEqual((await rpc('tzg_system_unlock_state')).systems,SYSTEM_ORDER);
-assert.equal(systemUnlockQuote('Blackholes').fp,10000);assert.equal(systemUnlockQuote('Galaxy:M87').rc,2500);
+assert.equal(systemUnlockQuote('TON 618').fp,10000);assert.equal(systemUnlockQuote('Galaxy:M87').rc,2500);
 const username=await rpc('tzg_player_username',['pilot_changed',state.revision,crypto.randomUUID()]);assert.equal(username.state.rc,state.state.rc-1000);state=username;
 const initial=await rpc('tzg_player_birthday',['2000-01-01',null,state.revision,crypto.randomUUID()]);assert.equal(initial.cost,0);
 const birthday=await rpc('tzg_player_birthday',['2001-01-01','2000-01-01',initial.revision,crypto.randomUUID()]);assert.equal(birthday.cost,300);assert.equal(birthday.state.rc,initial.state.rc-300);
@@ -31,4 +31,8 @@ await login(b,sb);await rpc('tzg_player_session_start');await rpc('tzg_player_lo
 for(const table of ['system_unlock_catalog','system_unlocks','system_unlock_mutations'])await assert.rejects(db.query('select * from tzg_private.'+table),/permission/);
 await db.exec('reset role;set role anon');await assert.rejects(rpc('tzg_system_unlock_state'),/permission/);await assert.rejects(rpc('tzg_system_unlock',['Proxima',0,crypto.randomUUID()]),/permission/);
 await db.exec('reset role');await db.query("select set_config('request.jwt.claims','{}',false)");await db.exec('set role authenticated');await assert.rejects(rpc('tzg_system_unlock_state'),/sign|session|log|confirm/i);
+await db.exec("reset role;delete from tzg_private.system_unlocks;delete from tzg_private.system_unlock_catalog where position>12;update tzg_private.system_unlock_catalog set position=13 where system='Galaxy:M87';insert into tzg_private.system_unlock_catalog values('Blackholes',12,10000,2500)");
+await db.query("insert into tzg_private.system_unlocks(user_id,system) values($1,'Blackholes'),($1,'Galaxy:M87'),($2,'Blackholes')",[a,b]);
+await db.exec(update);await db.exec(update);
+for(const [id,count] of [[a,5],[b,3]])assert.equal((await db.query("select * from tzg_private.system_unlocks where user_id=$1 and system<>'Blackholes'",[id])).rows.length,count);
 await db.close();console.log('PASS v168 SQL: sequential unlocks, exact costs, rollback, retry, revision conflicts, account ownership, permissions, 1000 RC username and 300 RC birthday.');

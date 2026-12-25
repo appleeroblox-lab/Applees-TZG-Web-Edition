@@ -43,11 +43,18 @@ export function tunnel(body,index){
    uv.push(8*i/segments,t/4.5);
    const ripple=Math.sin(5*a+t*.43)*.16+Math.cos(a*9-t*.81)*.1;
    const u=Math.cos(a),v=Math.sin(a);
-   const y=Math.max(0,2.25+(ceiling(t)-2.25+ripple)*v);
+   // Blend the wall into a low bank outside the walking line.
+   const raw=2.25+(ceiling(t)-2.25+ripple)*v;
+   const fade=Math.min(1,(t-openLength)/8);
+   const bank=Math.max(0,(Math.abs(u)-.48)/.52);
+   const y=Math.max(0,raw)+fade*(v<=0
+    ?Math.min(1,Math.max(0,-v*3))*bank*bank*(.25+.13*Math.sin(t*.69+u*5)+.06*Math.sin(t*1.35))
+    :v*(.32*Math.sin(t*.36+u*4)+.16*Math.sin(t*.91-u*7)));
    const w=radius(t)+ripple;
    const floorArc=Math.sqrt(1-(2.25/(ceiling(t)-2.25+ripple))**2);
    const side=v<0?Math.sign(u)*Math.min(Math.abs(u)/floorArc,1):u;
-   const x=center(t)+side*w;
+   const relief=.24*Math.sin(t*.47+y*1.3+side*3)+.14*Math.cos(t*.93-y*.74);
+   const x=center(t)+side*(w+fade*relief*Math.min(1,y/3));
    if(t===openLength){
     // The first enclosed ring has a flat walkable base and an arched roof.
     const angle=Math.PI*i/14;
@@ -126,25 +133,43 @@ export function tunnel(body,index){
    faces.push(k,k+i,k+i+1);
   }
  }
+ const tips=[];
  // Embed the branching chamber in this strip to avoid extra draw calls.
  for(const [mid,,,,shift,half] of spines){
   const left=Math.max(start,mid-half),right=Math.min(end,mid+half);
   if(right<=left)continue;
   const offset=vertices.length/3;
-  for(let row=0;row<=2*(right-left);row++){
-   const t=left+row*.5;
-   const base=rock(body,t).multiplyScalar(.64);
+  // Sample the ellipse densely near the tips. Keep the collision footprint
+  // at foot height and let the upper rock lean and flare into the ceiling.
+  const levels=16, pitch=levels+1;
+  const stations=[left];
+  for(let t=left;t<right;t+=.5){
+   const steps=Math.abs(t+.25-mid)>half-1?8:1;
+   for(let j=1;j<=steps;j++)stations.push(t+.5*j/steps);
+  }
+  for(let row=0;row<stations.length;row++){
+   const t=stations[row],width=pillar(t),roof=ceiling(t);
+   if(width===0)for(let h=0;h<=levels;h++)tips.push([vertices.length/3+h,vertices.length/3+h+pitch]);
+   const base=rock(body,t).multiplyScalar(.72);
    for(let side=0;side<2;side++){
-    for(let h=0;h<=10;h++){
-     const inset=1+.08*Math.cos(h*2.1+t*.45);
-     const x=center(t)+shift+(side?1:-1)*pillar(t)*inset;
-     const y=floorAt(t)-.3+(ceiling(t)+1)*h/10;
-     vertices.push(x,y,entrance.z-t);
-     uv.push(t/4.5,(y-floorAt(t))/4.5);
-     colors.push(...base.clone().multiplyScalar(.86+.1*Math.sin(y*3)).toArray());
+    const sign=side?1:-1;
+    for(let h=0;h<=levels;h++){
+     const f=h/levels,y=-.45+(roof+1.2)*f;
+     const high=Math.min(1,Math.max(0,(y-1.8)/3));
+     const strata=Math.sin(y*1.42+t*.31)+.55*Math.sin(y*3.3-t*.75);
+     const lean=.14*Math.cos(y*1.6+mid)+high*(.64*Math.sin(t*.33+y*.58)+.25*strata);
+     const flare=.11*Math.exp(-Math.max(0,y)*1.6)+.38*f**4;
+     const shape=1+flare+(.035+.055*high)*strata+.045*Math.cos(t*1.28+side+y*.48);
+     const x=center(t)+shift+lean+sign*width*shape;
+     const z=entrance.z-t+.13*Math.sin(y*1.25+mid)+high*(.58*Math.sin(y*.69+mid)+.22*strata);
+     vertices.push(x,floorAt(t)+y,z);
+     // Include lateral travel so the texture wraps around the nose.
+     uv.push((t+width*.85*(mid-t)/half)/4.5,y/4.5);
+     colors.push(...base.clone().multiplyScalar(.91+.055*strata).toArray());
      if(row&&h){
-      const k=offset+row*22+side*11+h;
-      faces.push(k,k-1,k-22,k-1,k-23,k-22);
+      const k=offset+row*2*pitch+side*pitch+h,prev=k-2*pitch;
+      if(side)faces.push(k,k-1,prev,k-1,prev-1,prev);
+      else faces.push(k,prev,k-1,k-1,prev,prev-1);
      }
     }
    }
@@ -158,8 +183,8 @@ export function tunnel(body,index){
  g.computeVertexNormals();
  // Keep both sides of the texture seam lit alike.
  const n=g.attributes.normal,avg=new T.Vector3(),other=new T.Vector3();
- for(let j=0;j<=rows;j++){
-  const first=j*stride,last=first+segments;
+ for(let j=0;j<=rows;j++)tips.push([j*stride,j*stride+segments]);
+ for(const [first,last] of tips){
   avg.fromBufferAttribute(n,first).add(other.fromBufferAttribute(n,last)).normalize();
   n.setXYZ(first,avg.x,avg.y,avg.z);
   n.setXYZ(last,avg.x,avg.y,avg.z);

@@ -4,7 +4,7 @@ import {pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,l
 import {terrainColor,surfacePalette} from './surface-palette.js';
 import {biomeColor} from './earth-biomes.js?v=122';
 
-const span=48, segments=28;
+const span=48, segments=42;
 // One shared albedo, using the standard material's single map sample.
 // The baked UVs keep texture projection off the fragment shader.
 let stoneMap;
@@ -28,7 +28,7 @@ function rock(body,t){
  const base=body.name==='Earth'?biomeColor(x,z):terrainColor(body,x,z);
  return base.lerp(new T.Color(surfacePalette(body).accent),.55);
 }
-// A continuous flattened floor and arch share each cross-section. Rings are
+// A continuous uneven floor and arch share each cross-section. Rings are
 // sampled at absolute stations so streamed neighbours meet at the same edge.
 export function tunnel(body,index){
  const vertices=[],colors=[],faces=[],uv=[];
@@ -39,8 +39,10 @@ export function tunnel(body,index){
   const t=start+(end-start)*j/rows;
   const base=rock(body,t);
   for(let i=0;i<=segments;i++){
-   const a=(i%segments)*Math.PI*2/segments;
-   uv.push(8*i/segments,t/4.5);
+   // Keep the 14 roof spans and double the samples along the ground.
+   const ring=i<=14?i:14+(i-14)*.5;
+   const a=(ring%28)*Math.PI/14;
+   uv.push(8*ring/28,t/4.5);
    const ripple=Math.sin(5*a+t*.43)*.16+Math.cos(a*9-t*.81)*.1;
    const u=Math.cos(a),v=Math.sin(a);
    const y=Math.max(0,2.25+(ceiling(t)-2.25+ripple)*v);
@@ -51,10 +53,17 @@ export function tunnel(body,index){
    if(t===openLength){
     // The first enclosed ring has a flat walkable base and an arched roof.
     const angle=Math.PI*i/14;
-    const width=i<=14?Math.cos(angle):Math.max(-1,Math.min(1,(i-21)/5));
-    const height=i<=14?2.25+3.05*Math.sin(angle):Math.max(0,Math.abs(i-21)-5)*1.125;
+    const width=i<=14?Math.cos(angle):Math.max(-1,Math.min(1,(ring-21)/5));
+    const height=i<=14?2.25+3.05*Math.sin(angle):Math.max(0,Math.abs(ring-21)-5)*1.125;
     vertices.push(entrance.x+3.5*width,floorAt(t)+height,entrance.z-t);
-   }else vertices.push(x,floorAt(t)+y,entrance.z-t);
+   }else{
+    // Fade into the entrance and keep the walking surface close to collision.
+    const bank=Math.abs(side)**6;
+    const fade=Math.min(1,(t-openLength)/6)*Math.max(0,1-y/1.8);
+    const relief=.055*Math.sin(x*1.5+t*.87)+.035*Math.cos(x*2.7-t*1.9);
+    const rise=bank*(.46+.18*Math.sin(t*.67+side*3)+.12*Math.cos(t*1.3+x));
+    vertices.push(x,floorAt(t)+y+fade*(relief+rise),entrance.z-t);
+   }
    const stratum=.68+.12*Math.sin(y*4+t*.23+u*2)+.19*Math.cos(a*7+t*.55);
    colors.push(...base.clone().multiplyScalar(stratum).toArray());
    if(j&&i){
@@ -136,10 +145,14 @@ export function tunnel(body,index){
    const base=rock(body,t).multiplyScalar(.64);
    for(let side=0;side<2;side++){
     for(let h=0;h<=10;h++){
-     const inset=1+.08*Math.cos(h*2.1+t*.45);
+     // Flare the foot and crown, with a curved silhouette at both tips.
+     const flare=((h-5)/5)**4;
+     const inset=.96+.21*flare+.065*Math.cos(h*1.4+t*.45+side);
+     const bend=.32*Math.sin(h*.74+mid)+.24*Math.cos(h*.51+t*.18);
+     const dz=(t-mid)/half*(flare*.95+bend);
      const x=center(t)+shift+(side?1:-1)*pillar(t)*inset;
      const y=floorAt(t)-.3+(ceiling(t)+1)*h/10;
-     vertices.push(x,y,entrance.z-t);
+     vertices.push(x,y,entrance.z-t-dz);
      uv.push(t/4.5,(y-floorAt(t))/4.5);
      colors.push(...base.clone().multiplyScalar(.86+.1*Math.sin(y*3)).toArray());
      if(row&&h){

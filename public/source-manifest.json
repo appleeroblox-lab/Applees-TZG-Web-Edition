@@ -1257,8 +1257,8 @@
     "drift/worker.js": "327.3",
     "drift/liquid-palette.js": 326,
     "held-items.js": "327.2",
-    "cave-layout.js": 328,
-    "cave-view.js": 328,
+    "cave-layout.js": "328.1",
+    "cave-view.js": "328.1",
     "altitude-meter.js": 328
   },
   "publicReleaseVersion": 328,

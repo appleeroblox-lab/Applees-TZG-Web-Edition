@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {profile} from './drift/land.js';
-import {throat,branches,branchX,passage,depthLimit,geology,strata,pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt} from './cave-layout.js';
+import {throat,branches,branchX,passage,bands,depthLimit,geology,strata,pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt} from './cave-layout.js';
 import {terrainColor,surfacePalette} from './surface-palette.js';
 import {biomeColor} from './earth-biomes.js?v=122';
 
@@ -32,7 +32,7 @@ function rock(body,t){
  const lunar=body.name==='Moon',icy=geology(body,x,z)==='ice';
  const stone=new T.Color(lunar?0xaaa6a3:icy?0x8faebf:body.volcanic?0x955848:0x958779).lerp(tint,.19);
  const layer=strata(body,depth);
- if(layer==='surface')return base.lerp(stone,Math.min(1,depth/(depthLimit(body)===350?50:20)));
+ if(layer==='surface')return base.lerp(stone,Math.min(1,depth/bands(body).stone));
  if(layer==='stone')return stone;
  if(layer==='slate')return stone.multiplyScalar(.43).lerp(new T.Color(0x354055),.38);
  if(layer==='iron')return new T.Color(0x895644).lerp(stone,.2+.19*Math.sin(t*.75));
@@ -68,8 +68,8 @@ function mineralShader(material){
   shader.uniforms.caveCrack=material.userData.crack;
   shader.fragmentShader='uniform float caveLimit,caveCrack;\n'+shader.fragmentShader;
  };
- material.userData.limit={value:350};
- material.userData.crack={value:230};
+ material.userData.limit={value:depthLimit()};
+ material.userData.crack={value:bands().ore};
 }
 // A continuous flattened floor and arch share each cross-section. Rings are
 // sampled at absolute stations so streamed neighbours meet at the same edge.
@@ -330,7 +330,7 @@ export class CaveView{
    this.hasWater=!!field?.wet&&!field.methane;
    const limit=depthLimit(body);
    this.rock.userData.limit.value=limit;
-   this.rock.userData.crack.value=limit===350?230:240;
+   this.rock.userData.crack.value=limit===depthLimit()?bands(body).ore:bands(body).magma;
    for(const lake of this.lakes.children)lake.position.y=floorAt(distanceAt(lake.position.z),body)+.56;
    this.body=body;
   }

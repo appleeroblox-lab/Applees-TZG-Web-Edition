@@ -27,7 +27,7 @@ const vertexShader=`
 uniform vec3 axis;
 uniform float radius;
 varying vec2 impact;
-varying float opening,phase,sideSign,ratio;
+varying float opening,phase,sideSign;
 void main(){
  vec3 center=modelViewMatrix[3].xyz;
  float R=radius*length(modelViewMatrix[0].xyz);
@@ -41,12 +41,14 @@ void main(){
  vec3 up=cross(sight,right);
  phase=atan(dot(right,cross(normal,anchor)),dot(right,anchor));
  opening=abs(cosine);
- ratio=R/D;
+ float ratio=R/D;
  sideSign=cosine<0.?-1.:1.;
  vec2 extent=vec2(6.5,max(2.8,6.5*opening+.48));
+ // Project the lens around the apparent limb of the spherical core.
+ float limbScale=inversesqrt(max(.0001,1.-ratio*ratio));
  impact=position.xy*extent;
  float nearScale=max(.08,1.-1.03*ratio);
- vec3 proxy=(center+R*(right*impact.x+up*impact.y))*nearScale;
+ vec3 proxy=(center+R*limbScale*(right*impact.x+up*impact.y))*nearScale;
  gl_Position=projectionMatrix*vec4(proxy,1.);
  #include <logdepthbuf_vertex>
 }`;
@@ -56,7 +58,7 @@ const lensFragment=`
 uniform sampler2D field;
 uniform float time,detail;
 varying vec2 impact;
-varying float opening,phase,sideSign,ratio;
+varying float opening,phase,sideSign;
 
 // Analytic thin-disk approximation. Compress the far image toward the
 // photon ring, leaving the near image free to pass in front of the shadow.
@@ -85,7 +87,7 @@ void main(){
  p.y*=sideSign;
  // Match the angular silhouette of the sphere during close passes.
  float b=length(p);
- float shadow=b*inversesqrt(1.+min(.999,ratio*ratio)*b*b);
+ float shadow=b;
  float pixel=max(fwidth(shadow),.001);
  float edge=sqrt(max(0.,1.-opening*opening));
  float tilt=sqrt(opening*opening+.0025);
@@ -122,7 +124,7 @@ void main(){
  bloom*=mix(1.,.10,lower);
  float light=2.15*beamLight+beam*(bloom+echoLight)+glow*(1.-smoothstep(3.7,6.3,r))+fringe;
  vec3 col=fire(light)+vec3(.016,.003,.0006)*(glow+halo)*window;
- gl_FragColor=vec4(col*(1.-smoothstep(.24,.52,ratio)),1.);
+ gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
 }`;
 

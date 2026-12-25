@@ -759,3 +759,16 @@ body.referenceHUD #vitals{translate:0 clamp(-42px,-5dvh,-20px)}
 @media(prefers-reduced-motion:reduce){#durability span.critical{animation:none}}
 
 #vitals .vitalRow[hidden]{display:none!important}
+
+/* Extend the shared title bar to the inside edge of the dialog border. */
+body.referenceHUD dialog.accountSubmenu:has(> :is(#accountUsernameTools,#accountBirthdayDetail)){
+ --head-gap:var(--account-inset);--head-top:var(--account-inset);
+}
+body.referenceHUD dialog.birthdayConfirmation{
+ --head-gap:20px;--head-top:var(--head-gap);padding:var(--head-gap);
+}
+body.referenceHUD #newUpdateDialog .newUpdateCard:has(> header){
+ --head-gap:12px;--head-top:0px;padding:0 var(--head-gap) 12px!important;overflow:hidden;
+}
+body.referenceHUD #newUpdateDialog .newUpdateCard > header{margin-bottom:10px!important}
+body.referenceHUD #newUpdateDialog [data-notes]{overflow-y:auto;max-height:60dvh}

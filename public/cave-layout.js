@@ -99,7 +99,7 @@ export function deposits(body,definitions,seed,V){
      choices[((seed>>>i)+index*17)%choices.length];
    // Keep an established Earth gold deposit within the eligible rare pool.
    const d=body.name==="Earth"&&index===12 ? pool.find(item=>item.id==="gold")??rolled : rolled;
-   const size=.6+(index%3)*.07;
+   const size=.44+(index%3)*.07;
    out.push({...d,id:body.id+'@'+index,body:body.id,type:d.id,zone,
     pos:V(x,-depth+size*.48,z),radius:size,maxHp:d.hp});
   }

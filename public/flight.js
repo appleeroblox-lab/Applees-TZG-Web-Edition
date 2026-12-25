@@ -4,7 +4,7 @@ import {destinationLightYears} from './warp-pricing.js?v=105';
 import {atmosphereBoundary} from './atmospheric-flight.js?v=168';
 import {rotateShip} from './ship-rotation.js';
 import {BLACK_HOLE_RENDER_SCALE} from './ship-hazards.js';
-import {holdVelocity} from './speed-control.js?v=168';
+import {holdVelocity,blackHoleLimit} from './speed-control.js?v=168';
 import * as T from './vendor/three.module.js';
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export const clearance=1.65;
@@ -32,7 +32,9 @@ export function safeArrival(b,from,bodies,margin){
 export function warpDuration(){return 10}
 export function warpBlocker(flight){return flight.active.find(b=>!['NEBULA','STAR CLUSTER','GALAXY','WORMHOLE'].includes(b.type)&&flight.pos.distanceTo(b.pos)<(b.type==='STAR'?collisionRadius(b,flight.bodies):atmosphereBoundary(b))+Math.max(20,b.r*.2))||null}
 export class Flight {
- constructor(bodies){this.bodies=bodies;this.pos=V(30,18,165);this.vel=V();this.q=attitude(this.pos,V());this.system='Sol';this.assist=true;this.gear=false;this.landed=null;this.nav=null;this.event=null;this.throttle=0;this.sensitivity=5;this.rotationSpeed=2;this.input={x:0,y:0,z:0,pitch:0,yaw:0,roll:0,boost:false,brake:false}}
+ constructor(bodies){this.bodies=bodies;
+ this.holeLimits=bodies.filter(body=>body.type==='BLACK HOLE').map(body=>({body,radius:body.r*BLACK_HOLE_RENDER_SCALE}));
+ this.pos=V(30,18,165);this.vel=V();this.q=attitude(this.pos,V());this.system='Sol';this.assist=true;this.gear=false;this.landed=null;this.nav=null;this.event=null;this.throttle=0;this.sensitivity=5;this.rotationSpeed=2;this.input={x:0,y:0,z:0,pitch:0,yaw:0,roll:0,boost:false,brake:false}}
  get active(){return this.bodies.filter(b=>b.system===this.system)}
  nearest(){
   let nearest,best=Infinity;
@@ -83,7 +85,13 @@ export class Flight {
   if(this.speedHold)holdVelocity(this,dt,input,forward);const limit=input.boost?320:55;if(!this.speedHold&&this.vel.length()>limit)this.vel.multiplyScalar(Math.exp(-dt*.7));
   const near=this.nearest(),alt=this.pos.distanceTo(near.pos)-near.r;
   if(!this.assist&&alt<near.r*2&&alt>0)this.vel.addScaledVector(near.pos.clone().sub(this.pos).normalize(),Math.min(.5,near.r*.002)*dt);
-  const before=this.pos.clone();this.pos.addScaledVector(this.vel,dt);this.collide(before);
+  const before=this.pos.clone();this.pos.addScaledVector(this.vel,dt);
+  if(this.holeLimits.length){
+   const cap=blackHoleLimit(this);
+   if(this.vel.lengthSq()>cap*cap)this.vel.setLength(cap);
+   if(this.cruiseSpeed>cap)this.cruiseSpeed=cap;
+  }
+  this.collide(before);
  }
  collide(before,padding=clearance){
   // Segment/sphere sweep catches fast crossings, not only endpoints inside a world.

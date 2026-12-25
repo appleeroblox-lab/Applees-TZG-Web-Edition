@@ -15,5 +15,15 @@ const named={
 };
 const protoEarth={air:['#64301b','#d97932','#6b3523'],rim:'#e78a3f',cloud:'#c16c32',wind:0,height:260,opacity:0,width:130};
 const generated=new WeakMap(),matched=new WeakMap();
-const holeAir={air:['#315684','#ffc894','#647572'],rim:'#68caef',cloud:'#f8ece0',wind:9,height:315,opacity:.19,width:126};
-export function atmosphereProfile(body){if(!body)return null;if(body.blackHoleHost)return holeAir;if(body.proto&&body.terrainBase==='Earth')return protoEarth;if(body.proto&&!body.hasAtmosphere)return null;if(named[body.name]){const original=named[body.name],art=texturePalette(body);if(body.name==='Earth'||!art)return original;if(!matched.has(body)){const base=new T.Color(art.ground),horizon=base.clone().lerp(new T.Color('#edf0eb'),.64);matched.set(body,{...original,air:[base.clone().multiplyScalar(.45).getStyle(),horizon.getStyle(),art.ground],rim:base.clone().lerp(new T.Color('#ffffff'),.3).getStyle(),cloud:horizon.getStyle()})}return matched.get(body)}if(!body.solid||!(body.fictional||body.hasAtmosphere))return null;if(!generated.has(body)){const base=new T.Color(texturePalette(body)?.ground||body.color||'#849bb0'),top=base.clone().multiplyScalar(.42),horizon=base.clone().lerp(new T.Color('#e4dfd6'),.58);generated.set(body,{air:[top.getStyle(),horizon.getStyle(),base.getStyle()],rim:base.clone().lerp(new T.Color('#ffffff'),.25).getStyle(),cloud:horizon.getStyle(),wind:18,height:260,opacity:.3,width:150})}return generated.get(body)}
+// Each world's sky, orbital rim and fog share the same palette.
+function holeAtmosphere(top,horizon,rim,ground){
+ return {air:[top,horizon,ground],rim,cloud:horizon,wind:9,height:315,opacity:.19,width:126};
+}
+const holeAir=new Map([
+ ['Hourglass',holeAtmosphere('#2469c2','#87cfff','#68bcff','#214969')],
+ ['Saffron',holeAtmosphere('#ae633a','#ffd29a','#ffb877','#805032')],
+ ['Vesper Tide',holeAtmosphere('#236685','#92e1ec','#68d9ea','#254855')],
+ ['Emberfall',holeAtmosphere('#923f44','#ffad8a','#ff8564','#67332d')],
+ ['Lumen',holeAtmosphere('#36796c','#b0eada','#77dfbf','#27483c')]
+]);
+export function atmosphereProfile(body){if(!body)return null;if(body.blackHoleHost)return body.hasAtmosphere?(holeAir.get(body.name)??holeAir.get('Hourglass')):null;if(body.proto&&body.terrainBase==='Earth')return protoEarth;if(body.proto&&!body.hasAtmosphere)return null;if(named[body.name]){const original=named[body.name],art=texturePalette(body);if(body.name==='Earth'||!art)return original;if(!matched.has(body)){const base=new T.Color(art.ground),horizon=base.clone().lerp(new T.Color('#edf0eb'),.64);matched.set(body,{...original,air:[base.clone().multiplyScalar(.45).getStyle(),horizon.getStyle(),art.ground],rim:base.clone().lerp(new T.Color('#ffffff'),.3).getStyle(),cloud:horizon.getStyle()})}return matched.get(body)}if(!body.solid||!(body.fictional||body.hasAtmosphere))return null;if(!generated.has(body)){const base=new T.Color(texturePalette(body)?.ground||body.color||'#849bb0'),top=base.clone().multiplyScalar(.42),horizon=base.clone().lerp(new T.Color('#e4dfd6'),.58);generated.set(body,{air:[top.getStyle(),horizon.getStyle(),base.getStyle()],rim:base.clone().lerp(new T.Color('#ffffff'),.25).getStyle(),cloud:horizon.getStyle(),wind:18,height:260,opacity:.3,width:150})}return generated.get(body)}

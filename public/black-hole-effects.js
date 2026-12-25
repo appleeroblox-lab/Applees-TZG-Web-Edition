@@ -51,7 +51,7 @@ void main(){
  #include <logdepthbuf_vertex>
 }`;
 
-const fragmentShader=`
+const lensFragment=`
 #include <logdepthbuf_pars_fragment>
 uniform sampler2D field;
 uniform float time,detail;
@@ -108,7 +108,8 @@ void main(){
  if(fade>0.&&width<.19)grain=plasma(max(1.2,r),az,1.-smoothstep(.018,.19,width));
  float density=.19+3.3*grain*grain;
  float heat=exp(-.79*max(0.,r-1.5));
- float beamLight=beam*density*fade*heat;
+ // Only the refracted far image belongs to the optical pass.
+ float beamLight=beam*density*fade*heat*smoothstep(.03,.22,bend);
  float arcGrain=.48;
  if(arc<.62&&detail>1.)arcGrain=texture2D(field,vec2(arc*.56+.005*sin(az*4.+time*.6),.017*cos(az)+time*.001)).r;
  float secondary=echo*(.25+1.4*arcGrain)*(.55+.45*farSide);
@@ -121,25 +122,73 @@ void main(){
  bloom*=mix(1.,.10,lower);
  float light=2.15*beamLight+beam*(bloom+echoLight)+glow*(1.-smoothstep(3.7,6.3,r))+fringe;
  vec3 col=fire(light)+vec3(.016,.003,.0006)*(glow+halo)*window;
- gl_FragColor=vec4(col,1.);
+ gl_FragColor=vec4(col*(1.-smoothstep(.24,.52,ratio)),1.);
  #include <colorspace_fragment>
 }`;
 
-export function createBlackHole(body){
+// A closed, tapered annulus. Both faces, the inner rim and the outer rim
+// have actual world depth. The opaque horizon occludes the far side.
+function diskGeometry(radius){
+ const xyz=[],idx=[],segments=128;
+ const profile=[[1.29,0],[1.42,.05],[2.2,.086],[4,.073],[6.26,0],[4,-.073],[2.2,-.086],[1.42,-.05]];
+ const n=profile.length;
+ for(let i=0;i<segments;i++){
+  const angle=i*Math.PI*2/segments;
+  for(let j=0;j<n;j++){
+   const [r,z]=profile[j],a=i*n,b=(i+1)%segments*n,k=(j+1)%n;
+   xyz.push(radius*r*Math.cos(angle),radius*r*Math.sin(angle),radius*z);
+   idx.push(a+j,a+k,b+j,b+j,a+k,b+k);
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+ g.setIndex(idx);g.computeBoundingSphere();
+ return g;
+}
+const diskVertex=`
+#include <common>
+#include <logdepthbuf_pars_vertex>
+uniform float radius;
+varying vec3 orbitPos;
+void main(){
+ orbitPos=position/radius;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+ #include <logdepthbuf_vertex>
+}`;
+const diskFragment=`
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D field;
+uniform float time,detail;
+varying vec3 orbitPos;
+const float phase=0.;
+${lensFragment.slice(lensFragment.indexOf('float plasma('),lensFragment.indexOf('void main()'))}
+void main(){
+ #include <logdepthbuf_fragment>
+ float r=length(orbitPos.xy);
+ float angle=atan(orbitPos.y,orbitPos.x);
+ float grain=plasma(r,angle,1.-smoothstep(.018,.19,fwidth(r)));
+ float fade=smoothstep(1.29,1.54,r)*(1.-smoothstep(3.6,6.26,r));
+ float energy=2.15*(.19+3.3*grain*grain)*fade*exp(-.79*max(0.,r-1.5));
+ gl_FragColor=vec4(fire(energy)*.67,1.);
+ #include <colorspace_fragment>
+}`;
+export function createBlackHole(body,axis=diskAxis){
  const radius=body.r;
  const root=new T.Mesh(new T.SphereGeometry(radius,40,24),new T.MeshBasicMaterial({color:0,toneMapped:false}));
  root.userData.body=body;
- const material=new T.ShaderMaterial({
-  uniforms:{radius:{value:radius},axis:{value:diskAxis},
-   detail:{value:2},time:{value:0},field:{value:plasmaField()}},
-  vertexShader,fragmentShader,transparent:true,depthWrite:false,
-  blending:T.AdditiveBlending,toneMapped:false
- });
- const disk=new T.Mesh(new T.PlaneGeometry(2,2),material);
- disk.geometry.boundingSphere=new T.Sphere(new T.Vector3(),radius*10);
+ const uniforms={radius:{value:radius},axis:{value:axis},detail:{value:2},time:{value:0},field:{value:plasmaField()}};
+ const shared={uniforms,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false};
+ const material=new T.ShaderMaterial({...shared,vertexShader:diskVertex,fragmentShader:diskFragment,side:T.DoubleSide});
+ material.forceSinglePass=true;
+ const disk=new T.Mesh(diskGeometry(radius),material);
+ disk.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),axis);
  disk.raycast=()=>{};
- disk.name='Lensed accretion disk';
- root.add(disk);
+ disk.name='Accretion disk';
+ const lens=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({...shared,vertexShader,fragmentShader:lensFragment}));
+ lens.name='Photon ring and gravitational lensing';
+ lens.geometry.boundingSphere=new T.Sphere(new T.Vector3(),radius*10);
+ lens.raycast=()=>{};
+ root.add(disk,lens);
  body.blackHoleMaterial=material;
  return root;
 }

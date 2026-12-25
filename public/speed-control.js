@@ -18,8 +18,23 @@ const zones={"Sol":[[-1495978.707,0,0,12534.119999999999,521049.38364809996]],
 "Galaxy:M51":[[0,0,0,306,58500]],
 "Galaxy:M104":[[0,0,0,306,58500]],
 "Proto Solar System":[[-1495978.707,0,0,12534.119999999999,521049.38364809996]]};
+// One space unit is 100 km. Ease over one second of maximum cruise
+// distance, measured from the same horizon used for collision detection.
+export const HORIZON_SPEED=40000/100;
+export const BRAKING_DISTANCE=DEFAULT_MAX_C*C_UNITS;
+export function blackHoleLimit(f){
+ let cap=BRAKING_DISTANCE;
+ for(const hole of f.holeLimits){
+  if(hole.body.system!==f.system)continue;
+  const clearance=f.pos.distanceTo(hole.body.pos)-hole.radius;
+  const t=T.MathUtils.clamp(clearance/BRAKING_DISTANCE,0,1);
+  cap=Math.min(cap,HORIZON_SPEED+(BRAKING_DISTANCE-HORIZON_SPEED)*t*t*(3-2*t));
+ }
+ return cap;
+}
 export function spaceCapC(f){
  let cap=Math.min(f.maxSpeedC||DEFAULT_MAX_C,DEFAULT_MAX_C);
+ if(f.holeLimits?.length&&f.pos)cap=Math.min(cap,blackHoleLimit(f)/C_UNITS);
  const stars=zones[f.system];
  if(!stars||!f.pos)return cap;
  for(const [x,y,z,radius,outer] of stars){

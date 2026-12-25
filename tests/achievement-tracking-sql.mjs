@@ -19,6 +19,9 @@ await migrate('20261224000100_achievements_singularity.sql');
 await migrate('20261225000200_achievements_blackhole_worlds.sql');
 await migrate('20261225000200_achievements_blackhole_worlds.sql');
 assert.equal((await db.query("select count(*)::int as n from tzg_private.achievement_rules,jsonb_array_elements(data) w where key='worlds' and w->>'system'='TON 618'")).rows[0].n,5);
+await migrate('20261225000300_achievements_blackhole_pairs.sql');
+await migrate('20261225000300_achievements_blackhole_pairs.sql');
+assert.equal((await db.query("select count(*)::int as n from tzg_private.achievement_rules,jsonb_array_elements(data) w where key='worlds' and w->>'system'='TON 618'")).rows[0].n,3);
 const a=crypto.randomUUID(),sa=crypto.randomUUID();
 await db.query('insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,$2,now(),$3)',[a,'tracking@example.test',JSON.stringify({username:'tracking_test',display_name:'Tracker'})]);
 await db.query('insert into auth.sessions(id,user_id) values($1,$2)',[sa,a]);
@@ -97,4 +100,3 @@ await login();const all=await rpc('tzg_achievement_state');assert.equal(all.filt
 wallet=await rpc('tzg_player_load');const allPaid=await rpc('tzg_achievement_claim',[wallet.revision,crypto.randomUUID()]);assert.equal(allPaid.fp+claim.fp,100000);assert.equal(allPaid.rc+claim.rc,10000);const noMore=await rpc('tzg_achievement_claim',[allPaid.revision,crypto.randomUUID()]);assert.equal(noMore.fp,0);assert.equal(noMore.rc,0);
 await db.exec('reset role;set role anon');for(const name of ['tzg_achievement_tracker_start','tzg_achievement_observe'])await assert.rejects(rpc(name,name.endsWith('start')?[crypto.randomUUID()]:[run,seq+1,sample,{type:'sample'}]),/permission/);await db.exec('reset role;set role authenticated');for(const table of ['achievement_rules','achievement_totals','achievement_origins','achievement_node_state','achievement_runs','achievement_explosives'])await assert.rejects(db.query('select * from tzg_private.'+table),/permission/);
 await db.close();console.log('PASS all 80 thresholds and exact lifetime payout; warp payment/duration/replay/interstellar, boost budget, live party co-presence and complete catalog idempotence');console.log('PASS tracked gameplay: launch/flight/landing, replay rejection, no arbitrary counters, mineral HP/tool/proximity/depletion, recipe consumption/provenance, verified sale earnings, save replay, idle exclusion and auto-claim loop protection');
-

@@ -13,7 +13,7 @@ class Renderer{constructor(options={}){this.ratio=1;this.domElement=options.canv
 class Loader{load(url,ok){const map=new THREE.Texture({width:1024,height:512});map.userData.url=url;ok?.(map);return map}}
 class Clock{getDelta(){return 1/60}}
 let runLeaveTimer=false;
-const storage=new Map([['tzg-system-unlocks-v168',JSON.stringify(process.argv.includes('--progression-only')?[]:SYSTEM_ORDER)],['cosmic-economy-v8',JSON.stringify({fp:10000,rc:1000})]]),context=vm.createContext({fetch:async()=>{throw Error('No network in UI fixture')},...((startupRace||desktop)?{fetch:async url=>{if(url.includes('player-ship.json'))return desktop?{ok:true,json:async()=>JSON.parse(fs.readFileSync(root+'/models/player-ship.json','utf8'))}:delayedShip;throw Error('No network in startup fixture')}}:{}),console,crypto,CustomEvent:dom.CustomEvent,queueMicrotask,URL,URLSearchParams,Blob,File,AbortController,document,window:dom,screen:{orientation:{addEventListener(){},async lock(){throw Error('Unsupported')}}},innerWidth:desktop?1280:844,innerHeight:desktop?720:390,devicePixelRatio:desktop?1:3,matchMedia:()=>({matches:!desktop}),localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:f=>{if(f.name==='render')queued=f;else f()},setTimeout:(callback,delay)=>{if(runLeaveTimer&&delay===180)callback();else if([180,220,300,360,440,460].includes(delay)&&document.querySelector('.homePlayTransition'))queueMicrotask(callback);return 1},clearTimeout(){},addEventListener:dom.addEventListener.bind(dom),location:{reload(){reloads++}},setInterval(){}});
+const storage=new Map([['tzg-system-unlocks-v327',JSON.stringify(process.argv.includes('--progression-only')?[]:SYSTEM_ORDER)],['cosmic-economy-v8',JSON.stringify({fp:10000,rc:1000})]]),context=vm.createContext({fetch:async()=>{throw Error('No network in UI fixture')},...((startupRace||desktop)?{fetch:async url=>{if(url.includes('player-ship.json'))return desktop?{ok:true,json:async()=>JSON.parse(fs.readFileSync(root+'/models/player-ship.json','utf8'))}:delayedShip;throw Error('No network in startup fixture')}}:{}),console,crypto,CustomEvent:dom.CustomEvent,queueMicrotask,URL,URLSearchParams,Blob,File,AbortController,document,window:dom,screen:{orientation:{addEventListener(){},async lock(){throw Error('Unsupported')}}},innerWidth:desktop?1280:844,innerHeight:desktop?720:390,devicePixelRatio:desktop?1:3,matchMedia:()=>({matches:!desktop}),localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},performance,requestAnimationFrame:f=>{if(f.name==='render')queued=f;else f()},setTimeout:(callback,delay)=>{if(runLeaveTimer&&delay===180)callback();else if([180,220,300,360,440,460].includes(delay)&&document.querySelector('.homePlayTransition'))queueMicrotask(callback);return 1},clearTimeout(){},addEventListener:dom.addEventListener.bind(dom),location:{reload(){reloads++}},setInterval(){}});
 // Keep gameplay frames manually stepable while separately scheduling the Home loop.
 let nextFrame=0,gameplayFrameId=null,frameTarget=null;
 Object.assign(dom,{performance,requestAnimationFrame(callback){
@@ -80,6 +80,65 @@ if(process.argv.includes('--guest-return-only')){
 
 if(!homeOnly){await state.homeExperiment.play();assert.equal(playEvents,1);queued=mainFrame;queued();assert(draws>0)}
 else queued=mainFrame;
+if(process.argv.includes('--black-holes-only')){
+state.surface.body=null;state.flight.system='Sol';
+state.flight.pos.set(0,5000,6000);state.flight.q.setFromAxisAngle(new THREE.Vector3(0,1,0),.75);
+state.camQ.identity();
+const originalHeading=state.flight.q.clone(),originalCamera=state.camQ.clone();
+for(const type of ['click','click','dblclick'])$('space').dispatchEvent(new dom.Event(type,{bubbles:true}));
+assert(state.flight.q.equals(originalHeading)&&state.camQ.equals(originalCamera));
+$('centerBtn').onclick();
+assert(!state.flight.q.equals(originalHeading)&&state.camQ.equals(state.flight.q));
+console.log('PASS double click preserves ship and camera, Center still aligns both');
+const world=name=>state.flight.bodies.find(b=>b.name===name);
+for(const name of state.flight.bodies.filter(body=>body.blackHoleHost).map(body=>body.name)){
+ state.enterSurface(world(name),true);
+ for(const hour of [12,0,18]){
+  state.surfaceView.environment.hour=hour;queued();queued();
+  const sky=state.surface.skyBodies;
+  const hole=sky.find(item=>item.body.type==='BLACK HOLE');
+  assert(hole);
+  if(world(name).type!=='MOON'){
+   const moon=sky.find(item=>item.body.parent===name);
+   if(name==='Hourglass'){
+    const u=state.surfaceView.earthSky.material.uniforms;
+    assert(state.shipFlightFX.trails.renderOrder>state.surfaceStream.drift.water.renderOrder);
+    assert(state.shipFlightFX.trails.material.depthTest);
+    for(const tint of [u.top.value,u.bottom.value,state.surfaceView.scene.fog.color])assert(tint.b>tint.r);
+    assert.equal(u.twilight.value,0);
+   }
+   if(hour===18)continue;
+   assert.equal(hole.mesh.visible,hour===12);
+   assert.equal(moon.mesh.visible,hour===0);
+   assert(hole.direction.dot(moon.direction)<-.999);
+   assert.equal(state.surface.orbitLight.day,hour===12?1:0);
+  }else assert(!state.surface.orbitLight);
+ }
+}
+console.log('PASS all five black hole skies and airless moons');
+
+state.enterSurface(state.flight.bodies.find(b=>b.name==='Hourglass'),true);
+queued();
+state.surface.pos.set(220,8,0);state.surface.phase='flying';state.surface.vel.set(0,0,0);
+assert(state.surface.requestLand(true));
+for(let i=0;i<600&&!state.surface.onGround;i++)state.surface.step(1/60,{});
+assert(state.surface.onGround);
+assert(Math.abs(state.surface.pos.x-220)<2);
+assert(state.crew.leave());
+for(let i=0;i<90;i++)state.crew.step(1/60,{});
+assert(!state.crew.swimming);
+assert(state.crew.pos.y< -2 && state.crew.pos.y> -2.65);
+console.log('PASS ship landed on Hourglass shallows, player standing on seabed',state.crew.pos.y);
+
+state.surface.body=null;state.crew.reset();state.explorer.enabled=false;state.flight.nav=null;state.flight.system='TON 618';state.flight.pos.set(0,0,2429);
+context.getComputedStyle??=()=>({opacity:'1'});
+dom.HTMLElement.prototype.animate??=()=>({cancel(){}});
+queued();queued();
+assert(document.getElementById('shipLoss'));
+assert.equal(flightMessage.system,'TON 618');
+console.log('PASS immediate black hole breakup before server reply');
+process.exit(0);
+}
 const rendered=draws;
 if(process.argv.includes('--home-only')){
  const home=state.homeExperiment;home.transition=async change=>change();home.frame=()=>{};
@@ -570,7 +629,7 @@ const statusHide=document.querySelector('[data-hide="shipStatusPanel"]');statusH
 const handle=$('shipPanel').querySelector('.dragHandle');function pointer(type,x,y){const e=new dom.Event(type,{bubbles:true,cancelable:true});Object.assign(e,{pointerId:1,clientX:x,clientY:y});handle.dispatchEvent(e)}pointer('pointerdown',40,110);pointer('pointermove',200,220);pointer('pointerup',200,220);assert($('shipPanel').style.position==='fixed','ship panel drag');assert(storage.has('cosmic-layout-v3'),'drag layout persists');
 assert(document.body.classList.contains('insideBody'),'Earth surface spawn');assert($('warpBtn').disabled,'warp locked inside');assert($('landBtn').disabled&&$('landBtn').hidden,'Land hidden while already parked');$('modeBtn').onclick();assert(!document.body.classList.contains('explorer'),'free camera cannot escape body');$('surfaceLaunchBtn').onclick();for(let i=0;i<60;i++)queued();assert(!$('launchCountdown').hidden,'countdown visible');assert($('warpBtn').disabled);$('surfaceAbortBtn').onclick();for(let i=0;i<8;i++)queued();assert.equal($('surfacePhase').textContent,'ON LANDING GEAR');$('surfaceLaunchBtn').onclick();assert.equal($('countdownNumber').textContent,'5');assert.equal($('launchCountdown').dataset.stage,'green');for(let i=0;i<130;i++)queued();assert.equal($('launchCountdown').dataset.stage,'yellow');for(let i=0;i<120;i++)queued();assert.equal($('launchCountdown').dataset.stage,'red');for(let i=0;i<60;i++)queued();assert.equal($('surfacePhase').textContent,'FREE FLIGHT','manual flight after countdown');assert(document.body.classList.contains('insideBody'),'launch does not force space exit');assert($('surfaceLaunchBtn').hidden,'launch button hides after launch');assert(!$('surfaceLandBtn').hidden,'land is visible in body flight');assert(!$('flightPad').hidden,'flight movement replaces walking stick');assert($('gearBar').hidden,'inventory hidden in ship');$('boostBtn').onclick();assert.equal($('boostBtn').getAttribute('aria-pressed'),'false','boost is blocked inside bodies');assert($('boostBtn').disabled);assert($('brakePad').disabled);$('boostBtn').onclick();assert.equal($('boostBtn').getAttribute('aria-pressed'),'false','boost deselects');$('flightCamera').onclick();assert(document.body.classList.contains('cockpit'));$('flightCamera').onclick();assert(state.stableCamera);const zoomBefore=state.orbitDistance;$('orbitZoomOut').onclick();assert(state.orbitDistance>zoomBefore);$('orbitZoomIn').onclick();assert(Math.abs(state.orbitDistance-zoomBefore)<.001);state.surface.pos.y=Math.max(state.surface.pos.y,100);for(let i=0;i<40;i++)queued();const stableQ=lastCameraQ.clone(),shipQ=state.flight.q.clone();$('climbPad').onpointerdown({pointerId:25});for(let i=0;i<30;i++)queued();$('climbPad').onpointerup({pointerId:25});assert(state.flight.q.angleTo(shipQ)>.2,'up arrow pitches ship');assert.equal(state.flight.input.y,0,'rotation pad adds no vertical thrust');assert(lastCameraQ.angleTo(stableQ)<1e-6,'stable camera independent of ship rotation');space.onpointerdown({pointerId:26,clientX:100,clientY:100});space.onpointermove({pointerId:26,clientX:200,clientY:100});space.onpointerup({pointerId:26,clientX:200,clientY:100});queued();assert(lastCameraQ.angleTo(stableQ)>.1,'stable camera drag rotates view');$('flightCamera').onclick();assert(!state.stableCamera);$('flightCamera').onclick();state.flight.q.identity();
 $('upBtn').onpointerdown({pointerId:2});for(let i=0;i<4400;i++)queued();$('upBtn').onpointerup({pointerId:2});assert(!document.body.classList.contains('insideBody'),'manual climb leaves body');assert(!$('warpBtn').disabled);assert($('landBtn').disabled,'Land blocked outside');state.flight.pos.add(new THREE.Vector3(0,500,0));
-$('mapBtn').onclick();$('systemFilter').value='Sagittarius A*';$('systemFilter').onchange({target:$('systemFilter')});assert.equal($('catalog').children.length,5,'black hole, two planets and two moons in atlas');$('catalog').firstElementChild.onclick();$('selectTarget').onclick();assert.equal($('targetType').textContent,'BLACK HOLE');assert($('landBtn').disabled);const walletBefore=Number($('fpBalance').textContent.replaceAll(',','')),expectedWarpCost=state.economy.quote(state.flight.bodies.find(b=>b.name==='Sagittarius A*'),state.flight.system,state.flight.pos).fp;$('flightCamera').onclick();$('flightCamera').onclick();assert(state.stableCamera);$('warpBtn').onclick();assert($('warpConfirmDialog').hasAttribute('open'));assert($('warpPrice').textContent.includes(expectedWarpCost+' FP'));assert.equal(state.economy.fp,walletBefore,'no debit before acceptance');$('warpDecline').onclick();assert.equal(state.economy.fp,walletBefore,'cancel is free');$('warpBtn').onclick();$('warpConfirm').onclick();assert(!state.stableCamera&&!state.explorer.enabled,'warp resets to chase camera');assert($('orbitZoom').hidden);const warpFrames=Math.ceil(state.flight.nav.duration*60)+2;for(let i=0;i<warpFrames;i++)queued();assert.equal(Number($('fpBalance').textContent.replaceAll(',','')),walletBefore-expectedWarpCost,'warp debits the confirmed distance price');assert.equal($('targetName').textContent,'Sagittarius A*');$('brand').onclick();$('resetLayoutBtn').onclick();$('settingsDialog').close();queued();
+$('mapBtn').onclick();$('systemFilter').value='Sagittarius A*';$('systemFilter').onchange({target:$('systemFilter')});assert.equal($('catalog').children.length,3,'black hole, planet and moon in atlas');$('catalog').firstElementChild.onclick();$('selectTarget').onclick();assert.equal($('targetType').textContent,'BLACK HOLE');assert($('landBtn').disabled);const walletBefore=Number($('fpBalance').textContent.replaceAll(',','')),expectedWarpCost=state.economy.quote(state.flight.bodies.find(b=>b.name==='Sagittarius A*'),state.flight.system,state.flight.pos).fp;$('flightCamera').onclick();$('flightCamera').onclick();assert(state.stableCamera);$('warpBtn').onclick();assert($('warpConfirmDialog').hasAttribute('open'));assert($('warpPrice').textContent.includes(expectedWarpCost+' FP'));assert.equal(state.economy.fp,walletBefore,'no debit before acceptance');$('warpDecline').onclick();assert.equal(state.economy.fp,walletBefore,'cancel is free');$('warpBtn').onclick();$('warpConfirm').onclick();assert(!state.stableCamera&&!state.explorer.enabled,'warp resets to chase camera');assert($('orbitZoom').hidden);const warpFrames=Math.ceil(state.flight.nav.duration*60)+2;for(let i=0;i<warpFrames;i++)queued();assert.equal(Number($('fpBalance').textContent.replaceAll(',','')),walletBefore-expectedWarpCost,'warp debits the confirmed distance price');assert.equal($('targetName').textContent,'Sagittarius A*');$('brand').onclick();$('resetLayoutBtn').onclick();$('settingsDialog').close();queued();
 console.log('PASS: full module startup, repeated Settings open/close, menu rendering suspension, quality switch, independent panel hide/restore, ship panel drag/persistence, black-hole catalog selection and warp loop. WebGL is mocked; no visual/device QA.');
 
 $('modeBtn').onclick();$('freeCameraConfirm').onclick();assert(document.body.classList.contains('explorer'),'free camera unlocks after exit');assert($('flightPad').hidden&&$('flightRight').hidden,'ship controls hidden in free camera');assert(!$('moveStick').hidden,'default thumbstick available in free camera');assert(!$('freeCameraSpeed').hidden,'free camera speed slider shown');$('freeSpeed').value='2.5';$('freeSpeed').oninput({target:$('freeSpeed')});assert.equal(Number($('travelScale').value),2.5);$('cameraMode').value='ship';$('cameraMode').onchange({target:$('cameraMode')});assert(!document.body.classList.contains('explorer'));$('modeBtn').onclick();$('freeCameraConfirm').onclick();assert(document.body.classList.contains('explorer'),'mode toggle returns to free camera');
@@ -604,7 +663,16 @@ $('tradeDialog').close();state.surface.enter(catalog.find(b=>b.name==='Earth'),t
 $('brand').onclick();$('graphicsSlider').value='0';$('graphicsSlider').oninput({target:$('graphicsSlider')});assert.equal(document.body.dataset.graphics,'low');assert($('graphicsDescription').textContent.includes('fewer'));$('graphicsSlider').value='2';$('graphicsSlider').oninput({target:$('graphicsSlider')});assert.equal(document.body.dataset.graphics,'high');assert($('graphicsDescription').textContent.includes('full'));$('sensitivity').value='6';$('sensitivity').oninput({target:$('sensitivity')});assert.equal(state.flight.sensitivity,6);assert.equal($('sensitivityValue').textContent,'6.0×');$('planetLabelsMode').value='overlap';$('planetLabelsMode').onchange({target:$('planetLabelsMode')});assert.equal(JSON.parse(storage.get('cosmic-flight-v6')).planetLabelsMode,'overlap');$('settingsDialog').close();for(const id of ['cameraDock','statsDock','targetDock','moreDock'])assert(!$('utilityMenu').contains($(id)));state.surface.enter(catalog.find(b=>b.name==='Jupiter'));state.surface.pos.set(0,0,100);queued();
 assert.equal(state.surface.body.name,'Jupiter','wait for authoritative core collision');
 assert.equal(flightMessage.body,'Jupiter');assert(Math.hypot(...flightMessage.pos)<=104);
+// Emulate the browser animation API and advance the local breakup clock.
+const realClock=context.performance,originalAnimate=dom.HTMLElement.prototype.animate,originalStyle=context.getComputedStyle;
+let stamp=realClock.now();
+context.performance={now:()=>stamp};
+context.getComputedStyle??=()=>({opacity:'1'});
+dom.HTMLElement.prototype.animate??=()=>({cancel(){}});
+queued();assert(document.getElementById('shipLoss'),'impact starts before network response');
+stamp+=2500;queued();assert.equal(state.surface.body.name,'Jupiter');
 serverFrame({id:'fixture-gas-loss',reason:'Gas Giant Core Collision',ready:true});queued();
+stamp+=520;queued();queued();context.performance=realClock;dom.HTMLElement.prototype.animate=originalAnimate;context.getComputedStyle=originalStyle;
 assert.equal(flightMessage.type,'respawn-ack');assert.equal(state.surface.body.name,'Earth');assert.equal(state.surface.phase,'parked');assert(!$('gasReturn'));console.log('PASS: effective graphics descriptions/policy, 6× saved sensitivity, saved label mode, trimmed More menu and server-confirmed core-contact Earth restart.');
 
 state.surface.enter(catalog.find(b=>b.name==='Earth'),true);await verifyBase(state);state.crew.leave();state.crew.pos.set(40,0,3);state.economy.placements=[{id:'lit-test',type:'tnt',body:'Earth',x:40,y:.5,z:0},{id:'refund-test',type:'glass',body:'Earth',x:42,y:.5,z:0}];state.economy.add('torch',1);state.economy.equipped='Earth|torch';const interactionCamera=new THREE.PerspectiveCamera(60,2,.05,100);interactionCamera.position.copy(state.crew.eye());interactionCamera.lookAt(new THREE.Vector3(40,.5,0));interactionCamera.updateMatrixWorld();assert(state.building.interact(interactionCamera));assert.equal(state.economy.placements[0].fuse,4);queued();assert(state.building.heldItem.group.visible);assert.equal(state.building.heldItem.type,'torch');for(let i=0;i<245;i++)queued();assert(!state.economy.placements.some(p=>p.id==='lit-test'));assert(state.economy.count('glass')>0);state.crew.board();state.enterSurface(catalog.find(b=>b.name==='Jupiter'));queued();assert.equal(state.shipRig.model.rotation.x,0);assert.equal(state.shipRig.exhaust.rotation.x,0);assert(!state.flight.gear);assert(!state.building.heldItem.group.visible);assert(state.camera.position.clone().sub(state.surface.pos).distanceTo(new THREE.Vector3(0,3.4,13.5))<.08);assert(!document.body.classList.contains('cockpit'));console.log('PASS: screen-ray torch ignition, timed explosion/inventory refund, held torch mesh, aligned gas model/exhaust and chase camera reset.');

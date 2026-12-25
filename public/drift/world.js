@@ -87,6 +87,7 @@ function liquid(P) {
       clock: { value: 0 },
       wind: { value: 1 },
       daylight: { value: 1 },
+      sunDirection: {value: new T.Vector3(0,1,0)},
       oceanWorld: { value: P.oceanWorld ? 1 : 0 },
       tint: { value: new T.Vector3(...palette.surface) },
       horizon: { value: new T.Vector3(...palette.horizon) },
@@ -103,7 +104,7 @@ function liquid(P) {
     fragmentShader: `
  #include <common>
  #include <logdepthbuf_pars_fragment>
- uniform float oceanWorld,limit,clock,wind,daylight; uniform vec3 tint,horizon; varying vec3 p;
+ uniform vec3 sunDirection; uniform float oceanWorld,limit,clock,wind,daylight; uniform vec3 tint,horizon; varying vec3 p;
  void main(){
  #include <logdepthbuf_fragment>
  vec2 delta=p.xz-cameraPosition.xz;
@@ -120,10 +121,10 @@ function liquid(P) {
   float chop=sin(p.x*1.17+p.z*2.3-clock*1.3)*.45+sin(p.z*4.8+p.x*.32+clock*2.)*.32+sin(p.z*.53-clock+p.x*.12)*.23;
   vec3 deep=mix(vec3(.015,.085,.16),vec3(.015,.29,.39),daylight);
   vec3 rim=mix(vec3(.19,.29,.39),vec3(.48,.78,.87),daylight);
-  float trail=exp(-abs(v.x+.12+chop*.09)*8.)*smoothstep(.48,.98,v.z);
+  float trail=pow(max(0.,dot(normalize(-v.xz+vec2(.0001)),normalize(sunDirection.xz))),35.)*daylight;
   float glitter=smoothstep(.28,.92,chop+.13*sin(p.z*8.+clock));
   vec3 wave=mix(deep,rim,f)+chop*.048+vec3(1.,.55,.19)*trail*(.09+glitter*.92);
-  gl_FragColor=vec4(wave,.96*visibility);return;
+  gl_FragColor=vec4(wave,(.48+.46*f)*visibility);return;
  }
  vec3 water=mix(tint,horizon,f)+a*.25;
  gl_FragColor=vec4(water*mix(vec3(.08,.14,.24),vec3(1.),daylight)+light*.85*daylight,(.64+.24*f)*visibility);}`,
@@ -212,7 +213,7 @@ export class DriftWorld {
       })
     if (typeof Worker !== 'undefined')
       try {
-        this.worker = new Worker(new URL('./worker.js?v=326', import.meta.url), { type: 'module' })
+        this.worker = new Worker(new URL('./worker.js?v=327', import.meta.url), { type: 'module' })
         this.worker.onmessage = (e) => this.receive(e.data)
         this.worker.onerror = (e) => {
           e.preventDefault()
@@ -523,6 +524,7 @@ export class DriftWorld {
       fitLiquid(this.water, u.limit.value)
       u.clock.value = this.clock
       u.daylight.value = weather?.day ?? 1
+      if(weather?.sun)u.sunDirection.value.copy(weather.sun)
       u.wind.value = (this.P.methane ? 0.52 : 1) + 0.55 * (this.session.earthEnvironment?.wind || 0)
     }
   }

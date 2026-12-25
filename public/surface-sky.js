@@ -31,9 +31,9 @@ export class SurfaceSky{
     item.skyDistance=6000;item.visualRadius=item.radius;
     // The surface instance must never replace the space mesh or its uniforms.
     item.hole={name:item.body.name,r:item.radius};
-    const mesh=item.mesh=createBlackHole(item.hole);
+    const mesh=item.mesh=createBlackHole(item.hole,new T.Vector3(.2,.96,.56).normalize());
     mesh.userData.skyBody=item;mesh.material.fog=false;
-    item.hole.blackHoleMaterial.uniforms.axis.value=new T.Vector3(.2,.96,.56).normalize();
+
     mesh.position.copy(item.direction).multiplyScalar(item.skyDistance);
     this.group.add(mesh);continue;
    }

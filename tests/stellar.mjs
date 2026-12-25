@@ -185,7 +185,7 @@ const holes=bodies.filter(b=>b.type==='BLACK HOLE');
 const ton=holes.find(b=>b.name==='TON 618');
 assert(ton&&ton.pos.length()===0);
 for(const b of holes){
- assert.equal(b.name,b.system);assert.equal(b.pos.length(),0);assert.equal(holes.filter(h=>h.system===b.system).length,1);assert.equal(bodies.filter(p=>p.system===b.system&&p.type==='MOON').length,2);
+ assert.equal(b.name,b.system);assert.equal(b.pos.length(),0);assert.equal(holes.filter(h=>h.system===b.system).length,1);assert.equal(bodies.filter(p=>p.system===b.system&&p.type==='MOON').length,1);
  const f=new Flight(bodies);f.system=b.system;
  const start=b.pos.clone();start.z+=b.r*4;
  f.pos.copy(b.pos);f.pos.z-=b.r*4;
@@ -217,3 +217,28 @@ for(const durability of [100,95,20])showPressure({durability,gas:true},true);
 assert.equal(warnings.length,3);
 assert(warnings.every(([message,warn])=>warn&&/pressure/i.test(message)));
 console.log('PASS pressure timing, core destruction, black hole sweeps, TON 618, solo and multiplayer recovery');
+const {HORIZON_SPEED,BRAKING_DISTANCE}=await import('../public/speed-control.js');
+for(const hole of holes){
+ const f=new Flight(bodies);f.system=hole.system;f.speedHold=true;f.maxSpeedC=50;
+ const edge=data.find(x=>x.id===hole.id).radius;
+ let previous=0;
+ for(const t of [0,.01,.1,.2,.5,.9,1]){
+  f.pos.copy(hole.pos);f.pos.z+=edge+t*BRAKING_DISTANCE;
+  const cap=speedLimit(f,false,true);
+  assert(cap>previous);previous=cap;
+  if(!t)assert(Math.abs(cap*100-40000)<1e-6);
+ }
+ assert.equal(previous,50*C_UNITS);f.maxSpeedC=3;assert.equal(speedLimit(f),3*C_UNITS);
+ f.maxSpeedC=50;f.pos.z=edge+.1*BRAKING_DISTANCE;f.cruiseSpeed=BRAKING_DISTANCE;
+ f.input.z=1;f.input.boost=true;f.step(1/60);
+ assert(f.vel.length()<=speedLimit(f)+1e-6&&f.vel.length()>HORIZON_SPEED);
+}
+for(const b of bodies.filter(x=>/GAS GIANT|ICE GIANT/.test(x.type))){
+ const f=new Flight(bodies),s=new SurfaceSession(f);
+ f.input.boost=f.boostWindow=f.boostHeld=true;s.enter(b);
+ assert.equal(s.vel.length(),22);assert.equal(speedLimit(f,true,true),22);
+ f.cruiseSpeed=500;f.input.boost=f.boostWindow=true;
+ s.step(1/60,{z:1,y:1,x:1,boost:true});
+ assert(s.vel.length()<=22.000001&&!f.boostWindow&&!f.input.boost&&!f.boostHeld);
+}
+console.log('PASS 22 m/s gas cap, boost cancellation and black hole approach limits');

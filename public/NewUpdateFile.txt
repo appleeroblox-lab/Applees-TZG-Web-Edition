@@ -1,6 +1,7 @@
-v0.0.326
-- Advanced Blackholes Beta adds animated disks and photon rings visible from space and from the new worlds below.
-- Explore Sagittarius A*, Cygnus X-1, V404 Cygni, M87* and TON 618. Each system has two atmospheric planets with day and night, plus a moon for each planet.
-- Land on the only island on Hourglass and watch TON 618 above the ocean.
-- Look for the five systems at the end of the unlock list. Your previous black hole unlocks carry over.
-- Touching a black hole or gas giant core destroys your ship. Inside gas giants, pressure costs 5 to 10 durability every five seconds as you descend.
+v0.0.327
+- Black hole systems use Heat Zone music in space. Planets and moons keep their usual exoplanet ambience.
+- Gas giants now limit ships to 22 m/s. Boost is disabled inside them.
+- The speed limit falls from 50c to 40,000 km/s as you approach a black hole. Your lower speed setting still applies.
+- Each black hole has one planet with a day and night cycle and one airless moon. Look for the new 3D disks, sky colors and shallow water on Hourglass.
+- Ship breakup starts on contact with a black hole or gas giant core. Water no longer covers wingtip trails, and double-clicking the screen no longer turns your ship.
+- Unlock black hole systems in order, starting with Sagittarius A*. Affected players can claim their TON 618 refund in the inbox.

@@ -27,7 +27,7 @@ export class SurfaceCollisions{
  }
  add(b){if(!['x','y','z'].every(k=>Number.isFinite(b.min[k])&&Number.isFinite(b.max[k])))return;this.stats.boxes++;for(let x=Math.floor(b.min.x/CELL);x<=Math.floor(b.max.x/CELL);x++)for(let z=Math.floor(b.min.z/CELL);z<=Math.floor(b.max.z/CELL);z++){const key=x+','+z;if(!this.cells.has(key))this.cells.set(key,[]);this.cells.get(key).push(b)}}
  query(minX,minZ,maxX,maxZ){this.ensure();const out=new Set();for(let x=Math.floor(minX/CELL);x<=Math.floor(maxX/CELL);x++)for(let z=Math.floor(minZ/CELL);z<=Math.floor(maxZ/CELL);z++)for(const b of this.cells.get(x+','+z)||[])out.add(b);for(const m of this.surface.prospecting?.meshes||[])if(m.userData.node){const node=m.userData.node,e=this.surface.prospecting.economy;if(e?.depleted.has(node.id)||node.hp<=0)continue;const r=node.radius;if(m.position.x+r>=minX&&m.position.x-r<=maxX&&m.position.z+r>=minZ&&m.position.z-r<=maxZ)out.add(box(m.position.x,m.position.y,m.position.z,r,r,r,'mineral'))}this.stats.queries++;this.stats.candidates=out.size;return out}
- floorAt(x,z,feet,radius=.25,includeShip=true){let y=surfaceHeight(x,z)+padHeightAt(x,z);if(!includeShip&&this.surface.drift?.wet)y=Math.max(y,-2);for(const b of this.query(x-radius,z-radius,x+radius,z+radius))if(x+radius>b.min.x&&x-radius<b.max.x&&z+radius>b.min.z&&z-radius<b.max.z&&b.max.y<=feet+.02)y=Math.max(y,b.max.y);const ship=includeShip?shipVerticalHit(this.surface,x,z,feet+.02,y-.01):null;if(ship!==null)y=Math.max(y,ship);return y}
+ floorAt(x,z,feet,radius=.25,includeShip=true){let y=surfaceHeight(x,z)+padHeightAt(x,z);if(!includeShip&&this.surface.drift?.wet&&!this.surface.body?.oceanWorld)y=Math.max(y,-2);for(const b of this.query(x-radius,z-radius,x+radius,z+radius))if(x+radius>b.min.x&&x-radius<b.max.x&&z+radius>b.min.z&&z-radius<b.max.z&&b.max.y<=feet+.02)y=Math.max(y,b.max.y);const ship=includeShip?shipVerticalHit(this.surface,x,z,feet+.02,y-.01):null;if(ship!==null)y=Math.max(y,ship);return y}
  blockedCrew(x,z,feet){for(const b of this.query(x-.27,z-.27,x+.27,z+.27))if(x+.27>b.min.x&&x-.27<b.max.x&&z+.27>b.min.z&&z-.27<b.max.z&&feet+1.7>b.min.y+EPS&&feet<b.max.y-EPS&&b.max.y>feet+.65)return true;
   return shipBlocksCrew(this.surface,x,z,feet)}
  ceiling(x,z,from,to){if(to<=from)return to;let y=to;const ship=shipVerticalHit(this.surface,x,z,from+1.7,to+1.7);if(ship!==null)y=Math.min(y,ship-1.7-EPS);for(const b of this.query(x-.25,z-.25,x+.25,z+.25))if(x+.25>b.min.x&&x-.25<b.max.x&&z+.25>b.min.z&&z-.25<b.max.z&&from+1.7<=b.min.y+EPS&&to+1.7>b.min.y)y=Math.min(y,b.min.y-1.7-EPS);return y}
@@ -36,7 +36,7 @@ export class SurfaceCollisions{
    if(this.surface.drift){
     for(const [a,b] of [[0,0],[5,0],[-5,0],[0,5],[0,-5]]){
      const h=surfaceHeight(px+a,pz+b);
-     if(this.surface.drift.wet&&h< -1.7||Math.abs(h-ground)>1.8){clear=false;break}
+     if(this.surface.drift.wet&&!this.surface.body?.oceanWorld&&h< -1.7||Math.abs(h-ground)>1.8){clear=false;break}
     }
     if(!clear)continue
    }

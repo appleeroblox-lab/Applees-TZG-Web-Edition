@@ -10,8 +10,8 @@ import {PlanetTransition} from '../public/planet-transition.js';
 import {ShipFlightEffects} from '../public/ship-flight-effects.js';
 import {Flight} from '../public/flight.js';
 const earth=bodies.find(b=>b.name==='Earth'),mars=bodies.find(b=>b.name==='Mars');
-for(const body of [earth,mars,...bodies.filter(b=>b.name==='Io'||/^TRAPPIST-1 [efg]$/.test(b.name)||b.solid&&b.fictional)]){assert(hasAtmosphere(body),body.name);assert.deepEqual(atmosphere(body),atmosphereProfile(body).air);assert(cloudPosition(body,0,5).distanceTo(cloudPosition(body,0,0))>50);}
-for(const name of ['Moon','Mercury','TRAPPIST-1 b'])assert(!hasAtmosphere(bodies.find(b=>b.name===name)));
+for(const body of [earth,mars,...bodies.filter(b=>b.name==='Io'||/^TRAPPIST-1 [efg]$/.test(b.name)||b.solid&&b.fictional&&!(b.blackHoleHost&&b.type==='MOON'))]){assert(hasAtmosphere(body),body.name);assert.deepEqual(atmosphere(body),atmosphereProfile(body).air);assert(cloudPosition(body,0,5).distanceTo(cloudPosition(body,0,0))>50);}
+for(const name of ['Moon','Mercury','TRAPPIST-1 b','Fleck','Nixie','Scoria','Pale Echo','Second Hand'])assert(!hasAtmosphere(bodies.find(b=>b.name===name)));
 assert.notEqual(atmosphereProfile(mars).rim,atmosphereProfile(earth).rim);
 for(const h of [1500,2500,3900]){const fog=atmosphereFogRange(h);assert(fog.far<h-350,'terrain and lower clouds are completely behind the fog veil');assert(fog.near<fog.far);}
 for(const body of [earth,mars,bodies.find(b=>b.name==='Io')]){

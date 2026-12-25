@@ -106,22 +106,19 @@ for(const asset of robloxTextureAssets){const b=bodies.find(b=>b.name===asset.na
 
 // Fictional worlds. Distances in each system are local to its central black hole.
 const holeSystems=[
- ['Sagittarius A*',220,'Saffron','Fleck','Basalt Reach','Kite','#b16b44'],
- ['Cygnus X-1',420,'Vesper Tide','Nixie','Cobalt Ridge','Wisp','#45758c'],
- ['V404 Cygni',520,'Emberfall','Scoria','Winterglass','Veil','#b7563a'],
- ['M87*',320,'Lumen','Pale Echo','Duskvale','Shard','#718a70'],
- ['TON 618',1800,'Hourglass','Second Hand','Terminus','Stillpoint','#12668b']
+ ['Sagittarius A*',220,'Saffron','Fleck','#b16b44'],
+ ['Cygnus X-1',420,'Vesper Tide','Nixie','#45758c'],
+ ['V404 Cygni',520,'Emberfall','Scoria','#b7563a'],
+ ['M87*',320,'Lumen','Pale Echo','#718a70'],
+ ['TON 618',1800,'Hourglass','Second Hand','#12668b']
 ];
-for(const [system,r,inner,first,outer,second,color] of holeSystems){
+for(const [system,r,name,moon,tint] of holeSystems){
  body(system,'BLACK HOLE',r,'#ffb366',[0,0,0],{system,solid:false,desc:'Use Approach for a safe view. Touching the dark core destroys your ship.'});
- for(const [name,moon,orbit,angle,tint] of [[inner,first,12,0,color],[outer,second,22,2.35,'#8297ae']]){
-  const oceanWorld=name==='Hourglass';
-  const pos=V(Math.sin(angle),0,Math.cos(angle)).multiplyScalar(orbit*r);
-  const common={system,blackHoleHost:system,fictional:true,hasAtmosphere:true,localHour:angle*4};
-  body(name,'SIMULATED PLANET',62,tint,pos.toArray(),{...common,oceanWorld,skyCompanion:system,
-   desc:oceanWorld?'A simulated ocean planet orbiting TON 618. One low island shelters a hangar, antenna and landing pad.':('A simulated atmospheric world orbiting '+system+'. Its moon is '+moon+'.')});
-  body(moon,'MOON',13,'#a9a4a0',pos.clone().add(V(510,172,-320)).toArray(),{...common,parent:name,localHour:common.localHour+3,desc:'A simulated moon of '+name+' with a thin atmosphere.'});
- }
+ const oceanWorld=name==='Hourglass',pos=V(0,0,12*r);
+ const common={system,blackHoleHost:system,fictional:true};
+ body(name,'SIMULATED PLANET',62,tint,pos.toArray(),{...common,hasAtmosphere:true,oceanWorld,skyCompanion:system,
+  desc:oceanWorld?'Watch TON 618 rise over the shallows. Land on the island or walk across the seabed.':'An atmospheric world orbiting '+system+'. Its moon is '+moon+'.'});
+ body(moon,'MOON',13,'#a9a4a0',pos.clone().add(V(510,172,-320)).toArray(),{...common,parent:name,hasAtmosphere:false,desc:'An airless moon of '+name+'.'});
 }
 
 // Playable rocky worlds use a consistent game scale; other body categories retain their sizes.

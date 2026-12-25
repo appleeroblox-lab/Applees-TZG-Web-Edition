@@ -4,7 +4,8 @@ export const LANDING_MESSAGE='Descend below 800m to land.';
 export function hasAtmosphere(body){return !!body&&(body.hasAtmosphere===true||!!atmosphereProfile(body)||/GAS GIANT|ICE GIANT/.test(body.type||''))}
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 // Anticipate the upper cap before crossing 800m; no velocity reset at the boundary.
-export function atmosphereSpeedCap(body,altitude,vertical=0){if(!hasAtmosphere(body))return 450;if(body?.solid!==false&&altitude>=3500)return 100+400*smooth(3500,4000,altitude);if(altitude>=800)return 100;return vertical>0?450-350*smooth(600,800,altitude):450}
+export const GAS_SPEED_LIMIT=22;
+export function atmosphereSpeedCap(body,altitude,vertical=0){if(/GAS GIANT|ICE GIANT/.test(body?.type||''))return GAS_SPEED_LIMIT;if(!hasAtmosphere(body))return 450;if(body?.solid!==false&&altitude>=3500)return 100+400*smooth(3500,4000,altitude);if(altitude>=800)return 100;return vertical>0?450-350*smooth(600,800,altitude):450}
 export const PLANET_VIEW_RADIUS=120000;
 export function hasGlobeMode(body){return !!body?.solid&&body.landable!==false&&!/ASTEROID/.test(body.type||'')}
 export function globeHeight(body){return hasAtmosphere(body)?4000:2000}

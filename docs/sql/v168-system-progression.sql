@@ -27,15 +27,7 @@ create table if not exists tzg_private.system_unlock_mutations(
  mutation uuid not null,system text not null,result jsonb not null,
  created_at timestamptz not null default now(),primary key(user_id,mutation)
 );
--- Convert legacy ownership before deleting its catalog key. No wallet writes.
-insert into tzg_private.system_unlocks(user_id,system,unlocked_at)
- select u.user_id,t.name,u.unlocked_at from tzg_private.system_unlocks u
- cross join (values ('Sagittarius A*'),('Cygnus X-1'),('V404 Cygni')) t(name)
- where u.system='Blackholes' on conflict do nothing;
-insert into tzg_private.system_unlocks(user_id,system,unlocked_at)
- select a.user_id,'M87*',a.unlocked_at from tzg_private.system_unlocks a
- join tzg_private.system_unlocks b on b.user_id=a.user_id and b.system='Blackholes'
- where a.system='Galaxy:M87' on conflict do nothing;
+-- Legacy shared unlocks do not grant any individual black hole.
 delete from tzg_private.system_unlocks where system='Blackholes';
 delete from tzg_private.system_unlock_catalog where system='Blackholes';
 
@@ -73,10 +65,10 @@ begin
  if not found or saved.revision is distinct from p_expected_revision then
   raise exception using errcode='40001',message='CLOUD_CONFLICT: reload your saved data before unlocking this system.';
  end if;
- if not exists(select 1 from tzg_private.system_unlocks where user_id=caller and system=p_system) then
  if exists(select 1 from tzg_private.system_unlock_catalog c where c.position<item.position and not exists(select 1 from tzg_private.system_unlocks u where u.user_id=caller and u.system=c.system)) then
   raise invalid_parameter_value using message='Unlock the previous systems first.';
  end if;
+ if not exists(select 1 from tzg_private.system_unlocks where user_id=caller and system=p_system) then
   update tzg_private.player_saves set fp=fp-item.fp,rc=rc-item.rc,revision=revision+1,updated_at=now()
    where user_id=caller and fp>=item.fp and rc>=item.rc returning * into saved;
   if not found then raise invalid_parameter_value using message='Not enough FP or RC to unlock this system.';end if;

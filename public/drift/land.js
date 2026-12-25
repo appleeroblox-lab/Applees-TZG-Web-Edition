@@ -57,11 +57,12 @@ export function height(x,z,P) {
     // A raised shelf under the pad, hangar and dish, with a single tidal beach.
     const dx=x+16,dz=z+10
     const d=hypot(dx*.85,dz*1.16)
-    if(d>105)return SEA-28
+    const bed=SEA-.36+.08*noise(x,z,38,P.seed+4)
+    if(d>105)return bed
     if(d<42)return 0
     const shore=67+noise(x,z,31,P.seed)*7+noise(x,z,11,P.seed+1)*2
     const dune=(.65+1.35*noise(x,z,14,P.seed+3))*smooth((d-42)/9)
-    return dune*(1-smooth((d-52)/10))-3.8*smooth((d-shore+9)/17)-26.2*smooth((d-shore-7)/19)
+    return dune*(1-smooth((d-52)/10))+bed*smooth((d-shore+9)/17)
   }
   const pad=smooth(max(abs(x)-56,abs(z+10)-44)/18)
   if (!pad) return 0

@@ -1,0 +1,1 @@
+insert into tzg_private.developer_event_catalog(kind,key) values ('warp','TON 618'),('warp','Saffron'),('warp','Fleck'),('warp','Vesper Tide'),('warp','Nixie'),('warp','Emberfall'),('warp','Scoria'),('warp','Lumen'),('warp','Pale Echo'),('warp','Hourglass'),('warp','Second Hand') on conflict do nothing;

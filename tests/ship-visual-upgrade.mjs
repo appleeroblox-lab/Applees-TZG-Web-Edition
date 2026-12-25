@@ -14,7 +14,12 @@ for(const [index,name] of ['Sagittarius A*','M87*','Cygnus X-1','V404 Cygni','Ne
  const mesh=createBlackHole(body),disk=mesh.children[0];
  assert.equal(mesh.material.color.getHex(),0);
  assert.equal(mesh.geometry.parameters.radius,r);
- assert.equal(mesh.children.length,1);
+ assert.equal(mesh.children.length,2);
+ assert(disk.geometry.index.count>3000);
+ disk.geometry.computeBoundingBox();
+ const bounds=disk.geometry.boundingBox;
+ assert(bounds.max.z>0&&bounds.min.z<0&&bounds.max.x>6*r);
+ assert.equal(mesh.children[1].material.uniforms.time,disk.material.uniforms.time);
  assert.equal(disk.material,body.blackHoleMaterial);
  assert.equal(disk.material.depthWrite,false);
  assert.equal(disk.material.uniforms.radius.value,r);

@@ -770,5 +770,8 @@ body.referenceHUD dialog.birthdayConfirmation{
 body.referenceHUD #newUpdateDialog .newUpdateCard:has(> header){
  --head-gap:12px;--head-top:0px;padding:0 var(--head-gap) 12px!important;overflow:hidden;
 }
-body.referenceHUD #newUpdateDialog .newUpdateCard > header{margin-bottom:10px!important}
+body.referenceHUD #newUpdateDialog .newUpdateCard > header{position:static!important;inset:auto!important;margin-bottom:10px!important}
 body.referenceHUD #newUpdateDialog [data-notes]{overflow-y:auto;max-height:60dvh}
+body.referenceHUD dialog#newUpdateDialog:has(> .newUpdateCard:not([hidden]) > header){
+ padding:0!important;overflow:hidden;border-radius:12px!important;
+}

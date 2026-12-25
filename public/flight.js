@@ -33,8 +33,16 @@ export function warpBlocker(flight){return flight.active.find(b=>!['NEBULA','STA
 export class Flight {
  constructor(bodies){this.bodies=bodies;this.pos=V(30,18,165);this.vel=V();this.q=attitude(this.pos,V());this.system='Sol';this.assist=true;this.gear=false;this.landed=null;this.nav=null;this.event=null;this.throttle=0;this.sensitivity=5;this.rotationSpeed=2;this.input={x:0,y:0,z:0,pitch:0,yaw:0,roll:0,boost:false,brake:false}}
  get active(){return this.bodies.filter(b=>b.system===this.system)}
- nearest(){return this.active.reduce((a,b)=>this.pos.distanceTo(a.pos)-a.r<this.pos.distanceTo(b.pos)-b.r?a:b)}
- cancel(){if(this.surface?.active){this.surface.abort();this.nav=null;this.throttle=0;return}this.nav=null;this.vel.set(0,0,0);this.throttle=0;this.cruiseSpeed=0;this.speedCapHeld=0;for(const b of this.active){if(['NEBULA','STAR CLUSTER','GALAXY','WORMHOLE'].includes(b.type))continue;const normal=this.pos.clone().sub(b.pos);if(normal.length()<b.r+clearance){if(normal.lengthSq()<.01)normal.set(0,1,0);this.pos.copy(b.pos).addScaledVector(normal.normalize(),b.r+clearance+.01)}}}
+ nearest(){
+  let nearest,best=Infinity;
+  for(const body of this.bodies){
+   if(body.system!==this.system)continue;
+   const distance=this.pos.distanceTo(body.pos)-body.r;
+   if(distance<=best){best=distance;nearest=body}
+  }
+  return nearest;
+ }
+ cancel(){if(this.surface?.active){this.surface.abort();this.nav=null;this.throttle=0;return}this.nav=null;this.vel.set(0,0,0);this.throttle=0;this.cruiseSpeed=0;this.speedCapHeld=0;for(const b of this.bodies){if(b.system!==this.system)continue;if(['NEBULA','STAR CLUSTER','GALAXY','WORMHOLE'].includes(b.type))continue;const normal=this.pos.clone().sub(b.pos);if(normal.length()<b.r+clearance){if(normal.lengthSq()<.01)normal.set(0,1,0);this.pos.copy(b.pos).addScaledVector(normal.normalize(),b.r+clearance+.01)}}}
  align(b){this.q.copy(attitude(this.pos,b.pos));}
  warpDenial(b){const blocker=warpBlocker(this);if(blocker)return 'Move farther from '+blocker.name+' before warping';if(b.system===this.system&&this.pos.distanceTo(b.pos)<=atmosphereBoundary(b)+Math.max(100,b.r*2))return 'Already near '+b.name+' · approach instead of warping';return ''}
  navigate(b,mode){
@@ -78,7 +86,7 @@ export class Flight {
  }
  collide(before,padding=clearance){
   // Segment/sphere sweep catches fast crossings, not only endpoints inside a world.
-  for(const b of this.active){
+  for(const b of this.bodies){if(b.system!==this.system)continue;
    if(['NEBULA','STAR CLUSTER','GALAXY','WORMHOLE'].includes(b.type))continue;
    const entering=this.allowInterior&&((b.solid&&b.landable!==false)||/GAS GIANT|ICE GIANT/.test(b.type));const floor=(entering?atmosphereBoundary(b):collisionRadius(b,this.bodies))+(entering||b.type==='STAR'?0:(typeof padding==='function'?padding(b):padding)),delta=this.pos.clone().sub(before),length=delta.length();
    let hit=null;
@@ -114,7 +122,7 @@ export class Flight {
   this.q.slerp(n.mode==='land'&&dist<20?surfaceAttitude(n.b,this.pos):attitude(this.pos,n.b.pos),1-Math.exp(-dt*3));
   if(dist<.04){this.pos.copy(n.end);if(n.mode==='land')this.park(n.b);else{this.nav=null;this.vel.set(0,0,0);this.event={type:'arrive',b:n.b}}return}
   const dir=delta.normalize();let waypoint=null;
-  for(const b of this.active){if(b===n.b||['NEBULA','STAR CLUSTER','GALAXY','WORMHOLE'].includes(b.type))continue;const p=new T.Ray(this.pos,dir).intersectSphere(new T.Sphere(b.pos,b.r+10),V());if(p&&p.distanceTo(this.pos)<dist){const radial=this.pos.clone().sub(b.pos).normalize(),side=V().crossVectors(radial,dir);if(side.lengthSq()<.01)side.set(0,1,0);waypoint=b.pos.clone().addScaledVector(radial,b.r+30).addScaledVector(side.normalize(),b.r*1.7);break}}
+  for(const b of this.bodies){if(b.system!==this.system)continue;if(b===n.b||['NEBULA','STAR CLUSTER','GALAXY','WORMHOLE'].includes(b.type))continue;const p=new T.Ray(this.pos,dir).intersectSphere(new T.Sphere(b.pos,b.r+10),V());if(p&&p.distanceTo(this.pos)<dist){const radial=this.pos.clone().sub(b.pos).normalize(),side=V().crossVectors(radial,dir);if(side.lengthSq()<.01)side.set(0,1,0);waypoint=b.pos.clone().addScaledVector(radial,b.r+30).addScaledVector(side.normalize(),b.r*1.7);break}}
   const direction=waypoint?waypoint.sub(this.pos).normalize():dir;
   const max=n.mode==='land'?Math.min(35,Math.max(.2,dist*1.2)):Math.min(1500,Math.max(.5,dist*1.5));
   this.vel.copy(direction).multiplyScalar(Math.min(max,dist/dt));const before=this.pos.clone();this.pos.addScaledVector(this.vel,dt);

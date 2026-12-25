@@ -72,11 +72,12 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
   if(!active||multi?.entered){
    if(solo.socket||solo.pending)solo.close();
   }
-  if(!active){if(net)hud(null,false);net=null;previousPilot=null;waiting=0;update.ready=false;return null}
+  if(!active){flight.inHeatZone=false;if(net)hud(null,false);net=null;previousPilot=null;waiting=0;update.ready=false;return null}
   net=multi?.entered?multi.network:solo;
   net.flightMessage=receive;
   if(net===solo)solo.connect(multi?.network,guest).catch(()=>{});
   const pilot=net.room?.players.find(p=>p.id===net.self);
+  flight.inHeatZone=!!pilot?.heat&&!pilot.loss&&!destroyed;
   if(pilot!==previousPilot||pilot?.durability!==update.hp||pilot?.heat!==update.heat||pilot?.loss!==update.loss||destroyed||crew.onFoot!==update.foot){
    hud(pilot,!crew.onFoot&&!destroyed);previousPilot=pilot;update.hp=pilot?.durability;update.heat=pilot?.heat;update.loss=pilot?.loss;update.foot=crew.onFoot;
   }

@@ -13,6 +13,12 @@ sound.setActive(true);
 sound.ambience(true,'home');await flushAudio();
 const homeLoop=fixture.sources.at(-1);
 assert(homeLoop.loop&&homeLoop.started);
+for(const inHeatZone of [false,true,false]){
+ const track=ambienceFor({active:false},{active:[],inHeatZone});
+ assert.equal(track,inHeatZone?'heat':'space');
+ assert.equal(ambienceFile(track),'./sounds/ambience-'+track+'.mp3');
+ assert(fs.statSync(new URL('../public/'+ambienceFile(track),import.meta.url)).size>0);
+}
 assert.equal(ambienceFile('home'),'./sounds/ambience-home.mp3');
 assert.equal(ambienceFile('login'),'./sounds/ambience-login.mp3');
 sound.stopAmbience('home');

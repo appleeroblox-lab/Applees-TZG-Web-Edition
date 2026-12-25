@@ -973,7 +973,7 @@
     "ship-destruction.js": "325.12",
     "ship-respawn.js": 182,
     "social-ui.js": 291,
-    "sound.js": "325.8",
+    "sound.js": "325.16",
     "sounds/ambience-home.m4a": 272,
     "stellar-glare.js": 196,
     "supabase-config.js": 61,
@@ -1107,7 +1107,7 @@
     "surface-palette.js": 286,
     "minimap.js": 324,
     "minimap.css": 127,
-    "index.html": "325.15",
+    "index.html": "325.16",
     "warp-effects.js": 264,
     "reentry-plume.js": 182,
     "textures/reentry-shine.png": 128,
@@ -1232,7 +1232,7 @@
     "drift/welcome.js": 325,
     "compact-v88.css": 325,
     "stellar-hud.js": "325.15",
-    "stellar-session.js": "325.12"
+    "stellar-session.js": "325.16"
   },
   "publicReleaseVersion": 325,
   "clientVersion": "v0.0.325"

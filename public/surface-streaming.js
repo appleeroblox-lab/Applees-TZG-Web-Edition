@@ -337,7 +337,18 @@ export class SurfaceStream{
   const mesh=new T.Mesh(geometry,ditherFade(material));mesh.name='Terrain tree billboards';mesh.frustumCulled=false;
   return this.scenerySegments(mesh,segments);
  }
- make(body,cx,cz){const g=new T.Group();g.userData={cx,cz};const geo=new T.PlaneGeometry(96,96,16,16);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,colors=[];for(let i=0;i<p.count;i++){const x=p.getX(i)+cx*96,z=p.getZ(i)+cz*96;p.setXYZ(i,x,surfaceHeight(x,z)-.025,z);const c=body.name==='Earth'?biomeColor(x,z):terrainColor(body,x,z);colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();const ground=new T.Mesh(addTerrainDetail(geo,body),ditherFade(terrainMaterial(body)));ground.userData.terrain=true;g.add(ground);return g}
+ make(body,cx,cz){const g=new T.Group();g.userData={cx,cz};const base=this.view.scene.userData.caveTerrain&&cx===0&&cz===0,resolution=base?24:16;
+  const geo=new T.PlaneGeometry(96,96,resolution,resolution);geo.rotateX(-Math.PI/2);
+  if(base){
+   const keep=[],index=geo.index.array,p=geo.attributes.position;
+   for(let k=0;k<index.length;k+=3){
+    const a=index[k],b=index[k+1],c=index[k+2];
+    const x=(p.getX(a)+p.getX(b)+p.getX(c))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
+    if(x<-36||x>-28||z<0||z>16)keep.push(a,b,c);
+   }
+   geo.setIndex(keep);
+  }
+  const p=geo.attributes.position,colors=[];for(let i=0;i<p.count;i++){const x=p.getX(i)+cx*96,z=p.getZ(i)+cz*96;p.setXYZ(i,x,surfaceHeight(x,z)-.025,z);const c=body.name==='Earth'?biomeColor(x,z):terrainColor(body,x,z);colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();const ground=new T.Mesh(addTerrainDetail(geo,body),ditherFade(terrainMaterial(body)));ground.userData.terrain=true;g.add(ground);return g}
  get trees(){if(this.viewStreaming)return this.treeCache||[];if(!this.treeCache||this.treeCacheAt!==this.visibilityAt){this.treeCacheAt=this.visibilityAt;this.treeCache=[...this.chunks.values()].flatMap(g=>g.userData.scenery?.visible?g.userData.scenery.userData.trees||[]:[])}return this.treeCache}
  updateTreeSnow(){const state=this.view.session.earthEnvironment;if(!state||state.elapsed<(this.snowAt||0))return;this.snowAt=state.elapsed+1;for(const g of this.chunks.values()){const mesh=g.userData.scenery,caps=mesh?.userData.snowCaps;if(!g.visible||!mesh?.visible||!caps?.length)continue;const a=mesh.geometry.attributes.color,dt=Math.max(0,state.elapsed-(mesh.userData.snowAt??state.elapsed));mesh.userData.snowAt=state.elapsed;a.clearUpdateRanges();let dirty=false;for(const cap of caps){const local=biomeWeather(state,cap.x,cap.z),amount=cap.cover=Math.max(0,Math.min(1,(cap.cover??state.snowCover??0)+dt*(local.snow*.004-(local.snow>.02?0:.0015))));if(cap.uploaded!==undefined&&Math.abs(amount-cap.uploaded)<.01)continue;cap.uploaded=amount;const color=new T.Color('#315f42').lerp(new T.Color('#f2f7fb'),amount);for(let i=cap.start;i<cap.end;i++)a.setXYZ(i,color.r,color.g,color.b);a.addUpdateRange(cap.start*3,(cap.end-cap.start)*3);dirty=true}if(dirty)a.needsUpdate=true}}
 

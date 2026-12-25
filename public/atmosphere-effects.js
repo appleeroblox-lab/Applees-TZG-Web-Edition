@@ -14,4 +14,4 @@ export function aboveClouds(body,height){const p=cloudProfile(body);return p?T.M
 
 export function setAtmosphereStars(view,map){const u=view.skyDome?.material.uniforms;if(u?.stars){u.stars.value=map;u.hasStars.value=1}}
 
-export function upperSkyState(body,height,escapeHeight){const profile=cloudProfile(body);if(!profile)return {progress:0,edge:.66,full:.95};const progress=transitionState(height).space;const blend=transitionState(height).planet;return {progress,edge:T.MathUtils.lerp(T.MathUtils.lerp(.66,.04,progress),-1,blend),full:T.MathUtils.lerp(T.MathUtils.lerp(.95,.35,progress),-.99,blend)}}
+export function upperSkyState(body,height,escapeHeight){const profile=cloudProfile(body);if(!profile)return {progress:0,edge:.66,full:.95};const progress=transitionState(height).space;const blend=body?.name==='Earth'?T.MathUtils.smoothstep(height,3000,escapeHeight||4000):transitionState(height).planet;return {progress,edge:T.MathUtils.lerp(T.MathUtils.lerp(.66,.04,progress),-1,blend),full:T.MathUtils.lerp(T.MathUtils.lerp(.95,.35,progress),-.99,blend)}}

@@ -23,28 +23,6 @@ function dispose(root) {
   })
   root.removeFromParent()
 }
-function cave(group, boxes, color) {
-  // A rock ridge over a traversable passage. Floor is part of the heightmap.
-  const mat = shade(color)
-  mat.color.multiplyScalar(0.72)
-  for (const side of [-1, 1]) {
-    const wall = new T.Mesh(new T.BoxGeometry(6, 7, 36), mat)
-    wall.position.set(-114 + side * 7, 3.48, -38)
-    group.add(wall)
-    boxes.push(box('cave wall', wall.position.x, -38, 3, 18, -0.1, 7.1))
-  }
-  const roof = new T.Mesh(new T.BoxGeometry(20, 3, 36), mat)
-  roof.position.set(-114, 8, -38)
-  group.add(roof)
-  boxes.push(box('cave roof', -114, -38, 10, 18, 6.5, 3))
-  for (let i = 0; i < 6; i++) {
-    const b = new T.Mesh(new T.DodecahedronGeometry(1), mat)
-    b.scale.set(12, 4 + Math.sin(i), 7)
-    b.position.set(-114, 8, -52 + i * 5.5)
-    group.add(b)
-    boxes.push(box('ridge', -114, b.position.z, 10, 3, 9, 2 + Math.sin(i)))
-  }
-}
 // One additive draw for all road pools, no per-lamp shadow maps.
 function roadLighting(boxes) {
   const lights = boxes.filter(b => b.beam)
@@ -109,7 +87,8 @@ function liquid(P) {
  #include <logdepthbuf_fragment>
  vec2 delta=p.xz-cameraPosition.xz;
  float d2=dot(delta,delta);
- if(d2>=limit*limit)discard;
+ // The base shelf is dry. Keep its hidden sea plane out of the tunnel.
+ if(d2>=limit*limit || (abs(p.x+32.)<7. && p.z>-8. && p.z<17.))discard;
  float visibility=1.-smoothstep(limit*.52,limit,sqrt(d2));
  vec3 v=normalize(cameraPosition-p);
  float a=sin(p.x*3.+p.z*4.+clock*2.)*.08+sin(p.z*1.3+clock)*.13;
@@ -161,6 +140,7 @@ export class DriftWorld {
     const palette = surfacePalette(body)
     this.P = {
       ...field,
+      caveTerrain: !!stream.view.scene.userData.caveTerrain,
       ground: field.oceanWorld ? [.19,.31,.23] : field.earth ? [0.17, 0.49, 0.054] : rgb(palette.ground),
       accent: field.earth ? [0.29, 0.3, 0.28] : rgb(palette.accent),
       sand: field.oceanWorld ? [.87,.68,.43] : field.earth ? [0.8, 0.65, 0.35] : rgb(palette.ground).map((v) => v * 1.25),
@@ -173,11 +153,12 @@ export class DriftWorld {
       [new T.ConeGeometry(0.17, 0.53, 3), shade(0x82c533)],
       [new T.DodecahedronGeometry(1), shade(stone)],
     ]
-    this.mat = body.volcanic ? terrainMaterial(body) : new T.MeshLambertMaterial({ vertexColors: true })
+    this.mat = terrainMaterial(body, !body.volcanic)
+    this.detailHook = this.mat.onBeforeCompile
+    this.detailKey = this.mat.customProgramCacheKey
     this.dummy = new T.Object3D()
     if (field.earth) this.clouds = cloudField(this.root)
     this.fixed = []
-    if(!field.oceanWorld)cave(this.root, this.fixed, stone)
     if (field.wet) {
       this.water = liquid(field)
       this.root.add(this.water)
@@ -213,7 +194,7 @@ export class DriftWorld {
       })
     if (typeof Worker !== 'undefined')
       try {
-        this.worker = new Worker(new URL('./worker.js?v=327', import.meta.url), { type: 'module' })
+        this.worker = new Worker(new URL('./worker.js?v=327.3', import.meta.url), { type: 'module' })
         this.worker.onmessage = (e) => this.receive(e.data)
         this.worker.onerror = (e) => {
           e.preventDefault()
@@ -281,7 +262,7 @@ export class DriftWorld {
     geo.setAttribute('color', new T.BufferAttribute(data.c, 3))
     geo.setIndex(new T.BufferAttribute(data.i, 1))
     geo.computeVertexNormals()
-    if (this.body.volcanic) addTerrainDetail(geo, this.body)
+    addTerrainDetail(geo, this.body)
     const land = new T.Mesh(geo, this.mat)
     land.userData.terrain = true
     land.receiveShadow = true
@@ -361,7 +342,12 @@ export class DriftWorld {
       const source = m.material
       m.userData.shared = source
       if (!this.fadePool.has(source)) this.fadePool.set(source, [])
-      m.material = this.fadePool.get(source).pop() ?? source.clone()
+      const pooled = this.fadePool.get(source).pop()
+      m.material = pooled ?? source.clone()
+      if (!pooled && source === this.mat) {
+        m.material.onBeforeCompile = this.detailHook
+        m.material.customProgramCacheKey = this.detailKey
+      }
       // The surface view installs its fog hook on every new material once.
       m.material.transparent = true
       m.material.depthWrite = false

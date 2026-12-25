@@ -38,7 +38,10 @@ export class DistantTerrain{
    }
    yield;
   }
-  for(let ring=0;ring<ringList.length-1;ring++)for(let i=0;i<segments;i++){
+  // The local chunks own the base. The backup horizon would otherwise
+  // form a second floor across the descent a few metres below ground.
+  const firstRing=this.scene.userData.caveTerrain&&cx===0&&cz===0?ringList.indexOf(48):0;
+  for(let ring=firstRing;ring<ringList.length-1;ring++)for(let i=0;i<segments;i++){
    const a=ring*(segments+1)+i,b=a+segments+1;
    indices.push(a,a+1,b,a+1,b+1,b);
   }

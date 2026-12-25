@@ -66,8 +66,6 @@ export function height(x,z,P) {
   }
   const pad=smooth(max(abs(x)-56,abs(z+10)-44)/18)
   if (!pad) return 0
-  const cave=smooth((16-abs(x+114))/8)*smooth((32-abs(z+38))/11)
-  if (cave===1) return 0
   const seed=P.seed
   const warp=noise(x,z,145,seed)*31, u=x+warp, v=z+noise(x,z,118,seed+1)*28
   const detail=noise(u,v,28,seed+2)
@@ -91,7 +89,7 @@ export function height(x,z,P) {
     const shore=shoreline(x,z,P,warp,detail)
     hills=SEA+max(-21,min(shore*.38,3))+smooth(shore/44)*hills
   }
-  return hills*pad*(1-cave)
+  return hills*pad
 }
 export function build(X, Z, step, P) {
   const p = [],
@@ -132,7 +130,7 @@ export function build(X, Z, step, P) {
         if (tint) for (let l = 0; l < 3; l++) c[c.length - 3 + l] += t * (tint[l] - c[c.length - 3 + l])
       }
       const j = a + b * (n + 1)
-      if (a * b) i.push(j - n - 2, j - 1, j - n - 1, j - n - 1, j - 1, j)
+      if (a && b && !(P.caveTerrain && x > -36 && x <= -28 && z > 0 && z <= 16)) i.push(j - n - 2, j - 1, j - n - 1, j - n - 1, j - 1, j)
     }
   for (let k = 0; k < 400; k++) {
     const x = left + rand() * SIZE,
@@ -148,7 +146,6 @@ export function build(X, Z, step, P) {
 export function openGround(x, y, z, P) {
   return !(
     (abs(x) < 56 && abs(z + 10) < 44) ||
-    (abs(x + 114) < 12 && abs(z + 38) < 28) ||
     (P.wet && y < SEA + 1.75)
   )
 }

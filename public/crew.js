@@ -1,4 +1,4 @@
-import {inOpening,openLength,ceiling,distanceAt,floorAt,outside,caveStep} from './cave-layout.js';
+import {inOpening,openLength,caveRoof,distanceAt,floorAt,outside,caveStep} from './cave-layout.js';
 import {shipBlocksCrew} from './ship-hull-collision.js?v=170';
 import {blockBounds} from './door-rules.js';
 import * as T from './vendor/three.module.js';
@@ -12,7 +12,7 @@ export class Crew {
  reset(){this.inCave=false;this.swimming=false;this.onFoot=false;this.yaw=0;this.pitch=-.12;this.facingYaw=0;this.shiftLocked=false;this.velocityY=0;this.walkTime=0;this.stridePhase=0;this.lastStride=0;this.moving=false;this.jumpHeld=false;this.climbing=false}
  get distance(){return this.pos.distanceTo(this.surface.pos)}
  get canBoard(){return this.onFoot&&this.surface.onGround&&this.distance<8}
- ground(x=this.pos.x,z=this.pos.z){if(this.inCave&&distanceAt(z)>=openLength||this.surface.body?.solid&&inOpening(x,z))return floorAt(distanceAt(z));if(this.surface.collisions)return this.surface.collisions.floorAt(x,z,this.pos.y+.65);let y=surfaceHeight(x,z)+padHeightAt(x,z);for(const p of this.surface.building?.economy.placements||[])if(p.type==='door'){const b=blockBounds(p);if(p.body===this.surface.body?.id&&x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25&&this.pos.y>=b.max.y-.02)y=Math.max(y,b.max.y)}else if(p.type!=='torch'&&p.body===this.surface.body?.id&&Math.abs(x-p.x)<.75&&Math.abs(z-p.z)<(p.type==='ladder'?.4:.75)&&this.pos.y>=p.y+.48)y=Math.max(y,p.y+.5);return y}
+ ground(x=this.pos.x,z=this.pos.z){if(this.inCave&&distanceAt(z)>=openLength||this.surface.body?.solid&&inOpening(x,z))return floorAt(distanceAt(z),this.surface.body);if(this.surface.collisions)return this.surface.collisions.floorAt(x,z,this.pos.y+.65);let y=surfaceHeight(x,z)+padHeightAt(x,z);for(const p of this.surface.building?.economy.placements||[])if(p.type==='door'){const b=blockBounds(p);if(p.body===this.surface.body?.id&&x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25&&this.pos.y>=b.max.y-.02)y=Math.max(y,b.max.y)}else if(p.type!=='torch'&&p.body===this.surface.body?.id&&Math.abs(x-p.x)<.75&&Math.abs(z-p.z)<(p.type==='ladder'?.4:.75)&&this.pos.y>=p.y+.48)y=Math.max(y,p.y+.5);return y}
  leave(){const s=this.surface;if(!s.active||s.phase!=='parked'||!s.onGround)return false;this.inCave=false;this.onFoot=true;this.pos.copy(s.pos).add(V(6,0,1));
  if(s.drift&&Math.hypot(s.pos.x,s.pos.z)<1){
   const [x,z]=s.drift.earth?[-14,-33]:[-26,-12]
@@ -29,7 +29,7 @@ export class Crew {
     if(!inOpening(x,z)&&this.pos.y<-.25)return true;
     return !!s.collisions?.blockedCrew(x,z,this.pos.y);
    }
-   if(distanceAt(this.pos.z)<openLength&&this.pos.y>floorAt(t)+3)return true;
+   if(distanceAt(this.pos.z)<openLength&&this.pos.y>floorAt(t,s.body)+3)return true;
    return outside(x,z)||!!s.collisions?.blockedCrew(x,z,this.pos.y);
   }
   if(s.collisions)return s.collisions.blockedCrew(x,z,this.pos.y);if(s.body?.solid&&Math.hypot(x-12,z)<1.15&&this.pos.y<2.4)return true;for(const p of s.building?.economy.placements||[])if(isSolidBlock(p)&&p.body===s.body?.id){const b=blockBounds(p);if(x>b.min.x-.25&&x<b.max.x+.25&&z>b.min.z-.25&&z<b.max.z+.25&&this.pos.y<b.max.y-.02&&this.pos.y+1.7>b.min.y)return true};if(s.body?.name==='Earth'&&Math.abs(x-CRAFT_LAYOUT.x)<CRAFT_LAYOUT.halfX+.3&&Math.abs(z-CRAFT_LAYOUT.z)<CRAFT_LAYOUT.halfZ+.3)return true;for(const m of s.prospecting?.meshes||[]){if(m.visible&&Math.hypot(x-m.position.x,z-m.position.z)<m.userData.node.radius+.22&&this.pos.y<m.position.y+m.userData.node.radius)return true}if(s.body?.name==='Earth'&&Math.abs(x-TRADER.x)<6.25&&Math.abs(z-TRADER.z)<4.25)return true;if(shipBlocksCrew(s,x,z,this.pos.y))return true;if(s.body.name!=='Earth')return false;if(Math.abs(x+32)<3.5&&Math.abs(z+15)<3.5)return true;for(let i=0;i<5;i++)if(Math.abs(x-(80+i*35))<13&&Math.abs(z-25)<20.5)return true;return false}
@@ -42,7 +42,7 @@ export class Crew {
   this.velocityY+=(target-this.velocityY)*(1-Math.exp(-dt*9))
   if(this.pos.y>=-2.96)this.velocityY=Math.min(0,this.velocityY)
  }else if(climbing){const amount=T.MathUtils.clamp(climbInput,-1,1);this.velocityY=amount*2.4;const nx=T.MathUtils.lerp(this.pos.x,ladder.x,Math.min(1,dt*6)),nz=T.MathUtils.lerp(this.pos.z,ladder.z,Math.min(1,dt*6));if(!this.blocked(nx,nz)){this.pos.x=nx;this.pos.z=nz;floor=this.ground()}if(amount>0&&this.pos.y+this.velocityY*dt>ladder.y+.5)this.velocityY=Math.max(0,(ladder.y+.5-this.pos.y)/dt)}else this.velocityY-=surfaceGravity(this.surface.body)*dt;const previousY=this.pos.y;this.pos.y+=this.velocityY*dt;if(this.surface.collisions&&this.velocityY>0){const ceiling=this.surface.collisions.ceiling(this.pos.x,this.pos.z,previousY,this.pos.y);if(ceiling<this.pos.y){this.pos.y=ceiling;this.velocityY=0}}else if(this.velocityY>0){for(const p of this.surface.building?.economy.placements||[]){const box=blockBounds(p),underside=box.min.y;if(isSolidBlock(p)&&p.body===this.surface.body?.id&&this.pos.x>box.min.x-.25&&this.pos.x<box.max.x+.25&&this.pos.z>box.min.z-.25&&this.pos.z<box.max.z+.25&&previousY+1.7<=underside+.02&&this.pos.y+1.7>=underside){this.pos.y=underside-1.7;this.velocityY=0;break}}}if(this.pos.y<floor){this.pos.y=floor;this.velocityY=0}if(this.inCave){
-   const top=distanceAt(this.pos.z)<openLength?Infinity:floor+ceiling(distanceAt(this.pos.z))-2.35;
+   const top=distanceAt(this.pos.z)<openLength?Infinity:floor+caveRoof(this.pos.x,distanceAt(this.pos.z))-2.35;
    if(this.pos.y>top){this.pos.y=top;this.velocityY=0}
    if(previousY-floor<.16&&this.velocityY<=0&&previousY<=this.ground(this.previousPos.x,this.previousPos.z)+.04){
     this.pos.y=floor;this.velocityY=0;

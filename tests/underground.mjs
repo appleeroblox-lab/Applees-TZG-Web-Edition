@@ -10,7 +10,7 @@ import {Crew} from '../public/crew.js';
 import {SurfaceCollisions} from '../public/surface-collision.js';
 import {Economy,minerals,MINERALS,TREE_LOG,SNOW_BALL,TRADER} from '../public/economy.js';
 import {CaveView,tunnel} from '../public/cave-view.js';
-import {allowed,layers,core,entrance,center,distanceAt,length,outside,floorAt,signedAltitude} from '../public/cave-layout.js';
+import {depthLimit,strata,branches,passage,branchX,branchAt,allowed,layers,core,entrance,center,distanceAt,length,outside,floorAt,signedAltitude} from '../public/cave-layout.js';
 import {altitudeMeter} from '../public/altitude-meter.js';
 import {decodeResource} from '../public/resource-models.js';
 import {exitHeight} from '../public/surface.js';
@@ -27,6 +27,7 @@ for(const body of all){
  for(const [i,n] of nodes.entries()){
   assert.equal(n.id,body.id+'@'+i);
   const t=distanceAt(n.pos.z),depth=-floorAt(t);
+  assert(Math.abs(n.pos.y-n.radius*.48-floorAt(t,body))<.001);
   assert(n.pos.y<0&&depth<=core&&!outside(n.pos.x,n.pos.z));
   assert(layers.find(l=>l.end>=depth).rarities.includes(n.rarity));
   assert(allowed(n.type,n.zone));
@@ -44,7 +45,7 @@ for(const def of [...MINERALS,TREE_LOG,SNOW_BALL]){
  assert(Math.abs(Math.max(...size.toArray())-1)<1e-5);
 }
 assert.equal(exitHeight(earth),4000);
-for(const [h,w] of [[-500,0],[-250,25],[0,50],[2000,75],[4000,100]])assert.equal(altitudeMeter(h,4000).width,w);
+for(const [h,w] of [[-350,0],[-175,25],[0,50],[2000,75],[4000,100]])assert.equal(altitudeMeter(h,4000).width,w);
 assert.equal(altitudeMeter(0,4000).color,'rgb(37,223,103)');
 const surface={body:earth,active:true,drift:{wet:true},pos:new T.Vector3()};
 const crew=new Crew(surface),economy=new Economy(bodies);
@@ -68,7 +69,26 @@ for(const i of [0,1,2,Math.floor(length/48)]){
  assert.equal(mesh.groups.length,0);
  mesh.dispose();
 }
-assert.equal(core,500);
+assert.equal(core,350);
+const airless=bodies.find(body=>body.name==='Moon');
+assert.equal(depthLimit(airless),250);
+assert.equal(altitudeMeter(-125,4500,depthLimit(airless)).width,25);
+assert.deepEqual([20,130,200,240].map(d=>strata(airless,d)),['stone','slate','iron','magma']);
+assert.deepEqual([50,150,230,300].map(d=>strata(earth,d)),['stone','slate','fractured','magma']);
+for(const body of [earth,airless]){
+ assert.equal(floorAt(length,body),-depthLimit(body));
+ for(const b of branches){
+  const section=new T.Mesh(tunnel(body,Math.floor(b.at/48)),new T.MeshBasicMaterial({side:T.DoubleSide}));
+  for(let d=1;d<b.len-1;d+=2){
+   const t=passage(b,d).mid,x=branchX(b,d,t),z=entrance.z-t,y=floorAt(t,body);
+   assert(branchAt(x,t)&&!outside(x,z));
+   const hit=new T.Raycaster(new T.Vector3(x,y+1,z),new T.Vector3(0,-1,0)).intersectObject(section)[0];
+   assert(hit&&Math.abs(hit.point.y-y)<.06);
+  }
+  section.geometry.dispose();
+  section.material.dispose();
+ }
+}
 assert(floorAt(126)>floorAt(94));
 const sun=new T.DirectionalLight(),torch=new T.PointLight();
 scene.add(sun,torch);
@@ -79,9 +99,11 @@ for(const name of ['Moon','Mars','Titan','Earth']){
 }
 view.render(()=>{
  assert(sun.intensity<.02);
+ assert(view.fill.intensity>.4);
  assert.equal(torch.intensity,1);
 });
 assert.equal(sun.intensity,1);
+assert.equal(view.fill.intensity,0);
 scene.remove(sun,torch);
 view.update(earth,crew);
 const first=minerals(earth)[0];

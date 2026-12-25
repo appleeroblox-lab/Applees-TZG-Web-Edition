@@ -1,10 +1,12 @@
 import * as T from './vendor/three.module.js';
 import {profile} from './drift/land.js';
-import {pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt} from './cave-layout.js';
+import {throat,branches,branchX,passage,depthLimit,geology,strata,pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt} from './cave-layout.js';
 import {terrainColor,surfacePalette} from './surface-palette.js';
 import {biomeColor} from './earth-biomes.js?v=122';
 
 const span=48, segments=28;
+// The molten lake continues past the walkable shelf into the far fog.
+const endOfLake=length+68;
 // One shared albedo, using the standard material's single map sample.
 // The baked UVs keep texture projection off the fragment shader.
 let stoneMap;
@@ -20,51 +22,93 @@ function stoneMaterial(options){
  }
  material.map=stoneMap;
  // Compensate for the rock photo's mean linear brightness.
- material.color.multiplyScalar(3.2);
+ material.color.multiplyScalar(1.85);
  return material;
 }
 function rock(body,t){
- const x=center(t),z=entrance.z-t;
+ const x=center(t),z=entrance.z-t,depth=-floorAt(t,body);
  const base=body.name==='Earth'?biomeColor(x,z):terrainColor(body,x,z);
- return base.lerp(new T.Color(surfacePalette(body).accent),.55);
+ const tint=new T.Color(surfacePalette(body).accent);
+ const lunar=body.name==='Moon',icy=geology(body,x,z)==='ice';
+ const stone=new T.Color(lunar?0xaaa6a3:icy?0x8faebf:body.volcanic?0x955848:0x958779).lerp(tint,.19);
+ const layer=strata(body,depth);
+ if(layer==='surface')return base.lerp(stone,Math.min(1,depth/(depthLimit(body)===350?50:20)));
+ if(layer==='stone')return stone;
+ if(layer==='slate')return stone.multiplyScalar(.43).lerp(new T.Color(0x354055),.38);
+ if(layer==='iron')return new T.Color(0x895644).lerp(stone,.2+.19*Math.sin(t*.75));
+ return new T.Color(layer==='fractured'?0x55403d:0x38252b).lerp(stone,.09);
+}
+// Local coordinates keep veins aligned across streamed sections. Emission is
+// baked into the rock shader instead of adding a point light for every seam.
+function mineralShader(material){
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 vStone;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\n vStone=position;');
+  shader.fragmentShader='varying vec3 vStone;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+   #include <emissivemap_fragment>
+   vec3 p=vStone;
+   float station=16.-p.z;
+   if(station>18.){
+   float heat=smoothstep(0.,4.,-p.y-caveCrack);
+   vec2 a=vec2(p.x+.63*p.y,p.z+.82*p.y);
+   // Fractured basalt follows warped joint lines across the rock.
+   a+=.24*sin(a.yx*2.1)+.07*sin(a.xy*6.7+a.yx*4.5)+.026*sin(a.yx*17.);
+   vec2 fault=abs(fract(mat2(.29,.16,-.13,.42)*a)-.5);
+   float seam=min(min(fault.x,fault.y),abs(fault.x+fault.y-.69))*6.;
+   float vein=(1.-smoothstep(.012,.078,seam))*(.62+.38*sin(a.x*1.8+a.y));
+   float lake=smoothstep(1278.,1288.,station)*(1.-smoothstep(.04,.32,p.y+caveLimit));
+   float basalt=smoothstep(.42,1.35,abs(seam));
+   vec3 molten=mix(vec3(2.6,.52,.038),vec3(.62,.036,.008),basalt);
+   totalEmissiveRadiance+=molten*(heat*vein*.55+lake*(1.-.7*basalt));
+   float glow=pow(max(0.,sin(station*.18+.6*sin(p.x*.24))),8.);
+   totalEmissiveRadiance+=vec3(.033,.19,.21)*glow*(.12+vein)*(1.-heat)*smoothstep(18.,38.,station);
+   }
+  `);
+  shader.uniforms.caveLimit=material.userData.limit;
+  shader.uniforms.caveCrack=material.userData.crack;
+  shader.fragmentShader='uniform float caveLimit,caveCrack;\n'+shader.fragmentShader;
+ };
+ material.userData.limit={value:350};
+ material.userData.crack={value:230};
 }
 // A continuous flattened floor and arch share each cross-section. Rings are
 // sampled at absolute stations so streamed neighbours meet at the same edge.
 export function tunnel(body,index){
  const vertices=[],colors=[],faces=[],uv=[];
  const stride=segments+1;
- const start=index===0?openLength:index*span, end=Math.min((index+1)*span,length+3);
+ const start=index===0?openLength:index*span, end=Math.min((index+1)*span,endOfLake);
  const rows=end-start;
  for(let j=0;j<=rows;j++){
   const t=start+(end-start)*j/rows;
   const base=rock(body,t);
+  const width=radius(t),axis=center(t),roof=ceiling(t),ground=floorAt(t,body);
+  const mouth=branches.find(b=>Math.abs(t-b.at)<=4);
+  const opening=branches.find(b=>t>b.at-4&&t<=b.at+4);
   for(let i=0;i<=segments;i++){
    const a=(i%segments)*Math.PI*2/segments;
-   uv.push(8*i/segments,t/4.5);
-   const ripple=Math.sin(5*a+t*.43)*.16+Math.cos(a*9-t*.81)*.1;
-   const u=Math.cos(a),v=Math.sin(a);
-   // Blend the wall into a low bank outside the walking line.
-   const raw=2.25+(ceiling(t)-2.25+ripple)*v;
-   const fade=Math.min(1,(t-openLength)/8);
-   const bank=Math.max(0,(Math.abs(u)-.48)/.52);
-   const y=Math.max(0,raw)+fade*(v<=0
-    ?Math.min(1,Math.max(0,-v*3))*bank*bank*(.25+.13*Math.sin(t*.69+u*5)+.06*Math.sin(t*1.35))
-    :v*(.32*Math.sin(t*.36+u*4)+.16*Math.sin(t*.91-u*7)));
-   const w=radius(t)+ripple;
-   const floorArc=Math.sqrt(1-(2.25/(ceiling(t)-2.25+ripple))**2);
-   const side=v<0?Math.sign(u)*Math.min(Math.abs(u)/floorArc,1):u;
-   const relief=.24*Math.sin(t*.47+y*1.3+side*3)+.14*Math.cos(t*.93-y*.74);
-   const x=center(t)+side*(w+fade*relief*Math.min(1,y/3));
-   if(t===openLength){
-    // The first enclosed ring has a flat walkable base and an arched roof.
-    const angle=Math.PI*i/14;
-    const width=i<=14?Math.cos(angle):Math.max(-1,Math.min(1,(i-21)/5));
-    const height=i<=14?2.25+3.05*Math.sin(angle):Math.max(0,Math.abs(i-21)-5)*1.125;
-    vertices.push(entrance.x+3.5*width,floorAt(t)+height,entrance.z-t);
-   }else vertices.push(x,floorAt(t)+y,entrance.z-t);
-   const stratum=.68+.12*Math.sin(y*4+t*.23+u*2)+.19*Math.cos(a*7+t*.55);
+
+   const arch=i<=14;
+   const ripple=.19*Math.sin(5*a+t*.43)+.11*Math.cos(9*a-t*.81);
+   const side=arch?Math.cos(a):Math.max(-1,Math.min(1,(i-21)/5));
+   const portal=mouth&&side*mouth.side>0;
+   const fade=throat(t);
+   const wall=portal?4-.95*((t-mouth.at)/4)**2:
+    2.25+fade*(1.3+.43*Math.sin(t*.45+side*2));
+   const x=axis+side*width;
+   const y=arch?wall+(roof-wall+ripple)*Math.sin(a):
+    wall*Math.max(0,Math.abs(i-21)-5)/2;
+   const rough=fade*(.24*Math.sin(t*.47+y*1.3+side*3)+.14*Math.cos(t*.93-y*.74));
+   const bank=portal?0:fade*Math.abs(side)**8*(.24+.11*Math.sin(t*.65+side));
+   vertices.push(x+(portal?0:side*rough*Math.min(1,y/3)),
+    ground+y+bank*Math.max(0,1-y/2),entrance.z-t);
+   // Floor mapping stays at a constant metre scale through wide halls.
+   const u=arch?axis-width-wall-(Math.PI-a)*(width+roof-wall)*.5:
+    x+Math.sign(side)*y;
+   uv.push(u/4,t/4);
+   const stratum=.68+.12*Math.sin(y*4+t*.23+side*2)+.19*Math.cos(a*7+t*.55);
    colors.push(...base.clone().multiplyScalar(stratum).toArray());
    if(j&&i){
+    if(opening&&(opening.side===1?i>=27:i===15||i===16))continue;
     const k=(j-1)*stride+i-1,l=k+1;
     faces.push(k,l,k+stride,l,l+stride,k+stride);
    }
@@ -87,7 +131,7 @@ export function tunnel(body,index){
   }
   let last;
   for(let t=0;t<=openLength;t++){
-   const row=[],depth=-floorAt(t);
+   const row=[],depth=-floorAt(t,body);
    for(const side of [-1,1]){
     const x=side*rimWidth(t,side);
     const edge=[point(side*4,0,t,side*4,t,1.25),point(x,0,t,x,t,1.08)];
@@ -120,7 +164,7 @@ export function tunnel(body,index){
   }
  }
  for(const j of [0,rows]){
-  if(!j||end!==length+3)continue;
+  if(!j||end!==endOfLake)continue;
   const k=vertices.length/3;
   for(let i=0;i<segments;i++){
    const offset=3*(j*stride+i);
@@ -162,7 +206,7 @@ export function tunnel(body,index){
      const shape=1+flare+(.035+.055*high)*strata+.045*Math.cos(t*1.28+side+y*.48);
      const x=center(t)+shift+lean+sign*width*shape;
      const z=entrance.z-t+.13*Math.sin(y*1.25+mid)+high*(.58*Math.sin(y*.69+mid)+.22*strata);
-     vertices.push(x,floorAt(t)+y,z);
+     vertices.push(x,floorAt(t,body)+y,z);
      // Include lateral travel so the texture wraps around the nose.
      uv.push((t+width*.85*(mid-t)/half)/4.5,y/4.5);
      colors.push(...base.clone().multiplyScalar(.91+.055*strata).toArray());
@@ -173,6 +217,35 @@ export function tunnel(body,index){
      }
     }
    }
+  }
+ }
+ // The open side of each portal shares all nine floor and roof samples
+ // with the main passage. Sweep a closed perimeter into a side chamber.
+ for(const b of branches){
+  if(b.at<start||b.at>=end)continue;
+  const offset=vertices.length/3,ring=20;
+  for(let d=0;d<=b.len;d++){
+   const {mid,width,roof}=passage(b,d);
+   for(let i=0;i<ring;i++){
+    const q=i<=8?i/4-1:i===9?1:i<=18?1-(i-10)/4:-1;
+    const t=mid+q*width;
+    const x=branchX(b,d,t);
+    const h=i<=8?0:i===9||i===19?1.525:3.05+(roof-3.05)*(1-q*q);
+    const y=floorAt(t,body)+h;
+    vertices.push(x,y,entrance.z-t);
+    const u=i<=8?t:i===9?t+2:i===19?t-2:mid+width+4+(1-q)*width;
+    uv.push(u/4,x/4);
+    colors.push(...rock(body,t).multiplyScalar(.73+.09*Math.sin(t+d*.4)).toArray());
+    if(d){
+     const k=offset+d*ring+i,l=offset+d*ring+(i+1)%ring;
+     faces.push(k,l,k-ring,l,l-ring,k-ring);
+    }
+   }
+  }
+  const last=offset+b.len*ring;
+  for(let i=0;i<8;i++){
+   const k=last+i,l=last+18-i;
+   faces.push(k,k+1,l,k+1,l-1,l);
   }
  }
  const g=new T.BufferGeometry();
@@ -221,6 +294,11 @@ export class CaveView{
   this.anchor=new T.Vector3(entrance.x,0,entrance.z);
   scene.userData.caveTerrain=true;
   this.rock=stoneMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96});
+  mineralShader(this.rock);
+  this.hotSky=new T.Color(0xffad79);
+  this.hotGround=new T.Color(0xff652c);
+  this.fill=new T.HemisphereLight(0xc7dcff,0xa09486,0);
+  scene.add(this.fill);
   this.group=new T.Group();
   this.lakes=new T.Group();
   this.group.add(this.lakes);
@@ -250,6 +328,10 @@ export class CaveView{
    if(this.rim)this.scene.add(this.rim);
    const field=profile(body);
    this.hasWater=!!field?.wet&&!field.methane;
+   const limit=depthLimit(body);
+   this.rock.userData.limit.value=limit;
+   this.rock.userData.crack.value=limit===350?230:240;
+   for(const lake of this.lakes.children)lake.position.y=floorAt(distanceAt(lake.position.z),body)+.56;
    this.body=body;
   }
   if(this.rim)this.rim.visible=!inside||distanceAt(crew.pos.z)<90;
@@ -271,7 +353,7 @@ export class CaveView{
   }
   const t=distanceAt(crew.pos.z),current=Math.floor(t/span);
   this.trim(current);
-  for(let i=Math.max(0,current-2);i<=current+2&&i*span<length+3;i++){
+  for(let i=Math.max(0,current-2);i<=current+2&&i*span<endOfLake;i++){
    if(this.sections.has(i))continue;
    const m=new T.Mesh(tunnel(body,i),this.rock);
    this.group.add(m);
@@ -296,10 +378,16 @@ export class CaveView{
     light.intensity*=factor;
    }
   });
+  // Indirect skylight keeps the suit and the ground legible even at night.
+  const hot=Math.max(0,Math.min(1,(this.station-1220)/64));
+  this.fill.color.set(0xc7dcff).lerp(this.hotSky,hot);
+  this.fill.groundColor.set(0x9892a3).lerp(this.hotGround,hot);
+  this.fill.intensity=(.94+hot*.64)*(1-factor);
   const {fog,background}=this.scene;
   this.scene.fog=this.fog;
   this.scene.background=this.fog.color;
   try{return draw()}finally{
+   this.fill.intensity=0;
    for(const [light,intensity] of daylight)light.intensity=intensity;
    Object.assign(this.scene,{fog,background});
   }

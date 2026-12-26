@@ -182,13 +182,20 @@ class PerformanceTest{
   ]){
    const button=document.createElement('button');
    button.type='button';button.setAttribute('role','switch');button.setAttribute('aria-checked','true');
-   button.innerHTML='<span>'+title+'<small>'+detail+'</small></span><b>ON</b>';
+   // Only the control gets the shared 42 x 18 switch styling.
+   const row=document.createElement('label');
+   row.className='perfRow';
+   button.id='perfSwitch-'+key;
+   button.setAttribute('aria-label',title);
+   row.htmlFor=button.id;
+   row.innerHTML='<span>'+title+'<small>'+detail+'</small></span>';
+   row.append(button);
    button.onclick=()=>{
     if(!this.allowed())return;
     if(this.base==null&&!this.off.size&&this.fps!=null)this.base=this.fps;
     this.toggle(key,!this.off.has(key));
    };
-   this.controls.set(key,button);page.querySelector('.perfList').append(button);
+   this.controls.set(key,button);page.querySelector('.perfList').append(row);
   }
   $('perfBase').onclick=()=>{if(this.allowed()&&!this.off.size&&this.fps!=null){this.base=this.fps;this.display()}};
   $('perfRestore').onclick=()=>this.reset();
@@ -202,7 +209,7 @@ class PerformanceTest{
   if(paused)this.off.add(key);else this.off.delete(key);
   const button=this.controls.get(key);
   button.setAttribute('aria-checked',String(!paused));
-  button.querySelector('b').textContent=paused?'OFF':'ON';
+  button.parentElement.classList.toggle('perfPaused',paused);
   this.apply(key,paused);
   this.clear();
  }

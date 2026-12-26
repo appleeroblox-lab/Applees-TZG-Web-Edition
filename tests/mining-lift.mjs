@@ -59,6 +59,18 @@ for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
    lift.update(1/60,null,false);c.step(1/60,{});
    assert(Math.abs(last-c.pos.y)<.3);last=c.pos.y;
    if(!call)assert(Math.abs(c.pos.y+lift.depth)<1e-6);
+   if(!call){
+    view.update(body,c);
+    assert.equal(view.group.visible,!lift.moving);
+    assert.equal(lift.view.car.getObjectByName('Car shutter').visible,lift.moving);
+    if(lift.moving){
+     assert(!view.rim?.visible);
+     const {x,z}=lift.view.root.position;
+     assert(!lift.camera(new T.Vector3(x,c.pos.y+1.5,z)));
+     for(const [dx,dy,dz] of [[0,1.5,1.8],[0,1.5,-1.8],[1.9,1,0],[-1.9,1,0],[0,3,0],[0,0,0]])
+      assert(lift.camera(new T.Vector3(x+dx,c.pos.y+dy,z+dz)));
+    }
+   }
    if(!lift.moving)break;
   }
   assert.equal(lift.depth,d);assert.equal(lift.view.car.position.y,.29-d);
@@ -104,7 +116,7 @@ for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
   follow({x:X+3,z:Z+2.6});
   walk('z',Z+3);walk('x',X);walk('z',Z);
  }
- ride(0);assert(!c.inCave);walk('z',Z+3);
+ ride(0);assert(!c.inCave);ride(depthLimit(body));ride(0);walk('z',Z+3);
  lift.solo.clear();lift.trip={...idle(),to:50};lift.update(0,null,false);
  assert(c.blocked(X,Z+1.99));ride(0,true);walk('z',Z);
  console.log('PASS',body.id,'all stages and caverns, calls, gate and deck');

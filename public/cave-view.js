@@ -343,6 +343,14 @@ export class CaveView{
    for(const lake of this.lakes.children)lake.position.y=floorAt(distanceAt(lake.position.z),body)+.56;
    this.body=body;
   }
+  // Landing meshes are fixed in world space while the shaft moves between
+  // surveyed locations. Keep them cached but outside the rider's render pass.
+  if(crew.onFoot&&crew.lift?.riding){
+   this.group.visible=false;
+   if(this.rim)this.rim.visible=false;
+   this.station=50+crew.lift.depth*3;
+   return;
+  }
   if(this.rim)this.rim.visible=!inside||distanceAt(crew.pos.z)<90;
   this.group.visible=!!body.solid;
   this.station=inside?distanceAt(crew.pos.z):0;

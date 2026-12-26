@@ -48,6 +48,12 @@ export class MiningLift{
   }
  }
  camera(p){
+  // During transfer, constrain the whole camera ray to the actual moving car.
+  if(this.riding){
+   const {x,z}=this.view.root.position;
+   return Math.abs(p.x-x)>1.74||p.z-z< -1.65||p.z-z>1.69||
+    p.y+this.depth<.18||p.y+this.depth>2.87;
+  }
   const o=this.origin();
   if(aboard(p.x-o.x+X,p.z-o.z+Z)&&Math.abs(p.y+this.depth)<4)return p.y+this.depth<.15||p.y+this.depth>2.9;
   if(!this.body||!this.crew.inCave)return;

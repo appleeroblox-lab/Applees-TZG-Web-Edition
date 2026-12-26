@@ -96,6 +96,18 @@ export function assemble(template,limit){
   const beacon=new T.Mesh(part,o.material);beacon.position.y=.395;
   root.add(beacon);beacons.push(part);
  });
+ // Cover the open front at passing landings. One draw for all overlapping
+ // steel slats, mounted inside the shaft and outside the passenger bounds.
+ const shutter=new T.InstancedMesh(box,steel,12);
+ shutter.name='Car shutter';
+ for(let i=0;i<12;i++){
+  matrix.makeScale(3.65,.302,.085);
+  matrix.setPosition(0,.16+i*.29,1.91+(i%2)*.012);
+  shutter.setMatrixAt(i,matrix);
+  shutter.setColorAt(i,new T.Color(i===2||i===10?0xffb82b:i%2?0xdddddd:0xffffff));
+ }
+ shutter.visible=false;
+ car.add(shutter);
  const gates=[],landings=[];
  let above=0;
  for(const d of stages(limit)){
@@ -124,6 +136,7 @@ export function assemble(template,limit){
   for(const {panel,d} of landings)panel.visible=Math.abs(y+d)<20;
   head.visible=drum.visible=sign.visible=y> -10;
   base.visible=y<30-limit;
+  shutter.visible=travelling;
   car.visible=Math.abs(y+depth)<28;
   lamp.intensity=car.visible?5:0;
   car.position.y=.29-depth;lines.position.y=4.07-depth;

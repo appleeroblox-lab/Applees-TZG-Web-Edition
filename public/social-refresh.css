@@ -640,7 +640,7 @@ body.referenceHUD #inventoryDialog.cargoDialog{--head-gap:14px;--head-top:14px}
 @media(max-height:550px){
  body.referenceHUD #inventoryDialog.cargoDialog{--head-gap:12px;--head-top:9px}
 }
-body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead),
+body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu,#flightConnectionWarning):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead),
 body.referenceHUD #chatPlayerProfile.sharedPlayerProfile > .chatHead,
 body.referenceHUD dialog.guestPublicProfile > .guestProfileHead,
 body.referenceHUD #globalChat #chatPanel > .chatHead,
@@ -661,7 +661,7 @@ body.referenceHUD :is(#messageEditor,#connectionWarning,.chatActionDialog,#photo
 body.referenceHUD :is(#photoLibrary,dialog[id$="PhotoLibrary"],#dailyRewards,dialog.gameSelectionDialog:not(.loginLanguageChoice)) > :is(.dialogHead,.journeyHead){margin-bottom:10px!important}
 body.referenceHUD #planetMapMenu>header{top:0!important}
 body.referenceHUD #dailyRewards .journeyHead>div>small{display:none}
-body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead) :is(h1,h2),
+body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu,#flightConnectionWarning):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead) :is(h1,h2),
 body.referenceHUD #mapDialog #selection .mapInfoHead strong,
 body.referenceHUD #newUpdateDialog .newUpdateCard > header h2,
 body.referenceHUD #gameRulesDialog .rulesHeader h2,
@@ -674,7 +674,7 @@ body.referenceHUD #globalChat #chatPanel > .chatHead > strong{
  margin:0!important;padding:0!important;text-indent:0!important;text-align:left!important;font-size:18px!important;line-height:1.15!important;
  color:white!important;overflow-wrap:anywhere;min-width:0;
 }
-body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead) > button:last-child,
+body.referenceHUD :is(dialog:not(#mapDialog),#friendsPanel,#messageEditor,.chatActionDialog,#planetMapMenu,#flightConnectionWarning):is([id],[class]) > :is(.dialogHead,.achievementHead,.journeyHead) > button:last-child,
 body.referenceHUD #mapDialog #selection #mapInfoClose,
 body.referenceHUD #gameRulesDialog .rulesHeader button.entryClose,
 body.referenceHUD #debugAuthorization .authorizationCard .authorizationHead button,

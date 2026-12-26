@@ -14,7 +14,10 @@ class Solo {
   const generation=++this.generation;
   this.pending=true;
   try{
-   const jwt=guest?'guest':await network?.token();
+   let deadline,jwt;
+   try{
+    jwt=guest?'guest':await Promise.race([network?.token(),new Promise(resolve=>{deadline=setTimeout(()=>resolve(null),10000)})]);
+   }finally{clearTimeout(deadline)}
    if(generation!==this.generation)return;
    if(!jwt){this.failures++;return}
    const url=new URL('/solo',network?.endpoint||'https://tzg-multiplayer-beta.appleeroblox.workers.dev');
@@ -75,9 +78,8 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
    last=now;previous=key;socket=net.socket;lastPosition=pos;
   }
  }
- let warned=false,acknowledged=0;
+ let warned=false;
  function clearWarning(){
-  acknowledged=0;
   if(!warned)return;
   warned=false;
   if(net!==solo)net.pauseFlightRetry?.(false);
@@ -86,19 +88,34 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
  function checkWarning(){
   const failures=net===solo?solo.failures:net.flightFailures||0;
   if(!failures){clearWarning();return}
-  if(warned||failures<3||failures<=acknowledged)return;
+  if(warned||failures<3)return;
   warned=true;
   const owner=net;
   if(owner!==solo)owner.pauseFlightRetry?.(true);
   warning(true,()=>{
    if(!warned||owner!==net)return;
    warned=false;
-   acknowledged=failures;
+   if(owner===solo)solo.failures=0;
+   else owner.flightFailures=0;
    waiting=0;
    if(owner===solo)solo.retry=0;
    else owner.pauseFlightRetry?.(false);
   });
  }
+ // A phone switching networks can leave a dead WebSocket marked OPEN.
+ globalThis.addEventListener?.('offline',()=>{
+  if(net?.socket?.readyState!==1)return;
+  if(net===solo&&solo.live)solo.close();
+  else net.socket.close();
+ });
+ globalThis.addEventListener?.('online',()=>{
+  if(!net||warned)return;
+  if(net===solo)solo.retry=0;
+  else if(net.room&&!net.socket&&!net.connecting){
+   net.pauseFlightRetry?.(true);
+   net.pauseFlightRetry?.(false);
+  }
+ });
  function update(active,multi,guest,destroyed){
   if(!active||multi?.entered){
    if(solo.socket||solo.pending||solo.failures)solo.close();
@@ -115,7 +132,9 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
   if(pilot!==previousPilot||pilot?.durability!==update.hp||pilot?.heat!==update.heat||pilot?.gas!==update.gas||pilot?.loss!==update.loss||destroyed||crew.onFoot!==update.foot){
    hud(pilot,!crew.onFoot&&!destroyed);previousPilot=pilot;update.hp=pilot?.durability;update.heat=pilot?.heat;update.gas=pilot?.gas;update.loss=pilot?.loss;update.foot=crew.onFoot;
   }
-  update.ready=net.socket?.readyState===1&&(net!==solo||solo.live)&&Number.isFinite(pilot?.durability);
+  const wasReady=update.ready;
+  update.ready=net.socket?.readyState===1&&(net===solo?solo.live:!net.roomRecovery&&(!('snapshot' in net)||net.snapshot?.room?.id===net.room?.id))&&Number.isFinite(pilot?.durability);
+  if(update.ready&&!wasReady&&flight.nav?.kind==='warp')last=-Infinity;
   if(update.ready)clearWarning();
   if(!update.ready){
    waiting||=performance.now();

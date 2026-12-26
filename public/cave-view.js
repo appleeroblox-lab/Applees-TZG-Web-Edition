@@ -4,8 +4,8 @@ import {throat,branches,branchX,passage,bands,depthLimit,geology,strata,pools,sp
 import {terrainColor,surfacePalette} from './surface-palette.js';
 import {biomeColor} from './earth-biomes.js?v=122';
 
-import {paths} from './lift-paths.js';
-import {corridors} from './lift-corridors.js';
+import {chamberAt,chambers,link,bank} from './lift-paths.js';
+import {cavern,passageMesh} from './lift-corridors.js';
 const span=48, segments=28;
 // The molten lake continues past the walkable shelf into the far fog.
 const endOfLake=length+68;
@@ -27,8 +27,8 @@ function stoneMaterial(options){
  material.color.multiplyScalar(1.85);
  return material;
 }
-function rock(body,t){
- const x=center(t),z=entrance.z-t,depth=-floorAt(t,body);
+function rock(body,t,level){
+ const x=center(t),z=entrance.z-t,depth=level??-floorAt(t,body);
  const base=body.name==='Earth'?biomeColor(x,z):terrainColor(body,x,z);
  const tint=new T.Color(surfacePalette(body).accent);
  const lunar=body.name==='Moon',icy=geology(body,x,z)==='ice';
@@ -50,6 +50,9 @@ function mineralShader(material){
    #include <emissivemap_fragment>
    vec3 p=vStone;
    float station=16.-p.z;
+   if(station<40.&&p.y< -24.)station=65.-p.y*3.+p.z;
+   // Indirect bounce retains the stone texture in shadow, including dark slate.
+   totalEmissiveRadiance+=diffuseColor.rgb*.32*smoothstep(12.,35.,station);
    if(station>18.){
    float heat=smoothstep(0.,4.,-p.y-caveCrack);
    vec2 a=vec2(p.x+.63*p.y,p.z+.82*p.y);
@@ -84,9 +87,9 @@ export function tunnel(body,index){
   const t=start+(end-start)*j/rows;
   const base=rock(body,t);
   const width=radius(t),axis=center(t),roof=ceiling(t),ground=floorAt(t,body);
-  const door=paths(body).find(r=>Math.abs(t-r.at)<=2);
+  const door=chambers(body).find(r=>Math.abs(t-r.at)<=3);
   const mouth=door||branches.find(b=>Math.abs(t-b.at)<=4);
-  const opening=paths(body).find(r=>t>r.at-2&&t<=r.at+2)||branches.find(b=>t>b.at-4&&t<=b.at+4);
+  const opening=door&&t>door.at-3?door:branches.find(b=>t>b.at-4&&t<=b.at+4);
   for(let i=0;i<=segments;i++){
    const a=(i%segments)*Math.PI*2/segments;
 
@@ -95,7 +98,7 @@ export function tunnel(body,index){
    const side=arch?Math.cos(a):Math.max(-1,Math.min(1,(i-21)/5));
    const portal=mouth&&side*mouth.side>0;
    const fade=throat(t);
-   const wall=door&&portal?4:portal?4-.95*((t-mouth.at)/4)**2:
+   const wall=door&&portal?3+1.65*Math.sqrt(1-((t-door.at)/3)**2):portal?4-.95*((t-mouth.at)/4)**2:
     2.25+fade*(1.3+.43*Math.sin(t*.45+side*2));
    const x=axis+side*width;
    const y=arch?wall+(roof-wall+ripple)*Math.sin(a):
@@ -317,16 +320,15 @@ export class CaveView{
   }
   this.sections=new Map();
   scene.add(this.group);
-  this.fog=new T.Fog(0x0d1019,14,63);
+  this.fog=new T.Fog(0x1c2636,18,63);
+  this.rooms=new Map();this.links=new Map();
  }
  update(body,crew){
   const inside=!!(crew.onFoot&&crew.inCave);
   if(this.sections.size&&this.body!==body)this.trim(Infinity);
   if(this.body!==body){
-   this.links?.removeFromParent();
-   this.links?.children.forEach(m=>m.geometry.dispose());
-   this.links=body.solid?corridors(body,this.rock):null;
-   if(this.links)this.group.add(this.links);
+   for(const mesh of this.rooms.values()){mesh.removeFromParent();mesh.geometry.dispose()}
+   this.rooms.clear();
    this.rim?.removeFromParent();
    this.rim?.material.dispose();
    this.rim?.geometry.dispose();
@@ -344,8 +346,38 @@ export class CaveView{
   if(this.rim)this.rim.visible=!inside||distanceAt(crew.pos.z)<90;
   this.group.visible=!!body.solid;
   this.station=inside?distanceAt(crew.pos.z):0;
-  if(inside&&this.station<16&&crew.lift?.underground())this.station=48;
-  if(this.links)for(const m of this.links.children)m.visible=inside&&Math.abs(crew.pos.y+m.userData.depth)<23;
+  const inShaft=inside&&crew.lift?.underground();
+  const level=inside&&chamberAt(body,crew.pos.y);
+  const room=inShaft&&crew.pos.x> -115&&crew.pos.z> -52&&level;
+  const nearTunnel=level&&Math.hypot(crew.pos.x-bank(level.at),this.station-level.at)<72;
+  const visible=new Set();
+  if(level&&(inShaft||nearTunnel)){
+   for(const chunk of link(body,level).chunks){
+    if(Math.hypot(crew.pos.x-chunk.x,crew.pos.z-chunk.z)>111)continue;
+    visible.add(chunk);
+    if(this.links.has(chunk))continue;
+    const mesh=passageMesh(body,level,chunk,this.rock,rock(body,level.at));
+    this.links.set(chunk,mesh);this.group.add(mesh);
+   }
+  }
+  for(const [chunk,mesh] of this.links)if(!visible.has(chunk)){
+   mesh.removeFromParent();mesh.geometry.dispose();this.links.delete(chunk);
+  }
+  if(room&&!this.rooms.has(room.d)){
+   const tint=rock(body,room.d*3,room.d).lerp(new T.Color(0x938d87),.24);
+   const mesh=cavern(room,this.rock,tint);
+   this.rooms.set(room.d,mesh);this.group.add(mesh);
+  }
+  for(const [depth,mesh] of this.rooms)mesh.visible=room?.d===depth;
+  // The elevator chambers are enclosed. Keep the tunnel cached for the return.
+  const isolated=inShaft&&!nearTunnel&&crew.pos.y< -14;
+  for(const mesh of this.sections.values())mesh.visible=!isolated;
+  if(isolated){
+   this.station=50-crew.pos.y*3;
+   if(this.rim)this.rim.visible=false;
+   this.lakes.visible=false;
+   return;
+  }
   this.lakes.visible=inside&&this.hasWater;
   for(const lake of this.lakes.children)lake.visible=Math.abs(distanceAt(lake.position.z)-this.station)<70;
   if(!inside){
@@ -391,7 +423,7 @@ export class CaveView{
   const hot=Math.max(0,Math.min(1,(this.station-1220)/64));
   this.fill.color.set(0xc7dcff).lerp(this.hotSky,hot);
   this.fill.groundColor.set(0x9892a3).lerp(this.hotGround,hot);
-  this.fill.intensity=(.94+hot*.64)*(1-factor);
+  this.fill.intensity=(1.85+hot*.68)*(1-factor);
   const {fog,background}=this.scene;
   this.scene.fog=this.fog;
   this.scene.background=this.fog.color;

@@ -5,19 +5,20 @@ import {Crew} from '../public/crew.js';
 import {earth,bodies} from '../public/catalog.js';
 import {SurfaceCollisions} from '../public/surface-collision.js';
 import {MiningLift} from '../public/mining-lift.js';
-import {assemble,decodeLift} from '../public/lift-model.js';
-import {X,Z,position,stages,idle} from '../public/lift-motion.js';
-import {paths,turn,west,edge} from '../public/lift-paths.js';
+import {decodeLift} from '../public/lift-model.js';
+import {X,Z,position,idle} from '../public/lift-motion.js';
+import {chambers,chamberFloor,link,bank} from '../public/lift-paths.js';
 import {depthLimit,center,floorAt} from '../public/cave-layout.js';
 import {Lobby,MultiplayerLobby} from '../multiplayer/worker.mjs';
-import {tunnel} from '../public/cave-view.js';
+import {Economy} from '../public/economy.js';
+import {CaveView} from '../public/cave-view.js';
 import limits from '../multiplayer/lift-depths.mjs';
 const buffer=await readFile(new URL('../public/models/TZG-Mining-Elevator.glb',import.meta.url));
 const template=await decodeLift(buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.length),()=>({}));
 function fixture(body,x=X){
  const s={active:true,body,pos:new T.Vector3()},c=new Crew(s);new SurfaceCollisions(s);
  c.onFoot=true;c.pos.set(x,0,Z);c.previousPos.copy(c.pos);
- const lift=Object.assign(Object.create(MiningLift.prototype),{crew:c,scene:new T.Scene(),template,sound(){},panel(){},solo:new Map(),clock:0,trip:idle()});
+ const lift=Object.assign(Object.create(MiningLift.prototype),{crew:c,scene:new T.Scene(),template,sound(){},panel(info){this.prompt=info},solo:new Map(),clock:0,trip:idle()});
  c.lift=lift;lift.update(0,null,false);
  return {c,lift};
 }
@@ -43,18 +44,41 @@ for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
   }
   assert.equal(lift.depth,d);assert.equal(lift.view.car.position.y,.29-d);
  }
- for(const r of paths(body)){
-  ride(r.d);walk('z',turn);walk('x',west);walk('z',r.z);walk('x',center(r.at));
-  assert(Math.abs(c.pos.y-floorAt(r.at,body))<.01);
-  const cave=new T.Mesh(tunnel(body,Math.floor(r.at/48)),new T.MeshBasicMaterial({side:T.DoubleSide}));
-  const ray=new T.Raycaster(new T.Vector3(edge(r.at)-2,c.pos.y+1,r.z),new T.Vector3(1,0,0),0,4);
-  assert.equal(ray.intersectObject(cave).length,0);
-  walk('x',west);walk('z',turn);walk('x',X);walk('z',Z);
+ const view=new CaveView(lift.scene),economy=new Economy(bodies);
+ for(const r of chambers(body)){
+  ride(r.d);walk('z',Z+8);walk('x',X-8);
+  assert.equal(c.inCave,true);
+  assert.equal(c.ground(),chamberFloor(body,c.pos.x,c.pos.y,c.pos.z));
+  view.update(body,c);assert.equal(view.rooms.get(r.d).visible,true);
+  const mesh=view.rooms.get(r.d);
+  assert(!mesh.geometry.attributes.position.array.some(Number.isNaN));
+  const ray=new T.Raycaster(new T.Vector3(X,2-r.d,Z+3),new T.Vector3(0,0,1),0,40);
+  const wall=ray.intersectObject(mesh)[0];
+  assert(wall&&wall.distance>10,'landing opens directly into a chamber');
+  assert.equal(economy.nodes(body).filter(n=>n.level===r.d).length,9);
+  walk('z',Z);
+  const route=link(body,r).rows;
+  const waypoints=[...route,{x:bank(r.at)+2,z:16-r.at},{x:center(r.at),z:16-r.at}];
+  function follow({x,z}){
+   for(let n=0;n<350;n++){
+    const dx=x-c.pos.x,dz=z-c.pos.z,len=Math.hypot(dx,dz);
+    if(len<.015)return;
+    const y=c.pos.y;
+    c.step(Math.min(1/60,len/8),{x:dx/len,z:-dz/len,boost:true});
+    assert(Math.abs(c.pos.y-y)<.5,'vertical gap '+[y,c.pos.y,x,z,r.d]);
+   }
+   assert.fail('obstruction '+[body.id,r.d,...c.pos.toArray(),x,z]);
+  }
+  waypoints.forEach(follow);
+  assert(Math.abs(c.pos.y-floorAt(r.at,body))<.02);
+  waypoints.reverse().forEach(follow);
+  follow({x:X-8,z:Z});
+  walk('z',Z+8);walk('x',X);walk('z',Z);
  }
  ride(0);assert(!c.inCave);walk('z',Z+3);
  lift.solo.clear();lift.trip={...idle(),to:50};lift.update(0,null,false);
  assert(c.blocked(X,Z+1.99));ride(0,true);walk('z',Z);
- console.log('PASS',body.id,'all stages and cave links both ways, calls, gate and deck');
+ console.log('PASS',body.id,'all stages and caverns, calls, gate and deck');
 }
 const time=Date.now();let now=time;
 Date.now=()=>now;
@@ -82,7 +106,11 @@ await message(0,{type:'lift',to:200,call:true});assert(!room.lifts);
 await Promise.all([message(0,{type:'lift',to:300}),message(1,{type:'lift',to:50})]);
 const trip=room.lifts[group];assert.equal(trip.to,300);assert.equal(trip.riders.length,2);
 for(now=time+20;now<trip.end;now+=20){
- for(const r of riders){r.tick();assert.equal(r.c.pos.y,-position(trip,now))}
+ for(const r of riders){
+  r.tick();assert.equal(r.c.pos.y,-position(trip,now));
+  assert(!r.lift.prompt);assert(Math.abs(r.c.pos.x-X)<=1.36);
+  if(now>time+500)assert(r.c.pos.x>X+1.2,'can walk on deck');
+ }
  if(now===time+5000){join(2);assert.deepEqual(server.stateFor('c').lift,trip)}
 }
 for(const r of riders){r.tick();assert.equal(r.c.pos.y,-300)}

@@ -15,11 +15,12 @@ export class Prospecting{
  pick(camera,x=0,y=0,directOnly=false){this.sync();this.ray.setFromCamera(new T.Vector2(x,y),camera);const hit=this.ray.intersectObjects(this.meshes.filter(m=>m.visible),false)[0];if(directOnly)return hit?.object.userData.node.id;return nearbyMineral(this.economy.nodes(this.surface.body),this.crew.eye(),hit?.object.userData.node.id)}
  update(camera,time){this.sync();this.group.visible=this.surface.active;if(!this.surface.active){this.layer.hidden=true;return}if(this.layer.hidden===this.crew.onFoot)this.layer.hidden=!this.crew.onFoot;const eye=this.crew.eye(),inverse=camera.quaternion.clone().invert()
  // Positions only change on a body, terrain or resource-cycle rebuild.
+ const chamber=this.crew.lift?.underground();
  const candidates=[]
  for(const mesh of this.meshes){
   const n=mesh.userData.node
   if(this.economy.depleted&&this.economy.damage)n.hp=this.economy.depleted.has(n.id)?0:this.economy.damage.get(n.id)??n.maxHp
-  mesh.visible=!!this.crew.inCave&&n.hp>0&&eye.distanceToSquared(n.pos)<85*85
+  mesh.visible=!!this.crew.inCave&&n.hp>0&&(n.level?chamber&&Math.abs(n.level+eye.y)<18:!chamber)&&eye.distanceToSquared(n.pos)<63*63
   const art=mesh.children[0]
   if(mesh.visible)showResource(art,n.type)
   else releaseResource(art)

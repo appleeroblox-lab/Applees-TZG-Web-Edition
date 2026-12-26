@@ -1,4 +1,6 @@
-import {deposits} from './cave-layout.js';
+import {chambers,ground as chamberGround,radius as chamberRadius} from './lift-paths.js';
+import {X as liftX,Z as liftZ} from './lift-motion.js';
+import {deposits,geology,allowed,layers} from './cave-layout.js';
 
 import {treeFromId,TREE_HP,TREE_REACH} from './tree-data.js?v=170';
 import {warpQuote} from './warp-pricing.js?v=105';
@@ -37,9 +39,28 @@ export const TRADER=V(0,0,-45),REACH=6,EXPLORATION_RC=5;
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 export function ground(x,z){return surfaceHeight(x,z)+padHeightAt(x,z)}
 export function minerals(body){return body?.solid?deposits(body,MINERALS,hash(body.id),V):[]}
+function miningNodes(body){
+ if(!body?.solid)return [];
+ const seed=hash(body.id),nodes=minerals(body);
+ // Append stable IDs after the original 72 so saves and depleted seams survive.
+ for(const r of chambers(body)){
+  const tier=layers.find(l=>r.d<=l.end)??layers.at(-1);
+  for(let i=0;i<9;i++){
+   const a=r.phase+i*2.4,distance=chamberRadius(r,a)*(.43+(i%4)*.145);
+   const u=Math.cos(a)*distance,v=Math.sin(a)*distance,x=liftX+u,z=liftZ+v;
+   const zone=geology(body,x,z),rarity=tier.rarities[i%tier.rarities.length];
+   const pool=MINERALS.filter(m=>m.rarity===rarity&&allowed(m.id,zone));
+   const gem=rarity==='EPIC'&&i===1?pool.find(m=>m.id===(r.d%100?'diamond':'emerald')):null;
+   const m=gem??pool[(seed+r.d+i*7)%pool.length],size=.49+(i%3)*.08;
+   nodes.push({...m,id:body.id+'@'+nodes.length,body:body.id,type:m.id,zone,level:r.d,
+    pos:V(x,chamberGround(r,u,v)+size*.48,z),radius:size,maxHp:m.hp});
+  }
+ }
+ return nodes;
+}
 export class Economy{
  constructor(bodies,data){this.bodies=bodies;this.fp=0;this.rc=0;this.inventory=new Map();this.placements=[];this.villages=new Set();this.residentVillages=new Set();this.openVillageDoors=new Set();this.villageCell='';this.removedVillageBlocks=new Set();this.worldRevision=0;this.placementRevision=0;this.treeRevision=0;this.visited=new Set(['Earth']);this.damage=new Map();this.depleted=new Set();this.cycle=0;this.equipped='pickaxe';this.selected=new Set();this.cooldown=0;this.swing=0;this.onChange=()=>{};this.onBlast=()=>{};this.onFuseTick=()=>{};this.load(data)}
- load(data){if(!data||typeof data!=='object')return;const amount=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1e12):0;this.placements=(Array.isArray(data.placements)?data.placements:[]).filter(p=>p&&p.origin!=="village"&&!p.settlement).map(p=>({...p,type:byId.get(p?.type)?.kind==='block'?p.type:'concrete-gray'})).filter(p=>p&&this.bodies.some(b=>b.id===p.body&&b.solid)&&[p.x,p.y,p.z].every(v=>Number.isFinite(v)&&Math.abs(v)<1e9)).slice(0,4096);this.fp=amount(data.fp);this.rc=amount(data.rc);this.cycle=amount(data.cycle);for(const id of Array.isArray(data.visited)?data.visited:[])if(this.bodies.some(b=>b.id===id))this.visited.add(id);for(const saved of Array.isArray(data.inventory)?data.inventory:[]){const row=saved&&{...saved,type:saved.type==='iron-block'?'concrete-gray':saved.type};if(!row||!byId.has(row.type)||!this.bodies.some(b=>b.id===row.body&&b.solid)||!amount(row.qty))continue;const key=row.body+'|'+row.type;this.inventory.set(key,{key,body:row.body,type:row.type,qty:Math.min(amount(row.qty)+(this.inventory.get(key)?.qty||0),100000)})}const valid=new Map(this.bodies.filter(b=>b.solid).flatMap(b=>minerals(b).map(n=>[n.id,n])));for(const id of Array.isArray(data.depleted)?data.depleted:[])if(valid.has(id)||this.bodies.some(b=>treeFromId(id,b)))this.depleted.add(id);for(const entry of Array.isArray(data.damage)?data.damage:[]){if(!Array.isArray(entry)||entry.length!==2)continue;const [id,hp]=entry;if((valid.has(id)||this.bodies.some(b=>treeFromId(id,b)))&&Number.isFinite(hp)&&hp>0&&hp<(valid.get(id)?.hp||TREE_HP))this.damage.set(id,hp)};for(const p of this.placements)if(p.type==='tnt'&&Number.isFinite(p.fuse))p.fuse=Math.max(0,Math.min(4,p.fuse));for(const p of this.placements)if(p.type==='door'){p.yaw=Number.isFinite(p.yaw)?Math.round(p.yaw/(Math.PI/2))*Math.PI/2:0;p.open=p.open===true}this.loadVillages(data);this.repairMounts();}
+ load(data){if(!data||typeof data!=='object')return;const amount=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1e12):0;this.placements=(Array.isArray(data.placements)?data.placements:[]).filter(p=>p&&p.origin!=="village"&&!p.settlement).map(p=>({...p,type:byId.get(p?.type)?.kind==='block'?p.type:'concrete-gray'})).filter(p=>p&&this.bodies.some(b=>b.id===p.body&&b.solid)&&[p.x,p.y,p.z].every(v=>Number.isFinite(v)&&Math.abs(v)<1e9)).slice(0,4096);this.fp=amount(data.fp);this.rc=amount(data.rc);this.cycle=amount(data.cycle);for(const id of Array.isArray(data.visited)?data.visited:[])if(this.bodies.some(b=>b.id===id))this.visited.add(id);for(const saved of Array.isArray(data.inventory)?data.inventory:[]){const row=saved&&{...saved,type:saved.type==='iron-block'?'concrete-gray':saved.type};if(!row||!byId.has(row.type)||!this.bodies.some(b=>b.id===row.body&&b.solid)||!amount(row.qty))continue;const key=row.body+'|'+row.type;this.inventory.set(key,{key,body:row.body,type:row.type,qty:Math.min(amount(row.qty)+(this.inventory.get(key)?.qty||0),100000)})}const valid=new Map(this.bodies.filter(b=>b.solid).flatMap(b=>miningNodes(b).map(n=>[n.id,n])));for(const id of Array.isArray(data.depleted)?data.depleted:[])if(valid.has(id)||this.bodies.some(b=>treeFromId(id,b)))this.depleted.add(id);for(const entry of Array.isArray(data.damage)?data.damage:[]){if(!Array.isArray(entry)||entry.length!==2)continue;const [id,hp]=entry;if((valid.has(id)||this.bodies.some(b=>treeFromId(id,b)))&&Number.isFinite(hp)&&hp>0&&hp<(valid.get(id)?.hp||TREE_HP))this.damage.set(id,hp)};for(const p of this.placements)if(p.type==='tnt'&&Number.isFinite(p.fuse))p.fuse=Math.max(0,Math.min(4,p.fuse));for(const p of this.placements)if(p.type==='door'){p.yaw=Number.isFinite(p.yaw)?Math.round(p.yaw/(Math.PI/2))*Math.PI/2:0;p.open=p.open===true}this.loadVillages(data);this.repairMounts();}
  changed(geometry=true){this.worldRevision++;if(geometry)this.placementRevision++;this.onChange()}
  loadVillages(){this.villages.clear();this.residentVillages.clear();this.removedVillageBlocks.clear();this.openVillageDoors.clear()}
  discoverVillages(){return false}
@@ -57,7 +78,7 @@ export class Economy{
  detonateTNT(id){const source=this.placements.find(p=>p.id===id&&p.type==='tnt'&&Number.isFinite(p.fuse));if(!source)return null;const radius=6,pos=V(source.x,source.y,source.z),body=this.bodies.find(b=>b.id===source.body);if(!body)return null;const removed=new Set([id]);for(const p of this.placements){if(p.body!==source.body||p.id===id||pos.distanceTo(V(p.x,p.y,p.z))>radius)continue;if(p.type==='tnt'){p.fuse=Math.min(Number.isFinite(p.fuse)?p.fuse:4,.6);continue}removed.add(p.id)}let changed=true;while(changed){changed=false;for(const p of this.placements)if(p.body===source.body&&!removed.has(p.id)&&['torch','ladder'].includes(p.type)&&removed.has(p.mount?.support)){removed.add(p.id);changed=true}}let returned=0;for(const p of this.placements)if(p.id!==id&&removed.has(p.id)){this.add(p.type,1);returned++}this.rememberRemoved(removed);this.placements=this.placements.filter(p=>!removed.has(p.id));let damaged=0,collected=0;for(const n of this.nodes(body)){const distance=pos.distanceTo(n.pos);if(!n.hp||distance>radius)continue;const hp=Math.max(0,n.hp-Math.max(30,Math.round(180*(1-distance/radius))));damaged++;if(hp)this.damage.set(n.id,hp);else{this.damage.delete(n.id);this.depleted.add(n.id);const key=body.id+'|'+n.type,row=this.inventory.get(key)||{key,body:body.id,type:n.type,qty:0};row.qty++;this.inventory.set(key,row);collected++}}const result={body:body.id,pos,radius,returned,damaged,collected};this.changed();this.onBlast(result);return result}
  reclaim(id,onFoot){if(!onFoot||this.toolKind!=='shovel')return false;const i=this.placements.findIndex(p=>p.id===id);if(i<0||Number.isFinite(this.placements[i].fuse))return false;const removed=new Set([id]);let changed=true;while(changed){changed=false;for(const p of this.placements)if(!removed.has(p.id)&&(p.type==='ladder'||p.type==='torch')&&removed.has(p.mount?.support)){removed.add(p.id);changed=true}}const blocks=this.placements.filter(p=>removed.has(p.id));this.rememberRemoved(removed);this.placements=this.placements.filter(p=>!removed.has(p.id));for(const block of blocks)this.add(block.type||'concrete-gray',1);this.changed();return true}
  definition(id){return byId.get(id)}
- nodes(body){return minerals(body).map(n=>({...n,hp:this.depleted.has(n.id)?0:this.damage.get(n.id)??n.maxHp}))}
+ nodes(body){return miningNodes(body).map(n=>({...n,hp:this.depleted.has(n.id)?0:this.damage.get(n.id)??n.maxHp}))}
  get total(){return [...this.inventory.values()].reduce((sum,r)=>sum+r.qty,0)}
  get held(){return this.inventory.get(this.equipped)}
  equip(key){if(key!=='pickaxe'&&!this.inventory.has(key))return false;this.equipped=this.equipped===key?null:key;this.changed();return true}

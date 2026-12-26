@@ -63,14 +63,16 @@ export function assemble(template,limit){
  root.position.set(X,-.35,Z);
  base.position.y=-limit;
  shaft.removeFromParent();copy.removeFromParent();
- // Cull distant repeats in 25 m groups instead of submitting the whole shaft.
+ // Cull distant repeats in 10 m groups instead of submitting the whole shaft.
+ const batches=[];
  const repeats=limit/2.5+2;
  const matrix=new T.Matrix4();
  shaft.traverse(o=>{
   if(!o.isMesh)return;
-  for(let first=0;first<repeats;first+=10){
-   const rails=new T.InstancedMesh(o.geometry,o.material,Math.min(10,repeats-first));
+  for(let first=0;first<repeats;first+=4){
+   const rails=new T.InstancedMesh(o.geometry,o.material,Math.min(4,repeats-first));
    for(let i=0;i<rails.count;i++)rails.setMatrixAt(i,matrix.makeTranslation(0,2.5*(first+i)-limit,0));
+   batches.push({rails,low:2.5*first-limit,high:2.5*(first+rails.count)-limit});
    root.add(rails);
   }
  });
@@ -94,12 +96,12 @@ export function assemble(template,limit){
   const beacon=new T.Mesh(part,o.material);beacon.position.y=.395;
   root.add(beacon);beacons.push(part);
  });
- const gates=[];
+ const gates=[],landings=[];
  let above=0;
  for(const d of stages(limit)){
   const top=.35-d;
   if(d){
-   const panel=car.children[0].clone();panel.position.y+=.29-d;panel.position.z+=.32;root.add(panel);
+   const panel=car.children[0].clone();panel.position.y+=.29-d;panel.position.z+=.32;root.add(panel);landings.push({panel,d});
    const gap=d-above-4;
    beam(0,top+4+gap/2,2.14,5.5,gap,.16);
    above=d;
@@ -116,13 +118,20 @@ export function assemble(template,limit){
  const lamp=new T.PointLight(0xd7ebff,5,5,2);lamp.position.y=2.7;car.add(lamp);
  return {root,car,lines,drum,dispose(){
   root.removeFromParent();box.dispose();steel.dispose();beacons.forEach(g=>g.dispose());cable.geometry.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
- },move(depth,travelling){
+ },move(depth,travelling,eyeY=0){
+  const y=Math.min(0,eyeY);
+  for(const {rails,low,high} of batches)rails.visible=low<y+8&&high>y-8;
+  for(const {panel,d} of landings)panel.visible=Math.abs(y+d)<20;
+  head.visible=drum.visible=sign.visible=y> -10;
+  base.visible=y<30-limit;
+  car.visible=Math.abs(y+depth)<28;
+  lamp.intensity=car.visible?5:0;
   car.position.y=.29-depth;lines.position.y=4.07-depth;
   if(lines.userData.depth!==depth){
    lines.userData.depth=depth;
    for(let i=0;i<attr.count;i++)if(original[i*3+1]>1)attr.setY(i,original[i*3+1]+depth);
    attr.needsUpdate=true;cable.geometry.computeBoundingSphere();drum.rotation.x=depth/.32;
   }
-  for(const {gate,d} of gates)gate.visible=travelling||depth!==d;
+  for(const {gate,d} of gates)gate.visible=Math.abs(d+y)<18&&(travelling||depth!==d);
  }};
 }

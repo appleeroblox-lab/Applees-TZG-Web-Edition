@@ -98,10 +98,10 @@ export function inOpening(x,z){
 // so the same curved portal is used for the mesh, movement and camera.
 export const branches=[
  {at:117,side:-1,len:58,bend:11},{at:207,side:1,len:74,bend:-15},
- {at:325,side:-1,len:47,bend:-8},{at:465,side:1,len:85,bend:14},
+ {at:325,side:1,len:47,bend:-8},{at:465,side:1,len:85,bend:14},
  {at:578,side:-1,len:62,bend:-13},{at:684,side:1,len:48,bend:9},
  {at:828,side:-1,len:77,bend:16},{at:952,side:1,len:52,bend:-9},
- {at:1077,side:-1,len:82,bend:14},{at:1221,side:1,len:67,bend:-11}
+ {at:1077,side:1,len:82,bend:14},{at:1221,side:1,len:67,bend:-11}
 ];
 export function passage(b,d){
  const u=Math.max(0,Math.min(1,d/b.len));
@@ -237,6 +237,12 @@ export function pillar(t){
  return Math.abs(room[4])*.63*Math.sqrt(Math.max(0,1-((t-room[0])/room[5])**2));
 }
 export function pillarBlocks(x,t,margin=.4){
- const width=pillar(t);
- return width>0&&Math.abs(x-center(t)-roomAt(t)[4])<width+margin;
+ // Include the flared rock base and the offset at each tip.
+ for(const [mid,,,,shift,half] of spines){
+  const d=Math.max(0,Math.abs(t-mid)-.16);
+  if(d>=half)continue;
+  const base=Math.abs(shift)*.63*Math.sqrt(1-(d/half)**2);
+  if(Math.abs(x-center(t)-shift)<base*1.15+margin+.14)return true;
+ }
+ return false;
 }

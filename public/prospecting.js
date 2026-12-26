@@ -17,10 +17,19 @@ export class Prospecting{
  // Positions only change on a body, terrain or resource-cycle rebuild.
  const chamber=this.crew.lift?.underground();
  const candidates=[]
+ const low=this.view.quality==='Low'||globalThis.navigator?.deviceMemory<=4||globalThis.navigator?.hardwareConcurrency<=4
+ const sight=low?32:63
+
  for(const mesh of this.meshes){
   const n=mesh.userData.node
+  // Avoid visiting the resource cache or looking up damage for distant ore.
+  const limit=sight+(low&&mesh.visible?5:0)
+  if(!this.crew.inCave||eye.distanceToSquared(n.pos)>=limit*limit){
+   if(mesh.visible){mesh.visible=false;releaseResource(mesh.children[0])}
+   continue
+  }
   if(this.economy.depleted&&this.economy.damage)n.hp=this.economy.depleted.has(n.id)?0:this.economy.damage.get(n.id)??n.maxHp
-  mesh.visible=!!this.crew.inCave&&n.hp>0&&(n.level?Math.abs(n.level+eye.y)<18:!chamber||Math.abs(n.pos.y-eye.y)<10)&&eye.distanceToSquared(n.pos)<63*63
+  mesh.visible=!!this.crew.inCave&&n.hp>0&&(n.level?Math.abs(n.level+eye.y)<18:!chamber||Math.abs(n.pos.y-eye.y)<10)
   const art=mesh.children[0]
   if(mesh.visible){
    showResource(art,n.type)

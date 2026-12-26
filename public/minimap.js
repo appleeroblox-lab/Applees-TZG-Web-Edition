@@ -1,3 +1,5 @@
+import {signedAltitude,entrance,center,radius,length,passage,branchX,branches,pillar,spines} from './cave-layout.js';
+import {chambers,link,rim} from './lift-paths.js';
 import {terrain} from './drift/state.js'
 import {height,SEA} from './drift/land.js'
 import {minimapLava} from './volcanic-terrain.js?v=196';
@@ -44,16 +46,67 @@ export function mapStructures(body,economy,origin=null,range=Infinity){
 
  return [...columns.values()]
 }
+export function caveMapActive(crew){
+ return !!(crew.onFoot&&crew.inCave&&crew.pos.y< -10);
+}
+// Paint the same world coordinates as the tunnel, side passages and lift rooms.
+function paintCave(c,body,origin,range){
+ c.fillStyle='#15202b';c.fillRect(0,0,256,256);
+ c.save();c.translate(128,128);c.scale(114/range,114/range);c.translate(-origin.x,-origin.z);
+ const span=range*1.14,station=entrance.z-origin.z;
+ const strip=(start,end,point)=>{
+  if(start>=end)return;
+  c.beginPath();
+  for(let i=start;i<=end;i++)c.lineTo(...point(i,1));
+  for(let i=end;i>=start;i--)c.lineTo(...point(i,-1));
+  c.closePath();c.fill();
+ };
+ c.fillStyle='#81949f';
+ strip(Math.max(0,Math.floor(station-span)),Math.min(length,Math.ceil(station+span)),
+  (t,side)=>[center(t)+side*radius(t),entrance.z-t]);
+ for(const b of branches){
+  if(Math.abs(station-b.at)>span+34)continue;
+  strip(0,b.len,(d,side)=>{
+   const {mid,width}=passage(b,d),t=mid+side*width;
+   return [branchX(b,d,t),entrance.z-t];
+  });
+ }
+ for(const r of chambers(body)){
+  if(Math.abs(r.at-station)>span+42)continue;
+  const {rows}=link(body,r);
+  strip(0,rows.length-1,(i,side)=>{
+   const p=rows[i];return [p.x+side*p.dx*p.w,p.z+side*p.dz*p.w];
+  });
+  c.beginPath();
+  for(let i=0;i<96;i++){const p=rim(r,i);c.lineTo(p.x,p.z)}
+  c.fill();
+  c.fillStyle='#ffcf65';c.fillRect(r.x-2.65,r.z-2,5.3,4);c.fillStyle='#81949f';
+ }
+ c.fillStyle='#15202b';
+ for(const [mid,,,,offset,half] of spines)if(Math.abs(station-mid)<span+half)
+  strip(mid-half,mid+half,(t,side)=>[center(t)+offset+side*pillar(t),entrance.z-t]);
+ c.restore();
+}
 export class MapRaster{
  constructor(canvas,doc,square=false){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.square=square;this.cache=doc.createElement('canvas');this.cache.width=this.cache.height=256;this.bg=this.cache.getContext('2d');this.frames=0;this.terrainPaints=0;this.hits=[]}
- draw(body,economy,origin,range,player,heading){const c=this.ctx,b=this.bg,rasterRange=Math.max(1,Math.round(range*2)/2),step=8*rasterRange/114,gx=Math.round(origin.x/step),gz=Math.round(origin.z/step),key=body.id+':'+!!terrain.field+':'+rasterRange+':'+gx+':'+gz;
- if(key!==this.key){this.key=key;this.center={x:gx*step,z:gz*step};this.rasterRange=rasterRange;this.terrainPaints++;for(let z=0;z<32;z++)for(let x=0;x<32;x++){const wx=this.center.x+(x*8-128)*rasterRange/114,wz=this.center.z+(z*8-128)*rasterRange/114;b.fillStyle=body.name==='Earth'?earthBiome(wx,wz).color:surfacePalette(body).ground;if(terrain.field?.wet&&height(wx,wz,terrain.field)<SEA)b.fillStyle=terrain.field.methane?'#376c71':'#3495db';b.fillRect(x*8,z*8,8,8);if(body.volcanic){const hot=minimapLava(wx,wz,body.volcanic,8*rasterRange/114);if(hot>.03){b.fillStyle=new T.Color(surfacePalette(body).ground).lerp(new T.Color('#ff5b12'),Math.min(1,hot*2)).getStyle();b.fillRect(x*8,z*8,8,8);}}if(!body.volcanic&&((gx+x)*7+(gz+z)*11)%5===0){b.fillStyle='#122d2418';b.fillRect(x*8+2,z*8+2,3,3)}}}
+ draw(body,economy,origin,range,player,heading,cave=false){const c=this.ctx,b=this.bg,rasterRange=Math.max(1,Math.round(range*2)/2),step=8*rasterRange/114,gx=Math.round(origin.x/step),gz=Math.round(origin.z/step),key=body.id+':'+cave+':'+!!terrain.field+':'+rasterRange+':'+gx+':'+gz;
+ if(key!==this.key){this.key=key;this.center={x:gx*step,z:gz*step};this.rasterRange=rasterRange;this.terrainPaints++;if(cave)paintCave(b,body,this.center,rasterRange);else for(let z=0;z<32;z++)for(let x=0;x<32;x++){const wx=this.center.x+(x*8-128)*rasterRange/114,wz=this.center.z+(z*8-128)*rasterRange/114;b.fillStyle=body.name==='Earth'?earthBiome(wx,wz).color:surfacePalette(body).ground;if(terrain.field?.wet&&height(wx,wz,terrain.field)<SEA)b.fillStyle=terrain.field.methane?'#376c71':'#3495db';b.fillRect(x*8,z*8,8,8);if(body.volcanic){const hot=minimapLava(wx,wz,body.volcanic,8*rasterRange/114);if(hot>.03){b.fillStyle=new T.Color(surfacePalette(body).ground).lerp(new T.Color('#ff5b12'),Math.min(1,hot*2)).getStyle();b.fillRect(x*8,z*8,8,8);}}if(!body.volcanic&&((gx+x)*7+(gz+z)*11)%5===0){b.fillStyle='#122d2418';b.fillRect(x*8+2,z*8+2,3,3)}}}
+ if(!cave){
  const geometryX=Math.round(origin.x/512)*512,geometryZ=Math.round(origin.z/512)*512,geometryRange=Math.ceil(range/256)*256+512,geometryKey=[body.id,geometryX,geometryZ,geometryRange,economy?.placementRevision||0,economy?.placements?.length||0,economy?.villages?.size||0,economy?.residentVillages?.size||0,economy?.removedVillageBlocks?.size||0].join(':');if(geometryKey!==this.geometryKey){this.geometryKey=geometryKey;this.structures=mapStructures(body,economy,{x:geometryX,z:geometryZ},geometryRange);this.structureBuilds=(this.structureBuilds||0)+1}
+ }
  this.frames++;this.hits=[];c.setTransform(this.canvas.width/256,0,0,this.canvas.height/256,0,0);c.clearRect(0,0,256,256);c.save();c.beginPath();if(this.square)c.rect(14,14,228,228);else c.arc(128,128,114,0,7);c.clip();const zoom=this.rasterRange/range,dx=128+(this.center.x-origin.x)*114/range-128*zoom,dz=128+(this.center.z-origin.z)*114/range-128*zoom;c.drawImage(this.cache,dx,dz,256*zoom,256*zoom);
+ if(!cave){
  this.drawStructures(body,origin,range);
  const markers=minimapMarkers(body,economy,origin),paint=marker=>{const point=this.square?squareMapPoint(marker.x,marker.z,origin,range):mapPoint(marker.x,marker.z,origin,range,114);if(marker.kind!=='launch'){if(this.square?point.outside:point.edge)return;if(this.square){point.x=point.rawX;point.y=point.rawY}}icon(c,marker.kind,point.x,point.y,marker.kind==='launch'?18:15);this.hits.push({...marker,screenX:point.x,screenY:point.y});if(point.edge&&marker.kind==='launch'){c.save();c.translate(point.x,point.y);c.rotate(point.angle);c.fillStyle='#9fe9ff';c.beginPath();c.moveTo(11,0);c.lineTo(4,-5);c.lineTo(4,5);c.closePath();c.fill();c.restore()}};
  markers.filter(m=>m.kind==='biome').forEach(paint);markers.filter(m=>m.kind!=='biome'&&m.kind!=='launch').forEach(paint);markers.filter(m=>m.kind==='launch').forEach(paint);
- const position=this.square?squareMapPoint(player.x,player.z,origin,range):{x:128,y:128},forward=new T.Vector3(0,0,-1).applyQuaternion(heading),angle=Math.atan2(forward.x,-forward.z);c.save();c.translate(position.x,position.y);c.rotate(angle);c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.fillStyle='#42c7ff';c.strokeStyle='#f2fdff';c.lineWidth=2.5;c.fill();c.stroke();c.restore();c.restore();c.beginPath();if(this.square)c.rect(12,12,232,232);else c.arc(128,128,116,0,7);c.strokeStyle='#68cdff';c.lineWidth=4;c.stroke()}
+ }
+ const position=this.square?squareMapPoint(player.x,player.z,origin,range):{x:128,y:128},forward=new T.Vector3(0,0,-1).applyQuaternion(heading),angle=Math.atan2(forward.x,-forward.z);c.save();c.translate(position.x,position.y);c.rotate(angle);c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.fillStyle='#42c7ff';c.strokeStyle='#f2fdff';c.lineWidth=2.5;c.fill();c.stroke();c.restore();
+ if(cave&&!this.square){
+  c.font='bold 22px "Fredoka One", sans-serif';c.textAlign='center';
+  c.strokeStyle='#15202b';c.lineWidth=5;c.strokeText('Cave',128,210);
+  c.fillStyle='#fff';c.fillText('Cave',128,210);
+ }
+ c.restore();c.beginPath();if(this.square)c.rect(12,12,232,232);else c.arc(128,128,116,0,7);c.strokeStyle='#68cdff';c.lineWidth=4;c.stroke()}
  drawStructures(body,origin,range){const c=this.ctx,scale=114/range;c.save();c.translate(128,128);c.scale(scale,scale);c.translate(-origin.x,-origin.z);c.strokeStyle='#777a70';c.lineWidth=3;c.lineJoin='round';for(const route of roadRoutes(body)){c.beginPath();route.forEach((p,i)=>i?c.lineTo(p.x,p.z):c.moveTo(p.x,p.z));c.stroke()}const roof=(x,z,hx,hz,color)=>{c.fillStyle=color;c.fillRect(x-hx,z-hz,hx*2,hz*2);c.strokeStyle='#243544';c.lineWidth=.6/scale;c.strokeRect(x-hx,z-hz,hx*2,hz*2)};c.fillStyle='#9aabb5';c.beginPath();c.arc(0,0,8,0,Math.PI*2);c.fill();if(terrain.field){
   if(terrain.field.earth){
    for(const [x,z,w,d] of [[-14,-42,8.5,7],[-28,-38,4,6],[0,-45,4.5,4],[26,-37,11,5.5],[-42,-16,2,2],[-47,-40,4,3.5],[-28,-9,4,3.5],[33,14,4,3.5]])roof(x,z,w,d,'#4572c4')
@@ -69,14 +122,27 @@ export class SurfaceMinimap{
  doc.getElementById('minimapZoomIn').onclick=()=>this.zoomMenu(1/1.25);doc.getElementById('minimapZoomOut').onclick=()=>this.zoomMenu(1.25);doc.getElementById('minimapFollow').onclick=()=>this.setFollow(!this.menuFollow);doc.getElementById('planetMapClose').onclick=()=>this.closeMenu();menu.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();this.closeMenu()}};this.bindPan();this.update(0)}
  position(){return this.crew.onFoot?this.crew.pos:this.surface.pos}
  toggleMenu(){if(!menuVisible(this.menu))this.showMenu();else this.closeMenu()}
- showMenu(tips=false){if(!this.surface.active||!this.surface.body?.solid)return;if(this.menu.hidden){const p=this.position();this.menuOrigin={x:p.x,z:p.z};this.menuBody=this.surface.body.id;this.menu.scrollTop=0;if(!tips)this.doc.getElementById('minimapTips').removeAttribute('open');this.doc.getElementById('minimapSelection').textContent='Tap a place to see its name.'}showMenu(this.menu);this.openButton.setAttribute('aria-expanded','true');this.helpButton.setAttribute('aria-expanded','true');if(tips)this.doc.getElementById('minimapTips').setAttribute('open','');this.infoClock=1;this.forceLayout=true;this.update(0);if(tips)this.doc.getElementById('minimapTips').scrollIntoView?.({block:'nearest'})}
+ showMenu(tips=false){if(!this.surface.active||!this.surface.body?.solid)return;if(this.menu.hidden){const p=this.position();this.menuOrigin={x:p.x,z:p.z};this.menuBody=this.surface.body.id;this.menu.scrollTop=0;if(!tips)this.doc.getElementById('minimapTips').removeAttribute('open');this.doc.getElementById('minimapSelection').textContent=this.mapCave?'Cave · Gold squares mark elevators.':'Tap a place to see its name.'}showMenu(this.menu);this.openButton.setAttribute('aria-expanded','true');this.helpButton.setAttribute('aria-expanded','true');if(tips)this.doc.getElementById('minimapTips').setAttribute('open','');this.infoClock=1;this.forceLayout=true;this.update(0);if(tips)this.doc.getElementById('minimapTips').scrollIntoView?.({block:'nearest'})}
  closeMenu(){if(this.menu)hideMenu(this.menu);if(this.panDrag&&this.menuCanvas?.hasPointerCapture?.(this.panDrag.id))this.menuCanvas.releasePointerCapture?.(this.panDrag.id);this.panDrag=null;this.openButton?.setAttribute('aria-expanded','false');this.helpButton?.setAttribute('aria-expanded','false')}
  setFollow(value){this.menuFollow=!!value;this.doc.getElementById('minimapFollow').setAttribute('aria-pressed',String(this.menuFollow));if(this.menuFollow){const p=this.position();this.menuOrigin={x:p.x,z:p.z}}this.drawMenu()}
  zoomMenu(factor){if(this.panDrag&&this.menuCanvas.hasPointerCapture?.(this.panDrag.id))this.menuCanvas.releasePointerCapture?.(this.panDrag.id);this.panDrag=null;this.menuZoomTarget=T.MathUtils.clamp(this.menuZoomTarget*factor,MAP_ZOOM_MIN,MAP_ZOOM_MAX);this.doc.getElementById('minimapZoomIn').disabled=this.menuZoomTarget<=MAP_ZOOM_MIN;this.doc.getElementById('minimapZoomOut').disabled=this.menuZoomTarget>=MAP_ZOOM_MAX;this.drawMenu()}
  bindPan(){const canvas=this.menuCanvas;canvas.style.touchAction='none';canvas.onpointerdown=e=>{if(e.button>0||this.panDrag)return;e.preventDefault();e.stopPropagation();const rect=canvas.getBoundingClientRect();this.panDrag={id:e.pointerId,x:e.clientX,y:e.clientY,origin:{...this.menuOrigin},width:rect.width,height:rect.height,range:this.menuRange,moved:0};canvas.setPointerCapture?.(e.pointerId)};canvas.onpointermove=e=>{const drag=this.panDrag;if(!drag||drag.id!==e.pointerId)return;e.preventDefault();e.stopPropagation();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.hypot(dx,dy));if(drag.moved>3&&this.menuFollow)this.setFollow(false);this.menuOrigin=panMapOrigin(drag.origin,dx,dy,drag.width,drag.height,drag.range);this.drawMenu()};const release=e=>{const drag=this.panDrag;if(!drag||drag.id!==e.pointerId)return;if(e.type!=='pointercancel'&&drag.moved<5){const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*256,y=(e.clientY-rect.top)/rect.height*256,hit=this.menuView.hits.find(m=>Math.hypot(m.screenX-x,m.screenY-y)<15);if(hit){const p=this.position();this.doc.getElementById('minimapSelection').textContent=hit.name+' · '+Math.round(Math.hypot(hit.x-p.x,hit.z-p.z))+' m'}}this.panDrag=null;if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture?.(e.pointerId)};canvas.onpointerup=canvas.onpointercancel=release;canvas.onlostpointercapture=()=>{this.panDrag=null}}
- update(dt){const s=this.surface,active=s.active&&s.body?.solid;this.button.disabled=!active;this.button.hidden=!active;const visible=!!(active&&this.shown);if(this.hudVisible!==visible){this.hudVisible=visible;if(visible)showMenu(this.panel,'x');else hideMenu(this.panel,'x')}if(!active||!this.shown){this.closeMenu();return}const p=this.position();if(this.menuBody!==s.body.id&&!this.menu.hidden){this.menuOrigin={x:p.x,z:p.z};this.menuBody=s.body.id}if(this.hudBody!==s.body.id){this.hudBody=s.body.id;this.lastHudPosition={x:p.x,y:p.y,z:p.z};this.hudMotion=0;this.range=undefined}if(dt>0){const previous=this.lastHudPosition;this.hudMotion=Math.hypot(p.x-previous.x,p.y-previous.y,p.z-previous.z)/dt;this.lastHudPosition={x:p.x,y:p.y,z:p.z}}const target=hudRangeTarget(s,this.crew,this.hudMotion);this.range=this.range===undefined?target:this.range+(target-this.range)*(1-Math.exp(-Math.max(0,dt)*2.5));this.menuRange+=(this.menuZoomTarget-this.menuRange)*(1-Math.exp(-Math.max(0,dt)*12));if(this.menuFollow&&!this.panDrag)this.menuOrigin={x:p.x,z:p.z};this.hudView.draw(s.body,this.economy,p,this.range,p,this.crew.onFoot?this.crew.quaternion():this.flight.q);if(!this.menu.hidden)this.drawMenu();
+ update(dt){const s=this.surface,active=s.active&&s.body?.solid;this.button.disabled=!active;this.button.hidden=!active;const visible=!!(active&&this.shown);if(this.hudVisible!==visible){this.hudVisible=visible;if(visible)showMenu(this.panel,'x');else hideMenu(this.panel,'x')}if(!active||!this.shown){this.closeMenu();return}const p=this.position();if(this.menuBody!==s.body.id&&!this.menu.hidden){this.menuOrigin={x:p.x,z:p.z};this.menuBody=s.body.id}if(this.hudBody!==s.body.id){this.hudBody=s.body.id;this.lastHudPosition={x:p.x,y:p.y,z:p.z};this.hudMotion=0;this.range=undefined}if(dt>0){const previous=this.lastHudPosition;this.hudMotion=Math.hypot(p.x-previous.x,p.y-previous.y,p.z-previous.z)/dt;this.lastHudPosition={x:p.x,y:p.y,z:p.z}}const target=hudRangeTarget(s,this.crew,this.hudMotion);this.range=this.range===undefined?target:this.range+(target-this.range)*(1-Math.exp(-Math.max(0,dt)*2.5));this.menuRange+=(this.menuZoomTarget-this.menuRange)*(1-Math.exp(-Math.max(0,dt)*12));if(this.menuFollow&&!this.panDrag)this.menuOrigin={x:p.x,z:p.z};
+ const cave=caveMapActive(this.crew);
+ this.paintClock=(this.paintClock||0)+dt;
+ if(!dt||this.paintClock>=1/20||this.mapCave!==cave||this.paintBody!==s.body){
+  this.paintClock=0;this.paintBody=s.body;
+  if(this.mapCave!==cave){
+   this.mapCave=cave;this.infoClock=1;
+   this.doc.getElementById('planetMapTitle').textContent=cave?'Cave Map':'Planet Map';
+   if(!this.menu.hidden)this.menuOrigin={x:p.x,z:p.z};
+   this.doc.getElementById('minimapSelection').textContent=cave?'Cave · Gold squares mark elevators.':'Tap a place to see its name.';
+  }
+  this.hudView.draw(s.body,this.economy,p,cave?48:this.range,p,this.crew.onFoot?this.crew.quaternion():this.flight.q,cave);
+  if(!this.menu.hidden)this.drawMenu();
+ }
  this.infoClock+=dt;this.layoutClock+=dt;const setting=this.doc.getElementById('minimapMenuSize'),layoutKey=[globalThis.innerWidth,globalThis.innerHeight,setting?.value,this.doc.getElementById('shipRightSize')?.value,this.doc.getElementById('jumpSize')?.value,s.phase,this.crew.onFoot].join(':');if(this.forceLayout||layoutKey!==this.layoutKey||this.layoutClock>.15){this.layoutKey=layoutKey;this.layout();this.layoutClock=0;this.forceLayout=false}if(this.infoClock>=.1){this.infoClock=0;this.updateInfo(p)}}
- updateInfo(p){const s=this.surface,$=id=>this.doc.getElementById(id);$('minimapBody').textContent=s.body.name;if(this.previewBody!==s.body.id){this.previewBody=s.body.id;$('minimapPreview').src=s.body.texture?'textures/'+s.body.texture:'images/game-icon.webp'}$('minimapType').textContent=s.body.fictional?'Simulated Planet':s.body.type==='MOON'?'Moon':'Planet';$('minimapXYZ').textContent='X: '+Math.round(p.x)+'  Y: '+Math.round(p.y)+'  Z: '+Math.round(p.z);$('minimapAltitude').textContent='Altitude: '+Math.round(this.crew.onFoot?Math.max(0,p.y-this.crew.ground()):s.altitude)+' m';$('minimapBiome').textContent='Biome: '+(s.body.name==='Earth'?earthBiome(p.x,p.z).name:'Offworld');$('minimapStation').textContent='Center Station: '+Math.round(Math.hypot(p.x,p.z))+' m'}
- drawMenu(){if(this.menu.hidden||!this.surface.body?.solid)return;this.doc.getElementById('minimapMapScale').textContent=Math.round(this.menuRange*2)+' × '+Math.round(this.menuRange*2)+' m';this.menuView.draw(this.surface.body,this.economy,this.menuOrigin,this.menuRange,this.position(),this.crew.onFoot?this.crew.quaternion():this.flight.q)}
+ updateInfo(p){const s=this.surface,$=id=>this.doc.getElementById(id);$('minimapBody').textContent=s.body.name;if(this.previewBody!==s.body.id){this.previewBody=s.body.id;$('minimapPreview').src=s.body.texture?'textures/'+s.body.texture:'images/game-icon.webp'}$('minimapType').textContent=s.body.fictional?'Simulated Planet':s.body.type==='MOON'?'Moon':'Planet';$('minimapXYZ').textContent='X: '+Math.round(p.x)+'  Y: '+Math.round(p.y)+'  Z: '+Math.round(p.z);$('minimapAltitude').textContent='Altitude: '+Math.round(signedAltitude(s,this.crew))+' m';$('minimapBiome').textContent='Biome: '+(this.mapCave?'Cave':s.body.name==='Earth'?earthBiome(p.x,p.z).name:'Offworld');$('minimapStation').textContent=this.mapCave?'Cave · Elevator marked in gold':'Center Station: '+Math.round(Math.hypot(p.x,p.z))+' m'}
+ drawMenu(){if(this.menu.hidden||!this.surface.body?.solid)return;this.doc.getElementById('minimapMapScale').textContent=Math.round(this.menuRange*2)+' × '+Math.round(this.menuRange*2)+' m';this.menuView.draw(this.surface.body,this.economy,this.menuOrigin,this.menuRange,this.position(),this.crew.onFoot?this.crew.quaternion():this.flight.q,caveMapActive(this.crew))}
  layout(){const read=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}},visible=id=>{const node=this.doc.getElementById(id);return node&&!node.hidden&&!node.closest('[hidden]')?node:null},nav=this.doc.querySelector('#gameTop nav')?.getBoundingClientRect(),obstacles=['guestIndicator','guestPrompt','guestBanner','guestReminder','guestNudge'].map(visible).filter(Boolean).map(read);for(const id of ['flightRight','surfacePanel','walkJump','walkTouch']){const node=visible(id);if(node)obstacles.push({...read(node),reserved:true})}const setting=this.doc.getElementById('minimapMenuSize'),scale=(Number(setting?.value)||80)/100,vw=globalThis.innerWidth||1280,vh=globalThis.innerHeight||720,placement=minimapPlacement(nav,obstacles,{width:vw,height:vh},scale);this.panel.style.top=placement.top+'px';this.panel.style.right=placement.right+'px';this.panel.style.setProperty('--minimap-effective-scale',String(placement.scale));const menuScale=Math.min(scale,(vw-24)/Math.min(360,vw-24));this.menu.style.setProperty('--map-window-scale',String(menuScale));this.menu.style.maxHeight=Math.floor((vh-24)/menuScale)+'px'}
 }

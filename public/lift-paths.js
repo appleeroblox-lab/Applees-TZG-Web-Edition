@@ -56,7 +56,9 @@ export const bank=t=>center(t)-width(t);
 function junction(body,d){
  let at=20;
  while(at<length-6&&-floorAt(at,body)<d)at++;
- for(const b of branches)if(Math.abs(at-b.at)<20)at=b.at+(at<b.at?-24:24);
+ // The west landing needs a clear approach. An east branch only needs
+ // distinct portal rings, so the connection can stay at the requested depth.
+ for(const b of branches)if(Math.abs(at-b.at)<(b.side<0?20:8))at=b.at+(at<b.at?-24:24);
  return at;
 }
 export function mainFloor(body,x,y,z){

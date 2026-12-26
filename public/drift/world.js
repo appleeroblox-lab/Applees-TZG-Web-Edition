@@ -270,8 +270,9 @@ export class DriftWorld {
     const previous = this.chunks.get(key)
     g.userData.job = job
     g.userData.data = data
-    this.decorate(g)
+    // Retire the old collision set before registering this LOD.
     this.drop(key)
+    this.decorate(g)
     this.chunks.set(key, g)
     this.root.add(g)
     const distant = Math.hypot(x - this.centerX, z - this.centerZ) > 1

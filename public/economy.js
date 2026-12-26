@@ -1,5 +1,4 @@
-import {chambers,ground as chamberGround,radius as chamberRadius} from './lift-paths.js';
-import {X as liftX,Z as liftZ} from './lift-motion.js';
+import {chambers,link,section,ground as chamberGround,radius as chamberRadius} from './lift-paths.js';
 import {deposits,geology,allowed,layers} from './cave-layout.js';
 
 import {treeFromId,TREE_HP,TREE_REACH} from './tree-data.js?v=170';
@@ -47,13 +46,27 @@ function miningNodes(body){
   const tier=layers.find(l=>r.d<=l.end)??layers.at(-1);
   for(let i=0;i<9;i++){
    const a=r.phase+i*2.4,distance=chamberRadius(r,a)*(.43+(i%4)*.145);
-   const u=Math.cos(a)*distance,v=Math.sin(a)*distance,x=liftX+u,z=liftZ+v;
+   const u=i===0?-2.9:i===1?2.9:Math.cos(a)*distance,v=i<2?6.6:Math.sin(a)*distance,x=r.x-u,z=r.z+v;
    const zone=geology(body,x,z),rarity=tier.rarities[i%tier.rarities.length];
    const pool=MINERALS.filter(m=>m.rarity===rarity&&allowed(m.id,zone));
    const gem=rarity==='EPIC'&&i===1?pool.find(m=>m.id===(r.d%100?'diamond':'emerald')):null;
-   const m=gem??pool[(seed+r.d+i*7)%pool.length],size=.49+(i%3)*.08;
+   const m=gem??pool[(seed+r.d+i*7)%pool.length],size=i<2?.78:.49+(i%3)*.08;
    nodes.push({...m,id:body.id+'@'+nodes.length,body:body.id,type:m.id,zone,level:r.d,
     pos:V(x,chamberGround(r,u,v)+size*.48,z),radius:size,maxHp:m.hp});
+  }
+ }
+ // Append passage deposits last to retain all existing chamber save IDs.
+ for(const r of chambers(body)){
+  const rows=link(body,r).rows;
+  const tier=layers.find(l=>r.d<=l.end)??layers.at(-1);
+  for(let i=0;i<3;i++){
+   const row=rows[Math.round((rows.length-1)*(.2+.3*i))];
+   const {x,y,z}=section(body,r,row,i===1?1:5);
+   const zone=geology(body,x,z),rarity=tier.rarities[(i+1)%tier.rarities.length];
+   const pool=MINERALS.filter(m=>m.rarity===rarity&&allowed(m.id,zone));
+   const m=pool[(seed+r.d+i*5)%pool.length],size=.66+i*.06;
+   nodes.push({...m,id:body.id+'@'+nodes.length,body:body.id,type:m.id,zone,level:r.d,passage:true,
+    pos:V(x,y+size*.48,z),radius:size,maxHp:m.hp});
   }
  }
  return nodes;

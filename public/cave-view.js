@@ -348,7 +348,7 @@ export class CaveView{
   this.station=inside?distanceAt(crew.pos.z):0;
   const inShaft=inside&&crew.lift?.underground();
   const level=inside&&chamberAt(body,crew.pos.y);
-  const room=inShaft&&crew.pos.x> -115&&crew.pos.z> -52&&level;
+  const room=level&&Math.hypot(crew.pos.x-level.x,crew.pos.z-level.z)<110&&level;
   const nearTunnel=level&&Math.hypot(crew.pos.x-bank(level.at),this.station-level.at)<72;
   const visible=new Set();
   if(level&&(inShaft||nearTunnel)){

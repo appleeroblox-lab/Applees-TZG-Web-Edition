@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as T from '../public/vendor/three.module.js';
 import {Crew} from '../public/crew.js';
+import {createProtoBodies} from '../public/proto-data.js';
 import {earth,bodies} from '../public/catalog.js';
 import {SurfaceCollisions} from '../public/surface-collision.js';
 import {MiningLift} from '../public/mining-lift.js';
@@ -22,6 +23,24 @@ function fixture(body,x=X){
  c.lift=lift;lift.update(0,null,false);
  return {c,lift};
 }
+const worlds=[...bodies,...createProtoBodies(bodies)].filter(b=>b.solid&&b.landable!==false);
+const catalog=new Economy(worlds);
+let stops=0;
+for(const body of worlds){
+ const limit=depthLimit(body);
+ assert.equal(limits['body:'+body.id],limit);
+ const nodes=catalog.nodes(body);
+ assert.equal(chambers(body).length,limit/50);
+ for(const r of chambers(body)){
+  const route=link(body,r).rows;
+  const distance=5.6+Math.hypot(2.6,r.span-3)+route.at(-1).s;
+  assert(Math.abs(distance-(limit===200?25:50))<1);
+  assert.equal(nodes.filter(n=>n.level===r.d&&n.passage).length,3);
+  assert(Math.abs(route.at(-1).z-(16-r.at))<1e-6);
+  stops++;
+ }
+}
+console.log('PASS',worlds.length,'landable bodies,',stops,'stops');
 for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
  const {c,lift}=fixture(body);
  assert.equal(limits['body:'+body.id],depthLimit(body));
@@ -46,7 +65,7 @@ for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
  }
  const view=new CaveView(lift.scene),economy=new Economy(bodies);
  for(const r of chambers(body)){
-  ride(r.d);walk('z',Z+8);walk('x',X-8);
+  ride(r.d);const {x:X,z:Z}=r;walk('z',Z+2.6);walk('x',X+3);
   assert.equal(c.inCave,true);
   assert.equal(c.ground(),chamberFloor(body,c.pos.x,c.pos.y,c.pos.z));
   view.update(body,c);assert.equal(view.rooms.get(r.d).visible,true);
@@ -55,9 +74,19 @@ for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
   const ray=new T.Raycaster(new T.Vector3(X,2-r.d,Z+3),new T.Vector3(0,0,1),0,40);
   const wall=ray.intersectObject(mesh)[0];
   assert(wall&&wall.distance>10,'landing opens directly into a chamber');
-  assert.equal(economy.nodes(body).filter(n=>n.level===r.d).length,9);
-  walk('z',Z);
+  const ore=economy.nodes(body).filter(n=>n.level===r.d);
+  assert.equal(ore.length,12);
+  assert.equal(ore.filter(n=>n.passage).length,3);
+  assert(ore.filter(n=>n.pos.distanceTo(c.pos.clone().set(X,1-r.d,Z+3))<5).length>=2);
+  for(const n of ore.filter(n=>n.passage)){
+   const row=link(body,r).rows.reduce((a,b)=>Math.abs(a.x-n.pos.x)<Math.abs(b.x-n.pos.x)?a:b);
+   economy.tick(.5);
+   assert(economy.hit(n.id,body,new T.Vector3(row.x,row.y+1.6,row.z),true).ok);
+  }
   const route=link(body,r).rows;
+  const distance=5.6+Math.hypot(2.6,r.span-3)+route.at(-1).s;
+  console.log(body.id,r.d,distance.toFixed(1));
+  assert(Math.abs(distance-(r.airless?25:50))<1);
   const waypoints=[...route,{x:bank(r.at)+2,z:16-r.at},{x:center(r.at),z:16-r.at}];
   function follow({x,z}){
    for(let n=0;n<350;n++){
@@ -72,8 +101,8 @@ for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
   waypoints.forEach(follow);
   assert(Math.abs(c.pos.y-floorAt(r.at,body))<.02);
   waypoints.reverse().forEach(follow);
-  follow({x:X-8,z:Z});
-  walk('z',Z+8);walk('x',X);walk('z',Z);
+  follow({x:X+3,z:Z+2.6});
+  walk('z',Z+3);walk('x',X);walk('z',Z);
  }
  ride(0);assert(!c.inCave);walk('z',Z+3);
  lift.solo.clear();lift.trip={...idle(),to:50};lift.update(0,null,false);
@@ -108,8 +137,8 @@ const trip=room.lifts[group];assert.equal(trip.to,300);assert.equal(trip.riders.
 for(now=time+20;now<trip.end;now+=20){
  for(const r of riders){
   r.tick();assert.equal(r.c.pos.y,-position(trip,now));
-  assert(!r.lift.prompt);assert(Math.abs(r.c.pos.x-X)<=1.36);
-  if(now>time+500)assert(r.c.pos.x>X+1.2,'can walk on deck');
+  assert(!r.lift.prompt);assert(Math.abs(r.c.pos.x-r.lift.origin().x)<=1.36);
+  if(now>time+500)assert(r.c.pos.x>r.lift.origin().x+1.2,'can walk on deck');
  }
  if(now===time+5000){join(2);assert.deepEqual(server.stateFor('c').lift,trip)}
 }

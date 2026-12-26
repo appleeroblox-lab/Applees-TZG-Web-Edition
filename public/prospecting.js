@@ -20,9 +20,21 @@ export class Prospecting{
  for(const mesh of this.meshes){
   const n=mesh.userData.node
   if(this.economy.depleted&&this.economy.damage)n.hp=this.economy.depleted.has(n.id)?0:this.economy.damage.get(n.id)??n.maxHp
-  mesh.visible=!!this.crew.inCave&&n.hp>0&&(n.level?chamber&&Math.abs(n.level+eye.y)<18:!chamber)&&eye.distanceToSquared(n.pos)<63*63
+  mesh.visible=!!this.crew.inCave&&n.hp>0&&(n.level?Math.abs(n.level+eye.y)<18:!chamber||Math.abs(n.pos.y-eye.y)<10)&&eye.distanceToSquared(n.pos)<63*63
   const art=mesh.children[0]
-  if(mesh.visible)showResource(art,n.type)
+  if(mesh.visible){
+   showResource(art,n.type)
+   // Underground there is no environment map for polished metal to reflect.
+   const model=art.children[0]
+   if(model&&!model.userData.caveFinish){
+    for(const part of model.children){
+     const mat=part.material
+     mat.metalness=Math.min(mat.metalness,.48)
+     if(mat.emissive.getHex()===0){mat.emissive.set(0xffffff);mat.emissiveIntensity=.16}
+    }
+    model.userData.caveFinish=true
+   }
+  }
   else releaseResource(art)
   if(!mesh.visible||!this.crew.onFoot)continue
   const distance=eye.distanceTo(n.pos)

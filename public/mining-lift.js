@@ -1,5 +1,5 @@
 import {depthLimit} from './cave-layout.js';
-import {chamberFloor,routeFloor,mainFloor} from './lift-paths.js';
+import {chamberFloor,routeFloor,mainFloor,shaft,chamberAt} from './lift-paths.js';
 import {X,Z,stages,idle,depart,position,aboard,landing} from './lift-motion.js';
 import {loadLift,assemble} from './lift-model.js';
 import {liftUI,liftAudio} from './lift-ui.js';
@@ -11,12 +11,16 @@ export class MiningLift{
   this.sound=liftAudio(sfx);
   this.solo=new Map();this.clock=0;this.depth=0;this.trip=idle();
  }
+ origin(){
+  return this.riding?shaft(this.body,this.depth):this.body&&this.crew.inCave&&chamberAt(this.body,this.crew.pos.y)||{x:X,z:Z};
+ }
  seat(id,pose){
    if(!this.moving)return;
    const r=this.trip.riders.find(r=>r.id===id);
    if(r){
-    const x=pose?.x??r.x,z=pose?.z??r.z;
-    return {x:Math.max(X-1.36,Math.min(X+1.36,x)),z:Math.max(Z-1.28,Math.min(Z+1.35,z)),y:-this.depth};
+    const o=shaft(this.body,this.depth);
+    const x=pose?pose.x-o.x+X:r.x,z=pose?pose.z-o.z+Z:r.z;
+    return {x:o.x-X+Math.max(X-1.36,Math.min(X+1.36,x)),z:o.z-Z+Math.max(Z-1.28,Math.min(Z+1.35,z)),y:-this.depth};
    }
  }
  underground(){
@@ -25,24 +29,27 @@ export class MiningLift{
  }
  floor(x,z){
   if(!this.body||this.body!==this.crew.surface.body)return;
-  if(aboard(x,z)&&this.view&&(this.riding||!this.moving&&Math.abs(this.crew.pos.y+this.depth)<3))return -this.depth;
+  const o=this.origin();
+  if(aboard(x-o.x+X,z-o.z+Z)&&this.view&&(this.riding||!this.moving&&Math.abs(this.crew.pos.y+this.depth)<3))return -this.depth;
   if(this.crew.inCave)return chamberFloor(this.body,x,this.crew.pos.y,z)??routeFloor(this.body,x,this.crew.pos.y,z);
  }
  blocked(x,z){
   if(!this.body||this.body!==this.crew.surface.body)return;
   const {pos:p,inCave}=this.crew;
+  const o=this.origin(),wx=x,wz=z;x+=X-o.x;z+=Z-o.z;
   if(this.riding)return Math.abs(x-X)>1.36||z<Z-1.28||z>Z+1.35;
   if(Math.abs(x-X)<2.77&&z>Z-2.23&&z<Z+2){
    if(!this.view||this.moving||!aboard(x,z)||Math.abs(p.y+this.depth)>.65)return true;
-   return !(aboard(p.x,p.z)||p.z>=Z+2&&Math.abs(x-X)<1.32);
+   return !(aboard(p.x-o.x+X,p.z-o.z+Z)||p.z>=o.z+2&&Math.abs(x-X)<1.32);
   }
   if(inCave){
-   if(this.floor(x,z)!=null)return false;
-   if(this.underground()&&!mainFloor(this.body,x,p.y,z))return true;
+   if(this.floor(wx,wz)!=null)return false;
+   if(this.underground()&&!mainFloor(this.body,wx,p.y,wz))return true;
   }
  }
  camera(p){
-  if(aboard(p.x,p.z)&&Math.abs(p.y+this.depth)<4)return p.y+this.depth<.15||p.y+this.depth>2.9;
+  const o=this.origin();
+  if(aboard(p.x-o.x+X,p.z-o.z+Z)&&Math.abs(p.y+this.depth)<4)return p.y+this.depth<.15||p.y+this.depth>2.9;
   if(!this.body||!this.crew.inCave)return;
   const f=chamberFloor(this.body,p.x,p.y,p.z,.16);
   if(f!=null)return p.y-f<.15||p.y-f>7;
@@ -51,12 +58,13 @@ export class MiningLift{
   if(this.underground()&&!mainFloor(this.body,p.x,p.y,p.z))return true;
  }
  sample(){
-  this.net.send({type:'lift-foot',mode:'foot',room:this.net.room.id,group:this.group,pos:this.crew.pos.toArray()});
+  const o=this.origin(),p=this.crew.pos;
+  this.net.send({type:'lift-foot',mode:'foot',room:this.net.room.id,group:this.group,pos:[p.x-o.x+X,p.y,p.z-o.z+Z]});
   this.sent=performance.now();
  }
  request(to,call){
   if(this.moving||!this.levels.includes(to)||to===this.depth||!this.ready)return;
-  const {x,z}=this.crew.pos;
+  const o=this.origin(),x=this.crew.pos.x-o.x+X,z=this.crew.pos.z-o.z+Z;
   if(this.net){
    const {room}=this.net;if(!room)return;
    this.sample();
@@ -76,7 +84,8 @@ export class MiningLift{
   }
   if(!body){this.hide();return}
   const player=c.onFoot?p:s.pos;
-  const range=Math.hypot(player.x-X,player.z-Z);
+  const o=this.origin(),x=player.x-o.x+X,z=player.z-o.z+Z;
+  const range=Math.hypot(x-X,z-Z);
   if(!this.view&&range<155){
    if(this.template){
     this.view=assemble(this.template,this.limit);this.scene.add(this.view.root);
@@ -100,8 +109,13 @@ export class MiningLift{
   if(c.onFoot&&seat&&(this.riding||this.moving&&range<3&&Math.abs(p.y+this.trip.from)<2)){
    // Only vertical motion comes from the car. Retain each player's walking input.
    if(!this.riding){
-    const start=this.seat(seat.id,p);
+    const start=this.seat(seat.id);
     p.x=start.x;p.z=start.z;
+    c.previousPos.copy(p);
+   }
+   else{
+    const nextOrigin=shaft(body,this.depth);
+    p.x+=nextOrigin.x-o.x;p.z+=nextOrigin.z-o.z;
     c.previousPos.copy(p);
    }
    p.y=c.previousPos.y=-this.depth;c.velocityY=0;
@@ -111,11 +125,13 @@ export class MiningLift{
    this.riding=false;
    // A rider who entered after the server locked the doors stays at the
    // departure landing. Do not let gravity resolve against a different level.
-   if(c.onFoot&&this.moving&&!was&&aboard(p.x,p.z)&&Math.abs(p.y+this.trip.from)<2){
-    p.z=Z+2.06;c.previousPos.copy(p);
+   if(c.onFoot&&this.moving&&!was&&aboard(x,z)&&Math.abs(p.y+this.trip.from)<2){
+    p.z=o.z+2.06;c.previousPos.copy(p);
    }
   }
   if(this.view){
+   const center=this.origin();
+   this.view.root.position.set(center.x,-.35,center.z);
    this.view.root.visible=range<155;
    if(this.view.root.visible)this.view.move(this.depth,this.moving,player.y);
   }
@@ -123,9 +139,9 @@ export class MiningLift{
   const volume=Math.max(0,1-Math.hypot(range,p.y+this.depth)/12);
   this.sound(this.moving,volume,was&&!this.moving);
   if(this.ready&&net&&range<9&&performance.now()-this.sent>200)this.sample();
-  const inside=aboard(p.x,p.z)&&Math.abs(p.y+this.depth)<.35;
+  const inside=aboard(x,z)&&Math.abs(p.y+this.depth)<.35;
   const here=this.levels.find(d=>Math.abs(d+p.y)<.35);
-  this.panel(!this.moving&&!blocked&&(inside||here!=null&&landing(p.x,p.z))?
+  this.panel(!this.moving&&!blocked&&(inside||here!=null&&landing(x,z))?
    {inside,here,levels:this.levels,depth:this.depth,to:this.trip.to,moving:this.moving,ready:this.ready}:null);
  }
 }

@@ -1,5 +1,4 @@
 import * as T from './vendor/three.module.js';
-import {X,Z} from './lift-motion.js';
 import {ground,radius} from './lift-paths.js';
 
 // One continuous rock shell around the shaft. The inner ring follows the
@@ -28,7 +27,7 @@ export function cavern(r,material,stone){
     y=ground(r,rim*h,rim*k)+(j-12)/3*(3+1.65*Math.sqrt(1-((i-48)/3)**2));
    }
    const u=h*distance,v=k*distance;
-   p.push(X+u,y,Z+v);
+   p.push(r.x-u,y,r.z+v);
    if(start!==12)uv.push(u/4,v/4);
    else uv.push(a*r.span/4,(y+r.d)/4);
    const occlusion=1-.38*Math.exp(-Math.abs(j-12)*.88);
@@ -50,7 +49,7 @@ export function cavern(r,material,stone){
   for(let j=0;j<4;j++)for(let i=0;i<=7;i++){
    const t=i*2*Math.PI/7,s=w*[.015,.24,.67,1.47][j]*(1+.16*Math.sin(3*t+k));
    const y=tip+(r.height+4-tip)*[0,.17,.52,1][j];
-   p.push(X+u+s*Math.cos(t)+.13*j,y-r.d,Z+v+s*Math.sin(t));
+   p.push(r.x-u+s*Math.cos(t)+.13*j,y-r.d,r.z+v+s*Math.sin(t));
    uv.push(t*w*.21,y*.26);
    const light=.46+.12*j+.09*Math.cos(t*3);
    colors.push(light*stone.r,light*stone.g,light*stone.b);

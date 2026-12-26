@@ -8,7 +8,7 @@ export const GAS_SPEED_LIMIT=22;
 export function atmosphereSpeedCap(body,altitude,vertical=0){if(/GAS GIANT|ICE GIANT/.test(body?.type||''))return GAS_SPEED_LIMIT;if(!hasAtmosphere(body))return 450;if(body?.solid!==false&&altitude>=3500)return 100+400*smooth(3500,4000,altitude);if(altitude>=800)return 100;return vertical>0?450-350*smooth(600,800,altitude):450}
 export const PLANET_VIEW_RADIUS=120000;
 export function hasGlobeMode(body){return !!body?.solid&&body.landable!==false&&!/ASTEROID/.test(body.type||'')}
-export function globeHeight(body){return body?.name==='Earth'?2500:hasAtmosphere(body)?4000:2000}
+export function globeHeight(body){return 3000}
 export function globeExitHeight(body){return body?.name==='Earth'?4000:hasAtmosphere(body)?ATMOSPHERE_HEIGHT:4500}
 // Match the apparent planet size on both sides of the surface/space handoff.
 export function atmosphereBoundary(body){return hasGlobeMode(body)?body.r*(1+globeExitHeight(body)/PLANET_VIEW_RADIUS):body.r}

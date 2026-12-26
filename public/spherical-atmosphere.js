@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.js';
 import {hasAtmosphere,PLANET_VIEW_RADIUS} from './atmospheric-flight.js?v=168';
 const bindings=new WeakMap();
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-export function atmosphereFogRange(height,near=45,far=158){const cover=smooth(450,1500,height);return {near:near*(1-cover)+height*.12*cover,far:far*(1-cover)+Math.max(far,height*.72)*cover}}
+export function atmosphereFogRange(height,near=45,far=158){const cover=smooth(55,430,height);return {near:near*(1-cover)+height*.85*cover,far:far*(1-cover)+Math.max(far,height*(1.23+5.27*smooth(320,430,height)))*cover}}
 export function makeAirUniforms(){return {airCenter:{value:new T.Vector3(0,-PLANET_VIEW_RADIUS,0)},airRadius:{value:PLANET_VIEW_RADIUS},airMeters:{value:1},airColor:{value:new T.Color('#c4e7f6')},airWeather:{value:0},airSamples:{value:3},airEye:{value:new T.Vector3()},airSunDirection:{value:new T.Vector3(0,1,0)},airOverrideEye:{value:0}}}
 export function airColor(body,state){return state?.horizon||new T.Color(atmosphereProfile(body)?.air[1]||'#b8dcf2')}
 export function airDensity(height,weather=0){const h=Math.max(0,height);return (Math.exp(-h/950)*.00032+Math.exp(-h/65)*weather*.025)*(1-smooth(5700,6500,h))}

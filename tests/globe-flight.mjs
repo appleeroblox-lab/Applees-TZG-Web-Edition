@@ -13,7 +13,7 @@ const earth=bodies.find(b=>b.name==='Earth'),mars=bodies.find(b=>b.name==='Mars'
 for(const body of [earth,mars,...bodies.filter(b=>b.name==='Io'||/^TRAPPIST-1 [efg]$/.test(b.name)||b.solid&&b.fictional&&!(b.blackHoleHost&&b.type==='MOON'))]){assert(hasAtmosphere(body),body.name);assert.deepEqual(atmosphere(body),atmosphereProfile(body).air);assert(cloudPosition(body,0,5).distanceTo(cloudPosition(body,0,0))>50);}
 for(const name of ['Moon','Mercury','TRAPPIST-1 b','Fleck','Nixie','Scoria','Pale Echo','Second Hand'])assert(!hasAtmosphere(bodies.find(b=>b.name===name)));
 assert.notEqual(atmosphereProfile(mars).rim,atmosphereProfile(earth).rim);
-for(const h of [1500,2500,3900]){const fog=atmosphereFogRange(h);assert(fog.far<h-350,'terrain and lower clouds are completely behind the fog veil');assert(fog.near<fog.far);}
+for(const h of [1500,2500,3900]){const fog=atmosphereFogRange(h);assert(fog.far>h*3,'ground stays visible on a downward ray');assert(fog.near<fog.far);}
 for(const body of [earth,mars,bodies.find(b=>b.name==='Io')]){
  const f=new Flight(bodies),s=new SurfaceSession(f);s.enter(body,true);s.phase='flying';s.pos.y=s.floor+799;assert(canLandHere(s));s.pos.y=s.floor+800;assert(!canLandHere(s));s.pos.y=s.floor+4500;
  body.mesh=new T.Mesh(new T.SphereGeometry(body.r),new T.MeshStandardMaterial({map:new T.Texture()}));const original=body.mesh.quaternion.clone(),originalMat=body.mesh.material,view={session:s,scene:new T.Scene(),celestial:{group:new T.Group(),bodies},sun:new T.DirectionalLight()};view.scene.add(view.celestial.group);const tr=view.transition=new PlanetTransition(view),ship=new T.Group();view.scene.add(ship);

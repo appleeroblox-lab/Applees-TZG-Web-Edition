@@ -344,7 +344,7 @@ export class SurfaceStream{
    for(let k=0;k<index.length;k+=3){
     const a=index[k],b=index[k+1],c=index[k+2];
     const x=(p.getX(a)+p.getX(b)+p.getX(c))/3,z=(p.getZ(a)+p.getZ(b)+p.getZ(c))/3;
-    if(x<-36||x>-28||z<0||z>16)keep.push(a,b,c);
+    if((x<-36||x>-28||z<0||z>16)&&!(x>-44&&x<-40&&z>12&&z<16))keep.push(a,b,c);
    }
    geo.setIndex(keep);
   }

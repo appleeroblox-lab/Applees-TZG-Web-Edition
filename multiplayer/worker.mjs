@@ -1,3 +1,4 @@
+import {recordFoot,requestLift} from './lifts.mjs';
 import {advance,MAX_HP,reset,sample,zones} from './thermal.mjs';
 import {motionIssue} from '../public/singularity-motion.js';
 export const BACKEND_VERSION = 'multiplayer-v9';
@@ -178,7 +179,7 @@ export class MultiplayerLobby {
  stateFor(user){
   const l=this.lobby,room=l.rooms.find(r=>r.players.some(p=>p.id===user));
   const viewer=room?.players.find(p=>p.id===user);
-  return {type:'state',shipLossEnabled:true,poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(player=>{const {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping}=player;return {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping,durability:player.hp??MAX_HP,heat:!!player.heat,gas:!!player.gas,loss:visibleLoss(player,viewer)}})}:null};
+  return {type:'state',liftEnabled:true,lift:room?.lifts?.[viewer?.location],shipLossEnabled:true,poseRelay:true,self:user,now:Date.now(),rooms:l.rooms.map(r=>l.summary(r)),maxRooms:l.maximum,signalingEventsToday:this.signalingEventsToday,room:room?{...l.summary(room),hostId:room.host,epoch:room.epoch,created:room.created,players:room.players.filter(p=>p.connected).sort((a,b)=>a.joined-b.joined).map(player=>{const {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping}=player;return {id,name,username,avatar,verified,device,level,location,anchor,foreground,joined,ping:ping===999?null:ping,durability:player.hp??MAX_HP,heat:!!player.heat,gas:!!player.gas,loss:visibleLoss(player,viewer)}})}:null};
  }
  broadcast(){
   for(const ws of this.ctx.getWebSockets()){
@@ -276,6 +277,14 @@ export class MultiplayerLobby {
   if(!a||typeof message!=='string'||message.length>MAX_MESSAGE){ws.close(1008,'Invalid message');return}
   let m;try{m=JSON.parse(message)}catch{return}
   if(!m||typeof m!=='object')return;
+  if(m.type==='lift-foot'&&!a.solo){
+   const room=this.lobby.rooms.find(r=>r.id===m.room&&r.expires>now);
+   if(room&&message.length<260&&now-(a.footAt??0)>=75){
+    a.footAt=now;ws.serializeAttachment(a);
+    recordFoot(room.players.find(p=>p.id===a.id),m,now);
+   }
+   return;
+  }
   if(m.type==='flight'){
    if(message.length>1024)return;
    if(now-(a.flightWindow||0)>=1000){a.flightWindow=now;a.samples=0}
@@ -298,6 +307,10 @@ export class MultiplayerLobby {
   const room=this.lobby.rooms.find(r=>r.players.some(p=>p.id===a.id));
   const p=room?.players.find(p=>p.id===a.id);
   try{
+   if(m.type==='lift'){
+    if(!requestLift(room,p,m,now))return this.send(ws,{type:'notice',message:'Elevator unavailable. Check the landing or car.'});
+    await this.persist();this.broadcast();return;
+   }
    if(m.type==='developer-travel'){
     if(!p?.connected||p.loss||!short(m.body,120)||now-(a.travelAt||0)<1000)return;
     a.travelAt=now;ws.serializeAttachment(a);

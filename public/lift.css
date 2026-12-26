@@ -1,0 +1,28 @@
+/* Multiplayer lobby dimensions, header, stat strip and rocket backdrop. */
+#liftPanel,#liftPrompt{box-sizing:border-box;font:14px/1.15 'Fredoka One',sans-serif;color:white;border:2px solid #0af;border-radius:10px;background:rgba(0,12,20,.88);box-shadow:0 0 48px #00aaff33}
+#liftPrompt{position:fixed;z-index:4050;left:50%;transform:translateX(-50%);bottom:26%;padding:.65em 1em;background:#086994;touch-action:manipulation}
+#liftPrompt[hidden],#liftPanel:not([open]){display:none!important}
+#liftPanel[open]{position:fixed;inset:0;margin:auto;transform:none;padding:0;width:min(calc(500px * var(--party-menu-scale,.85)),100vw - 24px);height:min(calc(410px * var(--party-menu-scale,.85)),100dvh - 70px);max-height:none;max-width:none;display:flex;flex-direction:column;overflow:hidden;container-type:size}
+#liftPanel::backdrop{background:#00152366}
+#liftPanel header,#liftPanel h3{box-sizing:border-box;display:flex;align-items:center;gap:2%;margin:0;padding:0 2%;background:#086994;border:1px solid #0af;border-radius:4px;font:400 clamp(13px,4cqw,22px)/1 'Fredoka One',sans-serif;flex:0 0 13%}
+#liftPanel header img{height:75%;aspect-ratio:1;border:1px solid #0af;border-radius:20%;background:#00609099}
+#liftPanel header button{margin-left:auto;width:min(5.7cqw,8cqh);height:min(5.7cqw,8cqh);min-width:0;min-height:0;padding:0;border-radius:10%;border:1px solid red;background:#ff000066 url('./icons/close.svg') center/76% no-repeat}
+#liftPanel section,#liftPanel article{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+#liftPanel section{padding:1.5% 2% 2%;gap:3%}
+#liftPanel article,#liftPanel section>div{border:1px solid white;border-radius:6px;background:linear-gradient(#031927d6,#031927d6),url('./textures/multiplayer-rocket-bg.webp') center top/100% auto}
+#liftPanel section>div{display:flex;align-items:center;flex:0 0 15%;font-size:clamp(10px,2.85cqw,14px)}
+#liftPanel span{flex:1;text-align:center;padding:1%}
+#liftPanel span+span{border-left:1px solid #ffffff99}
+#liftPanel h3{flex-basis:17%;min-height:24px;background:#00aaffcc;font-size:clamp(12px,3.65cqw,20px)}
+#liftPanel main{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;overflow:auto;padding:7px;flex:1;align-content:start;touch-action:pan-y}
+#liftPanel main button{font:inherit;background:#086994;color:white;border:1px solid #0af;border-radius:6px;min-height:clamp(36px,10.6cqh,52px);padding:4px}
+#liftPanel main button:only-child{grid-column:1/-1}
+#liftPanel main button:disabled{opacity:.52}
+#liftPanel main button:enabled:hover{background:#009ad6}
+/* Keep runtime HUD skinning from changing the lobby's fixed header and controls. */
+body #liftPanel[open]{background:rgba(0,12,20,.78)!important;border:2px solid #0af!important;border-radius:10px!important;box-shadow:0 0 48px #00aaff33!important}
+body #liftPanel header{min-height:0!important;height:13%!important;max-height:13%;position:relative!important;inset:auto!important;background:#086994!important;border:1px solid #0af!important;border-radius:4px!important;padding:0 2%!important;box-shadow:none!important}
+body #liftPanel header img{width:min(8cqw,9cqh)!important;height:min(8cqw,9cqh)!important;object-fit:contain}
+body #liftPanel header button{background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;border:1px solid red!important;border-radius:10%!important;box-shadow:none!important}
+body #liftPanel main button{background:#086994!important;border:1px solid #0af!important;color:#fff!important;font:14px 'Fredoka One',sans-serif!important}
+body #liftPanel main button:enabled:hover{background:#009ad6!important}

@@ -24,6 +24,10 @@ for(const body of all){
  const nodes=minerals(body);
  assert.equal(nodes.length,body.solid?72:0);
  assert.deepEqual(nodes,minerals(body));
+ if(body.solid)for(const gem of ['diamond','emerald']){
+  assert(nodes.some(n=>n.type===gem&&n.rarity==='EPIC'&&
+   Math.abs(n.pos.x-center(distanceAt(n.pos.z)))<2),body.name+' missing '+gem);
+ }
  for(const [i,n] of nodes.entries()){
   assert.equal(n.id,body.id+'@'+i);
   const t=distanceAt(n.pos.z),depth=-floorAt(t);
@@ -45,7 +49,7 @@ for(const def of [...MINERALS,TREE_LOG,SNOW_BALL]){
  assert(Math.abs(Math.max(...size.toArray())-1)<1e-5);
 }
 assert.equal(exitHeight(earth),4000);
-for(const [h,w] of [[-350,0],[-175,25],[0,50],[2000,75],[4000,100]])assert.equal(altitudeMeter(h,4000).width,w);
+for(const [h,w] of [[-300,0],[-150,25],[0,50],[2000,75],[4000,100]])assert.equal(altitudeMeter(h,4000).width,w);
 assert.equal(altitudeMeter(0,4000).color,'rgb(37,223,103)');
 const surface={body:earth,active:true,drift:{wet:true},pos:new T.Vector3()};
 const crew=new Crew(surface),economy=new Economy(bodies);
@@ -69,12 +73,12 @@ for(const i of [0,1,2,Math.floor(length/48)]){
  assert.equal(mesh.groups.length,0);
  mesh.dispose();
 }
-assert.equal(core,350);
+assert.equal(core,300);
 const airless=bodies.find(body=>body.name==='Moon');
-assert.equal(depthLimit(airless),250);
-assert.equal(altitudeMeter(-125,4500,depthLimit(airless)).width,25);
-assert.deepEqual([20,130,200,240].map(d=>strata(airless,d)),['stone','slate','iron','magma']);
-assert.deepEqual([50,150,230,300].map(d=>strata(earth,d)),['stone','slate','fractured','magma']);
+assert.equal(depthLimit(airless),200);
+assert.equal(altitudeMeter(-100,4500,depthLimit(airless)).width,25);
+assert.deepEqual([20,105,160,190].map(d=>strata(airless,d)),['stone','slate','iron','magma']);
+assert.deepEqual([50,130,195,255].map(d=>strata(earth,d)),['stone','slate','fractured','magma']);
 for(const body of [earth,airless]){
  assert.equal(floorAt(length,body),-depthLimit(body));
  for(const b of branches){
@@ -163,7 +167,7 @@ for(const step of [2,4]){
  const field={...profile(earth),caveTerrain:true,ground:[.17,.49,.054],accent:[.29,.3,.28],sand:[.8,.65,.35]};
  const {p,i}=build(0,0,step,field);
  const uncut=build(0,0,step,{...field,caveTerrain:false});
- assert.equal(uncut.i.length-i.length,8*16*6/(step*step));
+ assert.equal(uncut.i.length-i.length,(8*16+4*4)*6/(step*step));
  const geo=new T.BufferGeometry();
  geo.setAttribute('position',new T.BufferAttribute(p,3));
  geo.setIndex(new T.BufferAttribute(i,1));

@@ -1,4 +1,4 @@
-v0.0.328
-- Caves reach 350 m on worlds with atmospheres and 250 m on airless worlds.
-- Explore ten side passages, mineral seams and a molten lake. Rock layers change with depth.
-- Soft cave light keeps your suit visible. Nearby players can see your torch light in multiplayer.
+v0.0.329
+- Use the mining elevator beside the cave entrance. Press E or tap to call it or select a destination inside.
+- Landings connect to cave paths every 50 m down to 300 m on atmospheric worlds and 200 m on airless worlds.
+- Ride together in multiplayer with synchronized movement and arrival sounds.

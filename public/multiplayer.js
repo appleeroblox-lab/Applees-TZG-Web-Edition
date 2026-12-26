@@ -577,6 +577,8 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
     const ghost=packet.warpFx||from.warpFx||to.warpFx
      ?draw(player.id,packet,packet,1,Math.max(0,(now-peer.seen)/1000))
      :draw(player.id,to,from,alpha);
+    const seat=network.liftSeat?.(player.id);
+    if(seat&&to.mode==='foot')ghost.position.set(seat.x,seat.y,seat.z);
     // Predicted warp motion can take the ship out of model range between packets.
     marker.copy(ghost.position);
     if(origin)marker.add(origin);

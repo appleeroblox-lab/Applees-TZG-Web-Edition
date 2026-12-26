@@ -194,7 +194,7 @@ export class DriftWorld {
       })
     if (typeof Worker !== 'undefined')
       try {
-        this.worker = new Worker(new URL('./worker.js?v=327.3', import.meta.url), { type: 'module' })
+        this.worker = new Worker(new URL('./worker.js?v=328.2', import.meta.url), { type: 'module' })
         this.worker.onmessage = (e) => this.receive(e.data)
         this.worker.onerror = (e) => {
           e.preventDefault()

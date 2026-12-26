@@ -130,7 +130,7 @@ export function build(X, Z, step, P) {
         if (tint) for (let l = 0; l < 3; l++) c[c.length - 3 + l] += t * (tint[l] - c[c.length - 3 + l])
       }
       const j = a + b * (n + 1)
-      if (a && b && !(P.caveTerrain && x > -36 && x <= -28 && z > 0 && z <= 16)) i.push(j - n - 2, j - 1, j - n - 1, j - n - 1, j - 1, j)
+      if (a && b && !(P.caveTerrain && ((x > -36 && x <= -28 && z > 0 && z <= 16) || (x > -44 && x <= -40 && z > 12 && z <= 16)))) i.push(j - n - 2, j - 1, j - n - 1, j - n - 1, j - 1, j)
     }
   for (let k = 0; k < 400; k++) {
     const x = left + rand() * SIZE,

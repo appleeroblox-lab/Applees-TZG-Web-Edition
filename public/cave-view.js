@@ -1,9 +1,11 @@
 import * as T from './vendor/three.module.js';
 import {profile} from './drift/land.js';
-import {throat,branches,branchX,passage,depthLimit,geology,strata,pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt} from './cave-layout.js';
+import {throat,branches,branchX,passage,bands,depthLimit,geology,strata,pools,spines,pillar,entrance,openLength,rimWidth,center,radius,ceiling,length,distanceAt,floorAt} from './cave-layout.js';
 import {terrainColor,surfacePalette} from './surface-palette.js';
 import {biomeColor} from './earth-biomes.js?v=122';
 
+import {paths} from './lift-paths.js';
+import {corridors} from './lift-corridors.js';
 const span=48, segments=28;
 // The molten lake continues past the walkable shelf into the far fog.
 const endOfLake=length+68;
@@ -32,7 +34,7 @@ function rock(body,t){
  const lunar=body.name==='Moon',icy=geology(body,x,z)==='ice';
  const stone=new T.Color(lunar?0xaaa6a3:icy?0x8faebf:body.volcanic?0x955848:0x958779).lerp(tint,.19);
  const layer=strata(body,depth);
- if(layer==='surface')return base.lerp(stone,Math.min(1,depth/(depthLimit(body)===350?50:20)));
+ if(layer==='surface')return base.lerp(stone,Math.min(1,depth/bands(body).stone));
  if(layer==='stone')return stone;
  if(layer==='slate')return stone.multiplyScalar(.43).lerp(new T.Color(0x354055),.38);
  if(layer==='iron')return new T.Color(0x895644).lerp(stone,.2+.19*Math.sin(t*.75));
@@ -68,8 +70,8 @@ function mineralShader(material){
   shader.uniforms.caveCrack=material.userData.crack;
   shader.fragmentShader='uniform float caveLimit,caveCrack;\n'+shader.fragmentShader;
  };
- material.userData.limit={value:350};
- material.userData.crack={value:230};
+ material.userData.limit={value:depthLimit()};
+ material.userData.crack={value:bands().ore};
 }
 // A continuous flattened floor and arch share each cross-section. Rings are
 // sampled at absolute stations so streamed neighbours meet at the same edge.
@@ -82,8 +84,9 @@ export function tunnel(body,index){
   const t=start+(end-start)*j/rows;
   const base=rock(body,t);
   const width=radius(t),axis=center(t),roof=ceiling(t),ground=floorAt(t,body);
-  const mouth=branches.find(b=>Math.abs(t-b.at)<=4);
-  const opening=branches.find(b=>t>b.at-4&&t<=b.at+4);
+  const door=paths(body).find(r=>Math.abs(t-r.at)<=2);
+  const mouth=door||branches.find(b=>Math.abs(t-b.at)<=4);
+  const opening=paths(body).find(r=>t>r.at-2&&t<=r.at+2)||branches.find(b=>t>b.at-4&&t<=b.at+4);
   for(let i=0;i<=segments;i++){
    const a=(i%segments)*Math.PI*2/segments;
 
@@ -92,7 +95,7 @@ export function tunnel(body,index){
    const side=arch?Math.cos(a):Math.max(-1,Math.min(1,(i-21)/5));
    const portal=mouth&&side*mouth.side>0;
    const fade=throat(t);
-   const wall=portal?4-.95*((t-mouth.at)/4)**2:
+   const wall=door&&portal?4:portal?4-.95*((t-mouth.at)/4)**2:
     2.25+fade*(1.3+.43*Math.sin(t*.45+side*2));
    const x=axis+side*width;
    const y=arch?wall+(roof-wall+ripple)*Math.sin(a):
@@ -320,6 +323,10 @@ export class CaveView{
   const inside=!!(crew.onFoot&&crew.inCave);
   if(this.sections.size&&this.body!==body)this.trim(Infinity);
   if(this.body!==body){
+   this.links?.removeFromParent();
+   this.links?.children.forEach(m=>m.geometry.dispose());
+   this.links=body.solid?corridors(body,this.rock):null;
+   if(this.links)this.group.add(this.links);
    this.rim?.removeFromParent();
    this.rim?.material.dispose();
    this.rim?.geometry.dispose();
@@ -330,13 +337,15 @@ export class CaveView{
    this.hasWater=!!field?.wet&&!field.methane;
    const limit=depthLimit(body);
    this.rock.userData.limit.value=limit;
-   this.rock.userData.crack.value=limit===350?230:240;
+   this.rock.userData.crack.value=limit===depthLimit()?bands(body).ore:bands(body).magma;
    for(const lake of this.lakes.children)lake.position.y=floorAt(distanceAt(lake.position.z),body)+.56;
    this.body=body;
   }
   if(this.rim)this.rim.visible=!inside||distanceAt(crew.pos.z)<90;
   this.group.visible=!!body.solid;
   this.station=inside?distanceAt(crew.pos.z):0;
+  if(inside&&this.station<16&&crew.lift?.underground())this.station=48;
+  if(this.links)for(const m of this.links.children)m.visible=inside&&Math.abs(crew.pos.y+m.userData.depth)<23;
   this.lakes.visible=inside&&this.hasWater;
   for(const lake of this.lakes.children)lake.visible=Math.abs(distanceAt(lake.position.z)-this.station)<70;
   if(!inside){

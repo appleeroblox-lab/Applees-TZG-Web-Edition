@@ -4,15 +4,15 @@ import {earthBiome} from './earth-biomes.js?v=122';
 // Distances are positive into the tunnel. Positions stay in planet-local metres.
 export const entrance={x:-32,z:16};
 export const layers=[
- {end:70,rarities:['COMMON'],count:6},
- {end:189,rarities:['COMMON','RARE'],count:8},
- {end:350,rarities:['RARE','EPIC','EXOTIC'],count:10}
+ {end:65,rarities:['COMMON'],count:6},
+ {end:165,rarities:['COMMON','RARE'],count:8},
+ {end:300,rarities:['RARE','EPIC','EXOTIC'],count:10}
 ];
 export const core=layers.at(-1).end;
 const limits=new WeakMap();
 export function depthLimit(body){
  if(!body)return core;
- if(!limits.has(body))limits.set(body,hasAtmosphere(body)?core:250);
+ if(!limits.has(body))limits.set(body,hasAtmosphere(body)?core:200);
  return limits.get(body);
 }
 export const depthAtGrade=(gradeDepth,body)=>gradeDepth<=15.36?gradeDepth:
@@ -50,12 +50,16 @@ export function floorAt(t,body){
  const i=Math.floor(t);
  return -depthAtGrade(samples[i]+(samples[i+1]-samples[i])*(t-i),body);
 }
+// Keep a distinct molten band above each world's final lake.
+const atmospheric={stone:50,slate:130,ore:195,magma:255};
+const airless={stone:20,slate:105,ore:160,magma:190};
+export const bands=body=>depthLimit(body)===core?atmospheric:airless;
 export function strata(body,depth){
- const air=depthLimit(body)===350;
- if(depth>=(air?300:240))return 'magma';
- if(depth>=(air?230:200))return air?'fractured':'iron';
- if(depth>=(air?150:130))return 'slate';
- return depth>=(air?50:20)?'stone':'surface';
+ const band=bands(body);
+ if(depth>=band.magma)return 'magma';
+ if(depth>=band.ore)return band===atmospheric?'fractured':'iron';
+ if(depth>=band.slate)return 'slate';
+ return depth>=band.stone?'stone':'surface';
 }
 // Centre, half length, added width, roof lift, signed spine offset, spine length.
 const rooms=[
@@ -176,6 +180,8 @@ export function allowed(id,zone){
 export function deposits(body,definitions,seed,V){
  const out=[];
  const visited=new Set();
+ // Reserve two EPIC slots on the main route, retaining the same save IDs.
+ const gems=['emerald','diamond'];
  // Append two infill passes so existing depleted IDs keep their layer.
  for(let pass=0;pass<3;pass++){
   let start=20;
@@ -210,8 +216,12 @@ export function deposits(body,definitions,seed,V){
     const rolled=local===choices?local[(seed+Math.floor(i/3))%local.length]:
       choices[((seed>>>i)+index*17)%choices.length];
     // Keep an established Earth gold deposit within the eligible rare pool.
-    const d=body.name==="Earth"&&index===12 ? pool.find(item=>item.id==="gold")??rolled : rolled;
-    const size=.44+(index%3)*.07;
+    const featured=pass===0&&rarity==="EPIC"&&gems.length?gems.shift():null;
+    const d=featured?pool.find(item=>item.id===featured)??rolled:body.name==="Earth"&&index===12 ? pool.find(item=>item.id==="gold")??rolled : rolled;
+    const gem=d.id==='diamond'||d.id==='emerald';
+    const size=gem ? .68 : .44+(index%3)*.07;
+    if(featured)x=center(t)+side*1.9;
+    if(featured&&pillarBlocks(x,t,1))x=center(t)-side*1.9;
     out.push({...d,id:body.id+'@'+index,body:body.id,type:d.id,zone,
      pos:V(x,-depth+size*.48,z),radius:size,maxHp:d.hp});
    }

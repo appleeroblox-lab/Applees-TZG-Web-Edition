@@ -35,7 +35,9 @@ try {
   scene.add(fx.trails);fx.trails.visible=true;
   const tr=new PlanetTransition({session:s,scene,minerals,quality:'Low',mobile:true,celestial:{bodies}});
   const step=h=>{s.pos.y=s.floor+h;tr.update({ship},1/30)};
-  assert.equal(globeHeight(body),3000);
+  const start=name==='Moon'?2000:4000;
+  assert.equal(globeHeight(body),start);
+  assert.equal(s.exitHeight,start+2000);
   step(55);await Promise.resolve();
   for(let i=0;i<22;i++)step(250);
   const l=tr.landscape;
@@ -56,22 +58,25 @@ try {
    assert(data[64*width+64]>128&&data[0]<128);
   }
   assert(l.group.children.reduce((a,m)=>a+m.geometry.index.count/3,0)<5100);
-  for(const h of [500,1000,2000,2999,3000,3450,3000,2999,500]){
+  for(const h of [500,1000,start-1,start,start+250,start,start-1,500]){
    step(h);
-   assert.equal(tr.cover.mode,h>=3000?'orbit':'ground');
+   assert.equal(tr.cover.mode,h>=start?'orbit':'ground');
    assert.equal(tr.cover.opacity,0);
-   assert.equal(tr.globe.visible,h>=3000);
+   assert.equal(tr.globe.visible,h>=start);
    assert(l.group.visible&&!ground.visible&&ship.visible&&peer.visible);
-   assert.equal(l.land.material.uniforms.blend.value,h<=3000?1:.5);
+   assert.equal(l.land.material.uniforms.blend.value,h<=start?1:.5);
    assert(group.visible&&root.visible&&puffs.visible&&minerals.visible&&originalCloud.visible);
    assert(!chunk.visible&&fx.trails.visible);
    if(l.u.air.value)assert(l.u.fogTint.value.equals(scene.fog.color));
   }
+  step(start+1850);
+  assert(!l.group.visible&&tr.surface.visible);
+  assert(tr.displayRadius/(s.pos.y-tr.globe.position.y)<Math.sin(Math.PI/6),'whole globe fits a 60-degree view');
   step(0);assert(chunk.visible&&ground.visible&&!l.group.visible);
   tr.reset();assert(!scene.children.includes(l.group));
   delete body.mesh;
  }
- console.log('PASS mobile mesh budget, atmospheric and airless bodies, peer visibility, reversible 3000 m handoff and disposal');
+ console.log('PASS mobile mesh budget, atmospheric and airless bodies, peer visibility, reversible atmospheric and airless handoffs and disposal');
 } finally {
  T.TextureLoader.prototype.load=originalLoad;
  globalThis.document=documentBefore;

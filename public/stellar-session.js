@@ -1,8 +1,8 @@
 // Solo sockets are isolated by the Worker. Multiplayer uses the existing room socket.
 class Solo {
- constructor(){this.retry=0;this.generation=0}
+ constructor(){this.failures=0;this.retry=0;this.generation=0}
  close(){
-  this.generation++;this.socket?.close();this.socket=this.room=null;this.live=false;this.pending=false;this.retry=0;
+  this.failures=0;this.generation++;this.socket?.close();this.socket=this.room=null;this.live=false;this.pending=false;this.retry=0;
  }
  send(m){
   if(this.socket?.readyState!==1)return false;
@@ -15,37 +15,44 @@ class Solo {
   this.pending=true;
   try{
    const jwt=guest?'guest':await network?.token();
-   if(!jwt||generation!==this.generation)return;
+   if(generation!==this.generation)return;
+   if(!jwt){this.failures++;return}
    const url=new URL('/solo',network?.endpoint||'https://tzg-multiplayer-beta.appleeroblox.workers.dev');
    url.protocol=url.protocol==='https:'?'wss:':'ws:';
    const protocols=['tzg-beta',jwt];
    if(guest&&sessionStorage.tzgFlight)protocols.push(sessionStorage.tzgFlight);
    const ws=this.socket=new WebSocket(url,protocols);
    this.live=false;
-   const timeout=setTimeout(()=>{if(this.socket===ws&&!this.live)ws.close()},10000);
+   const failed=()=>{
+    if(this.socket!==ws)return;
+    clearTimeout(timeout);
+    if(!this.live)this.failures++;
+    this.live=false;this.socket=null;this.room=null;this.retry=performance.now()+2000;
+   };
+   const timeout=setTimeout(()=>{if(this.socket===ws&&!this.live){failed();ws.close()}},10000);
+   ws.onerror=()=>{failed();ws.close()};
    ws.onmessage=e=>{
     if(this.socket!==ws)return;
     const m=JSON.parse(e.data);
     if(m.type==='state'){
-     clearTimeout(timeout);this.live=true;this.self=m.self;this.serverOffset=m.now-Date.now();this.room=m.room;
+     if(!m.room?.players?.some(p=>p.id===m.self&&Number.isFinite(p.durability))){failed();ws.close();return}
+     clearTimeout(timeout);this.failures=0;this.live=true;this.self=m.self;this.serverOffset=m.now-Date.now();this.room=m.room;
      if(guest)sessionStorage.tzgFlight=m.self.slice(6);
      if(!m.room?.players.length)ws.close();
     }
     if(m.type==='flight-correction'||m.type==='travel-approved')this.flightMessage?.(m);
     if(m.type==='notice')this.notice?.(m.message);
    };
-   ws.onclose=()=>{
-    clearTimeout(timeout);this.live=this.socket===ws?false:this.live;
-    if(this.socket!==ws)return;
-    this.socket=null;this.retry=performance.now()+2000;
-   };
+   ws.onclose=failed;
+  }catch{
+   if(generation===this.generation)this.failures++;
   }finally{
    if(this.generation===generation){this.pending=false;this.retry=performance.now()+2000}
   }
  }
 }
 
-export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,travel}){
+export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,travel,warning=()=>{}}){
  const solo=new Solo();solo.notice=text=>notice.show(text);
  let last=-Infinity,previous='',socket,net,waiting=0,previousPilot,lastPosition,lastContact=-Infinity;
  function receive(m){
@@ -68,23 +75,51 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
    last=now;previous=key;socket=net.socket;lastPosition=pos;
   }
  }
+ let warned=false,acknowledged=0;
+ function clearWarning(){
+  acknowledged=0;
+  if(!warned)return;
+  warned=false;
+  if(net!==solo)net.pauseFlightRetry?.(false);
+  warning(false);
+ }
+ function checkWarning(){
+  const failures=net===solo?solo.failures:net.flightFailures||0;
+  if(!failures){clearWarning();return}
+  if(warned||failures<3||failures<=acknowledged)return;
+  warned=true;
+  const owner=net;
+  if(owner!==solo)owner.pauseFlightRetry?.(true);
+  warning(true,()=>{
+   if(!warned||owner!==net)return;
+   warned=false;
+   acknowledged=failures;
+   waiting=0;
+   if(owner===solo)solo.retry=0;
+   else owner.pauseFlightRetry?.(false);
+  });
+ }
  function update(active,multi,guest,destroyed){
   if(!active||multi?.entered){
-   if(solo.socket||solo.pending)solo.close();
+   if(solo.socket||solo.pending||solo.failures)solo.close();
   }
-  if(!active){flight.inHeatZone=false;if(net)hud(null,false);net=null;previousPilot=null;waiting=0;update.ready=false;return null}
-  net=multi?.entered?multi.network:solo;
+  if(!active){clearWarning();flight.inHeatZone=false;if(net)hud(null,false);net=null;previousPilot=null;waiting=0;update.ready=false;return null}
+  const next=multi?.entered?multi.network:solo;
+  if(net!==next)clearWarning();
+  net=next;
   net.flightMessage=receive;
-  if(net===solo)solo.connect(multi?.network,guest).catch(()=>{});
+  checkWarning();
+  if(!warned&&net===solo)solo.connect(multi?.network,guest).catch(()=>{});
   const pilot=net.room?.players.find(p=>p.id===net.self);
   flight.inHeatZone=!!pilot?.heat&&!pilot.loss&&!destroyed;
   if(pilot!==previousPilot||pilot?.durability!==update.hp||pilot?.heat!==update.heat||pilot?.gas!==update.gas||pilot?.loss!==update.loss||destroyed||crew.onFoot!==update.foot){
    hud(pilot,!crew.onFoot&&!destroyed);previousPilot=pilot;update.hp=pilot?.durability;update.heat=pilot?.heat;update.gas=pilot?.gas;update.loss=pilot?.loss;update.foot=crew.onFoot;
   }
   update.ready=net.socket?.readyState===1&&(net!==solo||solo.live)&&Number.isFinite(pilot?.durability);
+  if(update.ready)clearWarning();
   if(!update.ready){
    waiting||=performance.now();
-   if(performance.now()-waiting>4000){notice.show('Connecting to flight server…');waiting=performance.now()}
+   if(!warned&&performance.now()-waiting>4000){notice.show('Connecting to flight server…');waiting=performance.now()}
   }else{
    waiting=0;
    if(!destroyed)transmit();

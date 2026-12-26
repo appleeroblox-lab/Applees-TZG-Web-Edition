@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {PLANET_VIEW_RADIUS} from './atmospheric-flight.js?v=168';
+import {PLANET_VIEW_RADIUS,globeHeight} from './atmospheric-flight.js?v=168';
 import {atmosphereProfile} from './atmosphere-profiles.js?v=119';
 import {surfacePalette} from './surface-palette.js';
 import {height,SEA,profile} from './drift/land.js';
@@ -72,12 +72,16 @@ varying vec3 localPoint,groundColor;
 varying float mist;
 void main(){
  #include <logdepthbuf_fragment>
+ #ifdef LITE
+ vec3 c=groundColor*.94;
+ #else
  vec3 normal=normalize(cross(dFdx(localPoint),dFdy(localPoint)));
  float light=.41+.69*max(0.,dot(normal,vec3(-.51,.79,.34)));
  vec3 c=groundColor*mix(.94,light,.36);
+ #endif
  if(detailBlend>0.){
   vec2 q=(localPoint.xz-tile.xy)/tile.z;
-  float weight=1.-smoothstep(.34,.5,max(abs(q.x),abs(q.y)));
+  float weight=1.-smoothstep(.34,.5,length(q));
   c=mix(c,texture2D(detail,q+.5).rgb,weight*detailBlend);
  }
  if(wet>.5){
@@ -106,14 +110,14 @@ export class FlightLandscape{
   const p=this.p=view.session.drift||profile(body);
   const palette=surfacePalette(body),env=atmosphereProfile(body);
   const mobile=view.mobile||view.quality==='Low';
-  this.ground=new T.Color(p.oceanWorld?'#799675':palette.ground);
+  this.ground=new T.Color(p.oceanWorld?'#799675':p.earth?'#688253':palette.ground);
   this.rock=new T.Color(p.earth?'#89857c':palette.accent);
   const {map,region}=shoreline(p);
-  const values={shore:map,region,detail:map,detailBlend:0,tile:new T.Vector3(0,0,6144),center:new T.Vector2(),radius:PLANET_VIEW_RADIUS,
+  const values={shore:map,region,detail:map,detailBlend:0,tile:new T.Vector3(0,0,12288),center:new T.Vector2(),radius:PLANET_VIEW_RADIUS,
    wet:+p.wet,ocean:+p.oceanWorld,fogTint:new T.Color(),water:new T.Color(p.methane?'#45666a':'#125d82'),
    sand:new T.Color(p.methane?palette.ground:'#dbc28e'),altitude:0,day:1,air:env?1:0,blend:0};
   const uniforms=this.u=Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]));
-  const mat=new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,
+  const mat=new T.ShaderMaterial({uniforms,defines:mobile?{LITE:1}:{},vertexShader:vertex,fragmentShader:fragment,
    transparent:true,depthWrite:true,depthTest:true});
   this.group=new T.Group();
   this.group.name='Curved flight terrain';
@@ -125,6 +129,7 @@ export class FlightLandscape{
   this.land.userData.labelNonSolid=true;
   this.group.add(this.land);
   view.scene.add(this.group);
+  this.start=globeHeight(body);
   this.age=0;
   this.size=mobile?320:512;
   if(!p.oceanWorld&&typeof Worker!=='undefined'){
@@ -161,18 +166,19 @@ export class FlightLandscape{
  update(h,dt){
   const {session:s}=this.view,u=this.u,state=s.orbitLight||s.earthEnvironment;
   const smooth=T.MathUtils.smoothstep;
-  if(this.worker&&h>45&&h<3900){
+  if(this.worker&&h>45&&h<this.start+500){
    const {x,z}=s.pos,tile=u.tile.value;
    const distance=Math.max(Math.abs(x-tile.x),Math.abs(z-tile.y));
-   if(!this.pending&&(u.detail.value===u.shore.value||distance>2048)){
+   if(!this.pending&&(u.detail.value===u.shore.value||distance>4096)){
     this.pending=true;
-    this.worker.postMessage({p:this.p,cx:Math.round(x/1024)*1024,cz:Math.round(z/1024)*1024,
-      extent:6144,size:this.size,soil:this.ground.toArray(),rock:this.rock.toArray()});
+    this.worker.postMessage({p:this.p,cx:Math.round(x/2048)*2048,cz:Math.round(z/2048)*2048,
+      extent:12288,size:this.size,soil:this.ground.toArray(),rock:this.rock.toArray()});
    }
    if(u.detail.value!==u.shore.value)u.detailBlend.value=Math.min(1,u.detailBlend.value+Math.max(dt,1/60)*2);
   }
+  if(h<=85||h>=this.start+500){this.group.visible=false;return false}
   this.age=Math.min(1,this.age+Math.max(dt,1/60)*2);
-  const alpha=smooth(h,85,320)*(1-smooth(h,3000,Math.min(s.exitHeight-80,3900)))*this.age;
+  const alpha=smooth(h,85,320)*(1-smooth(h,this.start,this.start+500))*this.age;
   this.group.visible=alpha>0;
   if(!this.group.visible)return false;
   const {x,z}=s.pos;

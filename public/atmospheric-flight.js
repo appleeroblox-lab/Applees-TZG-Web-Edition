@@ -1,5 +1,5 @@
 import {atmosphereProfile} from './atmosphere-profiles.js?v=119';
-export const ATMOSPHERE_HEIGHT=6500,LANDING_HEIGHT=800,SPACE_METERS_PER_UNIT=100000;
+export const ATMOSPHERE_HEIGHT=6000,LANDING_HEIGHT=800,SPACE_METERS_PER_UNIT=100000;
 export const LANDING_MESSAGE='Descend below 800m to land.';
 export function hasAtmosphere(body){return !!body&&(body.hasAtmosphere===true||!!atmosphereProfile(body)||/GAS GIANT|ICE GIANT/.test(body.type||''))}
 const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
@@ -8,8 +8,8 @@ export const GAS_SPEED_LIMIT=22;
 export function atmosphereSpeedCap(body,altitude,vertical=0){if(/GAS GIANT|ICE GIANT/.test(body?.type||''))return GAS_SPEED_LIMIT;if(!hasAtmosphere(body))return 450;if(body?.solid!==false&&altitude>=3500)return 100+400*smooth(3500,4000,altitude);if(altitude>=800)return 100;return vertical>0?450-350*smooth(600,800,altitude):450}
 export const PLANET_VIEW_RADIUS=120000;
 export function hasGlobeMode(body){return !!body?.solid&&body.landable!==false&&!/ASTEROID/.test(body.type||'')}
-export function globeHeight(body){return 3000}
-export function globeExitHeight(body){return body?.name==='Earth'?4000:hasAtmosphere(body)?ATMOSPHERE_HEIGHT:4500}
+export function globeHeight(body){return hasAtmosphere(body)?4000:2000}
+export function globeExitHeight(body){return hasAtmosphere(body)?ATMOSPHERE_HEIGHT:4000}
 // Match the apparent planet size on both sides of the surface/space handoff.
 export function atmosphereBoundary(body){return hasGlobeMode(body)?body.r*(1+globeExitHeight(body)/PLANET_VIEW_RADIUS):body.r}
 export function transitionState(altitude){return {terrain:1-smooth(4000,ATMOSPHERE_HEIGHT,altitude),planet:smooth(4000,ATMOSPHERE_HEIGHT,altitude),space:smooth(600,3000,altitude)}}
@@ -30,4 +30,4 @@ export function atmosphereAltitude(session){if(session?.active&&session.body?.so
 // Leave room for the chase camera and ship outside the ordinary space sphere.
 export function surfaceExitRadius(body){return Math.max(atmosphereBoundary(body)+.05,body.r+Math.max(20,body.r*.15))}
 export function canLandHere(session){return !!(session?.active&&session.body?.solid&&session.body.landable!==false&&!session.onGround&&!session.crew?.onFoot&&session.phase!=='countdown'&&session.phase!=='descending'&&(!hasAtmosphere(session.body)||session.altitude<LANDING_HEIGHT))}
-export function advanceLocalDay(session,transition){return !!(session?.active&&session.body?.name==='Earth'&&session.altitude<=4000&&transition?.cover?.mode!=='orbit')}
+export function advanceLocalDay(session){return !!(session?.active&&session.body?.solid)}

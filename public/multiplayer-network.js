@@ -69,7 +69,7 @@ export class MultiplayerNetwork {
  constructor({endpoint,token,onChange=()=>{},onError=()=>{},onNotice=()=>{},onExit=()=>{}}){
   Object.assign(this,{endpoint,token,onChange,onError,onNotice,onExit});
   this.peers=new Map();this.relayPeers=new Map();this.stats={sent:0,received:0,sentBytes:0,receivedBytes:0};
-  this.sequence=0;this.status='Offline';this.retryDelay=700;
+  this.flightFailures=0;this.sequence=0;this.status='Offline';this.retryDelay=700;
  }
  async authorize(){
   if(!this.endpoint)return false;
@@ -126,7 +126,7 @@ export class MultiplayerNetwork {
  }
  receiveState(m){
   const previous=this.room;
-  this.snapshot=m;this.self=m.self;this.serverOffset=m.now-Date.now();
+  this.flightFailures=0;this.snapshot=m;this.self=m.self;this.serverOffset=m.now-Date.now();
   if(previous&&!m.room&&m.rooms?.some(room=>room.id===previous.id&&room.expires>m.now)){
    if(!this.roomRecovery)this.rejoin(previous.id);
    return;
@@ -191,12 +191,22 @@ export class MultiplayerNetwork {
    await new Promise(resolve=>setTimeout(resolve,100));
   }
  }
+ pauseFlightRetry(paused){
+  this.flightRetryPaused=paused;
+  if(paused){
+   clearTimeout(this.reconnectTimer);
+   this.reconnectTimer=null;
+  }else if(this.room&&!this.socket&&!this.connecting){
+   this.retryDelay=700;
+   this.reconnect();
+  }
+ }
  reconnect(){
-  if(this.reconnectTimer||!this.room)return;
+  if(this.flightRetryPaused||this.reconnectTimer||!this.room)return;
   this.reconnectTimer=setTimeout(async()=>{
    this.reconnectTimer=null;
    try{await this.connect();if(this.local)this.update(this.local,true)}
-   catch{this.retryDelay=Math.min(30000,this.retryDelay*2);this.reconnect()}
+   catch{if(!this.room)return;this.flightFailures++;this.retryDelay=Math.min(30000,this.retryDelay*2);this.reconnect()}
   },this.retryDelay);
  }
  related(){

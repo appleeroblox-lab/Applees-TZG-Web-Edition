@@ -48,7 +48,7 @@ for(const def of [...MINERALS,TREE_LOG,SNOW_BALL]){
  const size=new T.Box3().setFromObject(model).getSize(new T.Vector3());
  assert(Math.abs(Math.max(...size.toArray())-1)<1e-5);
 }
-assert.equal(exitHeight(earth),4000);
+assert.equal(exitHeight(earth),6000);
 for(const [h,w] of [[-300,0],[-150,25],[0,50],[2000,75],[4000,100]])assert.equal(altitudeMeter(h,4000).width,w);
 assert.equal(altitudeMeter(0,4000).color,'rgb(37,223,103)');
 const surface={body:earth,active:true,drift:{wet:true},pos:new T.Vector3()};

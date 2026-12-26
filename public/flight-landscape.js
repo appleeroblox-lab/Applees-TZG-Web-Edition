@@ -2,22 +2,29 @@ import * as T from './vendor/three.module.js';
 import {PLANET_VIEW_RADIUS} from './atmospheric-flight.js?v=168';
 import {atmosphereProfile} from './atmosphere-profiles.js?v=119';
 import {surfacePalette} from './surface-palette.js';
-import {profile} from './drift/land.js';
+import {height,SEA,profile} from './drift/land.js';
 
-let field,retryAt=0;
-// Shared scalar data, never a colour image. R elevation, G slope light, B condensed moisture.
-function lookup(){
- if(!field||(field.userData.failed&&Date.now()>=retryAt)){
-  field=new T.TextureLoader().load('./textures/flight-field.webp',t=>{t.userData.ready=true},undefined,()=>{field.userData.failed=true;retryAt=Date.now()+30000});
-  field.wrapS=field.wrapT=T.RepeatWrapping;
-  field.flipY=false;
+// A fixed world-space shoreline survives the coarse outer mesh even when the
+// launch site is far behind the camera. Only wet worlds need the local mask.
+function shoreline(p){
+ const n=p.wet?128:1, extent=p.oceanWorld?256:1152;
+ const left=p.oceanWorld?-144:-192,top=p.oceanWorld?-138:-576;
+ const data=new Uint8Array(n*n);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const x=left+(i+.5)*extent/n,z=top+(j+.5)*extent/n;
+  const delta=height(x,z,p)-SEA;
+  data[j*n+i]=T.MathUtils.clamp(Math.floor(128+delta*(p.oceanWorld?96:16)),0,255);
  }
- return field;
+ const map=new T.DataTexture(data,n,n,T.RedFormat);
+ map.magFilter=map.minFilter=T.LinearFilter;
+ map.needsUpdate=true;
+ return {map,region:new T.Vector3(left,top,extent)};
 }
-function rings(steps,sides,extent){
+
+function rings(steps,sides){
  const vertices=[0,0,0],indices=[];
  for(let j=1;j<=steps;j++){
-  const r=extent*(j/steps)**2.45;
+  const r=35000*(j/steps)**3;
   for(let i=0;i<sides;i++){
    const a=i*2*Math.PI/sides;
    vertices.push(r*Math.cos(a),0,r*Math.sin(a));
@@ -27,150 +34,165 @@ function rings(steps,sides,extent){
   }
  }
  const geo=new T.BufferGeometry();
- geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(indices);
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ geo.setAttribute('tint',new T.BufferAttribute(new Float32Array(vertices.length),3));
+ geo.setIndex(indices);
  return geo;
 }
-const common=`
-uniform sampler2D field;
-uniform vec3 fogTint,soil,rock,water,cloudTint;
-uniform vec2 shift,wind;
-uniform float altitude,radius,blend,day,wet,earth,air,cloudCover,level,ocean,cloudShift;
-varying float mist;
-varying vec3 ground;
-varying vec2 uvLand;
-`;
+
 const vertex=`
 #include <common>
 #include <logdepthbuf_pars_vertex>
+attribute vec3 tint;
+uniform float radius,altitude,air;
+uniform vec2 center;
+varying vec3 localPoint,groundColor;
+varying float mist;
 void main(){
- vec3 p=position;
- float d=length(p.xz);
- uvLand=(p.xz+modelMatrix[3].xz)/16000.+shift;
- float drop=d*d/(radius+sqrt(max(1.,radius*radius-d*d)));
- p.y=level-drop;
- #ifdef CLOUD
- p.y+=(textureLod(field,uvLand*2.3-wind+level*.00041,2.).b-.5)*435.;
- #endif
- #ifndef CLOUD
- float height=(textureLod(field,uvLand,2.).r-.24)*1190.;
- float belt=smoothstep(200.,2450.,d)*(1.-smoothstep(9500.,17500.,d));
- p.y+=mix(max(-30.,height),max(0.,height),wet)*belt*(1.-ocean);
- #endif
- ground=(modelMatrix*vec4(p,1.)).xyz;
- #ifdef CLOUD
- mist=1.-exp(-length(ground-cameraPosition)*.000105);
- #else
+ vec3 p=(modelMatrix*vec4(position,1.)).xyz;
+ float d=distance(p.xz,center);
+ localPoint=p;
+ groundColor=tint;
+ p.y-=d*d/(radius+sqrt(max(1.,radius*radius-d*d)));
  float path=d*(.000108-.000080*smoothstep(0.,3000.,altitude));
  float haze=1.-exp(-path-altitude*.000020);
  haze=mix(smoothstep(11000.,31000.,d),haze,air);
- haze=mix(haze,1.,smoothstep(7900.,17700.,d));
- mist=haze;
- #endif
- gl_Position=projectionMatrix*viewMatrix*vec4(ground,1.);
+ mist=mix(haze,1.,smoothstep(7900.,17700.,d));
+ gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  #include <logdepthbuf_vertex>
 }`;
-const land=`
+const fragment=`
 #include <logdepthbuf_pars_fragment>
+uniform sampler2D shore,detail;
+uniform vec3 tile;
+uniform float detailBlend;
+uniform vec3 region,fogTint,water,sand;
+uniform float wet,ocean,day,blend;
+varying vec3 localPoint,groundColor;
+varying float mist;
 void main(){
  #include <logdepthbuf_fragment>
-
- vec3 f=texture2D(field,uvLand).rgb;
- vec3 grit=texture2D(field,uvLand*9.3).rgb;
- float h=mix(f.r,.12,ocean)+.012*(grit.b-.5);
- float slope=f.g*.66+grit.g*.34;
- vec3 plains=mix(soil,rock,smoothstep(.31,.57,h));
- plains=mix(plains,vec3(.75,.82,.87),earth*smoothstep(.66,.84,h+.12*slope+.09*(grit.b-.5)));
- vec3 c=plains*(.19+1.26*slope)*(.61+.76*grit.b);
- float coast=wet*(1.-smoothstep(.235,.245,h));
- vec3 sea=water*(.53+1.22*smoothstep(.10,.245,h))*(.93+.13*grit.g);
- c=mix(c,sea,coast);
- #ifndef MOBILE
- float shadow=smoothstep(.58,.8,texture2D(field,uvLand*2.3-wind+cloudShift).b);
- c*=day*(1.-.29*shadow*cloudCover);
- #else
- c*=day;
- #endif
- gl_FragColor=vec4(mix(c,fogTint,mist),blend);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
-}`;
-const clouds=`
-#include <logdepthbuf_pars_fragment>
-void main(){
- #include <logdepthbuf_fragment>
- vec2 uv=uvLand*2.3-wind+level*.00041;
- float d=length(ground-cameraPosition);
- float p=texture2D(field,uv).b;
- float micro=texture2D(field,uv*5.6).b;
- float mass=p+.23*(micro-.5);
- float coverage=smoothstep(.60-.19*cloudCover,.84-.16*cloudCover,mass);
- float alpha=coverage*(1.-smoothstep(4300.,16000.,d))*smoothstep(0.,110.,d);
- #ifdef MOBILE
- float sunEdge=.52+.22*p;
- #else
- float sunEdge=texture2D(field,uv+vec2(.004,.002)).b;
- #endif
- float light=clamp(.92+(p-sunEdge)*2.6+.22*micro,.46,1.38);
- vec3 c=cloudTint*light*day*mix(.73,1.,smoothstep(-90.,90.,cameraPosition.y-ground.y));
- gl_FragColor=vec4(mix(c,fogTint,mist),alpha*blend*.96);
+ vec3 normal=normalize(cross(dFdx(localPoint),dFdy(localPoint)));
+ float light=.41+.69*max(0.,dot(normal,vec3(-.51,.79,.34)));
+ vec3 c=groundColor*mix(.94,light,.36);
+ if(detailBlend>0.){
+  vec2 q=(localPoint.xz-tile.xy)/tile.z;
+  float weight=1.-smoothstep(.34,.5,max(abs(q.x),abs(q.y)));
+  c=mix(c,texture2D(detail,q+.5).rgb,weight*detailBlend);
+ }
+ if(wet>.5){
+  vec2 uv=(localPoint.xz-region.xy)/region.z;
+  float level=texture2D(shore,uv).r;
+  vec2 edge=min(uv,1.-uv);
+  if(ocean>.5){
+   level=mix(level,0.,smoothstep(.32,.49,length(uv-.5)));
+  }else level=mix(1.,level,smoothstep(0.,.035,min(edge.x,edge.y)));
+  float beach=1.-smoothstep(.52,.71,level);
+  vec3 sea=water*(.72+.52*smoothstep(.05,.52,level));
+  if(ocean>.5){
+   float shelf=1.-smoothstep(60.,260.,length((localPoint.xz+vec2(16.,10.))*vec2(.85,1.16)));
+   sea=mix(sea,vec3(.025,.34,.39),shelf*.56);
+  }
+  c=mix(sea,mix(c,sand,beach),smoothstep(.48,.52,level));
+ }
+ gl_FragColor=vec4(mix(c*day,fogTint,mist),blend);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
 
 export class FlightLandscape{
  constructor(view,body){
-  this.view=view;this.body=body;this.group=new T.Group();this.group.visible=false;
-  this.group.name='Curved flight terrain';view.scene.add(this.group);
-  const p=profile(body),env=atmosphereProfile(body),palette=surfacePalette(body);
-  this.env=env;
-  const seed=(p.seed>>>0)/4294967296;
+  this.view=view;
+  const p=this.p=view.session.drift||profile(body);
+  const palette=surfacePalette(body),env=atmosphereProfile(body);
   const mobile=view.mobile||view.quality==='Low';
-  const values={field:lookup(),shift:p.earth?new T.Vector2(.5,.5):new T.Vector2(seed,seed*3.17),
-   wind:new T.Vector2(),radius:PLANET_VIEW_RADIUS,earth:+p.earth,wet:+p.wet,ocean:+p.oceanWorld,
-   fogTint:new T.Color(),soil:new T.Color(p.earth?'#658354':palette.ground),
-   rock:new T.Color(p.earth?'#89857c':palette.accent),water:new T.Color(p.methane?'#45666a':'#125d82'),
-   cloudTint:new T.Color(env?.cloud||'#ffffff'),altitude:0,day:1,air:env?1:0,cloudCover:0,cloudShift:Math.max(540,(env?.height||0)*4.9)*.00041+.018};
-  const u=this.u=Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]));
-  function mesh(geo,level,cloud){
-   const mat=new T.ShaderMaterial({uniforms:{...u,level:{value:level},blend:{value:0}},
-    vertexShader:common+vertex,fragmentShader:common+(cloud?clouds:land),
-    defines:{...(cloud?{CLOUD:1}:{}),...(mobile?{MOBILE:1}:{})},transparent:true,side:cloud?T.DoubleSide:T.FrontSide,depthWrite:!cloud});
-   mat.forceSinglePass=true;
-   const m=new T.Mesh(geo,mat);m.frustumCulled=false;m.renderOrder=cloud?2:1;
-   m.userData.labelNonSolid=true;return m;
-  }
-  this.land=mesh(rings(mobile?31:64,mobile?68:128,33000),0,false);
+  this.ground=new T.Color(p.oceanWorld?'#799675':palette.ground);
+  this.rock=new T.Color(p.earth?'#89857c':palette.accent);
+  const {map,region}=shoreline(p);
+  const values={shore:map,region,detail:map,detailBlend:0,tile:new T.Vector3(0,0,6144),center:new T.Vector2(),radius:PLANET_VIEW_RADIUS,
+   wet:+p.wet,ocean:+p.oceanWorld,fogTint:new T.Color(),water:new T.Color(p.methane?'#45666a':'#125d82'),
+   sand:new T.Color(p.methane?palette.ground:'#dbc28e'),altitude:0,day:1,air:env?1:0,blend:0};
+  const uniforms=this.u=Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]));
+  const mat=new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,
+   transparent:true,depthWrite:true,depthTest:true});
+  this.group=new T.Group();
+  this.group.name='Curved flight terrain';
+  this.group.visible=false;
+  this.land=new T.Mesh(rings(mobile?35:56,mobile?72:112),mat);
+  // Draw ahead of all transparent ship meshes, including nested engine effects.
+  this.group.renderOrder=this.land.renderOrder=-100;
+  this.land.frustumCulled=false;
+  this.land.userData.labelNonSolid=true;
   this.group.add(this.land);
-  if(env?.opacity>0&&!body.noClouds){
-   this.cloud=mesh(rings(mobile?12:16,mobile?36:48,17500),Math.max(540,env.height*4.9),true);
-   this.group.add(this.cloud);
-  }
+  view.scene.add(this.group);
   this.age=0;
+  this.size=mobile?320:512;
+  if(!p.oceanWorld&&typeof Worker!=='undefined'){
+   try{
+    this.worker=new Worker(new URL('./flight-colors.js?v=329.9',import.meta.url),{type:'module'});
+    this.worker.onerror=()=>{this.worker?.terminate();this.worker=null};
+    this.worker.onmessage=({data:{cx,cz,rgba}})=>{
+     this.pending=false;
+     const tex=new T.DataTexture(rgba,this.size,this.size);
+     tex.magFilter=tex.minFilter=T.LinearFilter;
+     tex.needsUpdate=true;
+     if(this.u.detail.value!==map)this.u.detail.value.dispose();
+     this.u.detail.value=tex;
+     this.u.tile.value.set(cx,cz,6144);
+    };
+   }catch{this.worker=null}
+  }
+ }
+ sample(cx,cz){
+  const {position,tint}=this.land.geometry.attributes,p=this.p;
+  const color=new T.Color();
+  for(let i=0;i<position.count;i++){
+   const x=cx+position.getX(i),z=cz+position.getZ(i);
+   const y=height(x,z,p);
+   position.setY(i,p.wet?Math.max(y,SEA):y);
+   color.copy(this.ground);
+   if(!p.oceanWorld)color.lerp(this.rock,T.MathUtils.smoothstep(y,8,25)*.36);
+   tint.setXYZ(i,color.r,color.g,color.b);
+  }
+  position.needsUpdate=tint.needsUpdate=true;
+  this.group.position.set(cx,0,cz);
+  this.sampled=true;
  }
  update(h,dt){
-  const {session:s}=this.view,u=this.u,env=this.env,state=s.orbitLight||s.earthEnvironment;
+  const {session:s}=this.view,u=this.u,state=s.orbitLight||s.earthEnvironment;
   const smooth=T.MathUtils.smoothstep;
-  if(!u.field.value.userData.ready){this.group.visible=false;if(Date.now()>=retryAt)u.field.value=lookup();return false}
+  if(this.worker&&h>45&&h<3900){
+   const {x,z}=s.pos,tile=u.tile.value;
+   const distance=Math.max(Math.abs(x-tile.x),Math.abs(z-tile.y));
+   if(!this.pending&&(u.detail.value===u.shore.value||distance>2048)){
+    this.pending=true;
+    this.worker.postMessage({p:this.p,cx:Math.round(x/1024)*1024,cz:Math.round(z/1024)*1024,
+      extent:6144,size:this.size,soil:this.ground.toArray(),rock:this.rock.toArray()});
+   }
+   if(u.detail.value!==u.shore.value)u.detailBlend.value=Math.min(1,u.detailBlend.value+Math.max(dt,1/60)*2);
+  }
   this.age=Math.min(1,this.age+Math.max(dt,1/60)*2);
   const alpha=smooth(h,85,320)*(1-smooth(h,3000,Math.min(s.exitHeight-80,3900)))*this.age;
   this.group.visible=alpha>0;
   if(!this.group.visible)return false;
-  this.group.position.set(s.pos.x,Math.min(85,h*.25),s.pos.z);
+  const {x,z}=s.pos;
+  const anchor=this.group.position;
+  if(!this.sampled||Math.max(Math.abs(anchor.x-x),Math.abs(anchor.z-z))>320)
+   this.sample(Math.round(x/512)*512,Math.round(z/512)*512);
+  u.center.value.set(x,z);
   u.altitude.value=h;
   u.day.value=.045+.955*(state?.day??1);
-  u.cloudCover.value=this.cloud?Math.min(1,(state?.cloud??.28)*.6+env.opacity):0;
-  if(env&&this.view.scene.fog)u.fogTint.value.copy(this.view.scene.fog.color);
+  if(u.air.value&&this.view.scene.fog)u.fogTint.value.copy(this.view.scene.fog.color);
   else u.fogTint.value.set(0x080b11);
-  this.land.material.uniforms.blend.value=alpha;
-  if(this.cloud){
-   const t=(this.view.cloudTime||0)*(env.wind||0)/7000;
-   u.wind.value.set(t,t*.23);
-   this.cloud.material.uniforms.blend.value=alpha*Math.min(1,env.opacity*2.8);
-  }
+  u.blend.value=alpha;
   return h>=320&&this.age>=1;
  }
  dispose(){
   this.group.removeFromParent();
-  for(const m of this.group.children){m.geometry.dispose();m.material.dispose()}
+  this.worker?.terminate();
+  if(this.u.detail.value!==this.u.shore.value)this.u.detail.value.dispose();
+  this.u.shore.value.dispose();
+  this.land.geometry.dispose();
+  this.land.material.dispose();
  }
 }

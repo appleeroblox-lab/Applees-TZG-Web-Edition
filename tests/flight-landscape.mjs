@@ -4,6 +4,8 @@ import {bodies} from '../public/catalog.js';
 import {Flight} from '../public/flight.js';
 import {SurfaceSession} from '../public/surface.js';
 import {PlanetTransition} from '../public/planet-transition.js';
+import {height,SEA} from '../public/drift/land.js';
+import {ShipFlightEffects} from '../public/ship-flight-effects.js';
 import {globeHeight} from '../public/atmospheric-flight.js';
 const originalLoad=T.TextureLoader.prototype.load;
 const documentBefore=globalThis.document;
@@ -14,7 +16,7 @@ try {
   queueMicrotask(()=>ready(texture));
   return texture;
  };
- for(const name of ['Earth','Moon','Mars','Titan']){
+ for(const name of ['Earth','Moon','Mars','Titan','Hourglass']){
   const body=bodies.find(b=>b.name===name);
   const s=new SurfaceSession(new Flight(bodies));
   s.enter(body,true);
@@ -24,14 +26,35 @@ try {
   peer.userData.mode='ship';
   scene.add(ship,peer,ground);
   scene.fog=new T.Fog(0xaabbcc,45,200);
-  const tr=new PlanetTransition({session:s,scene,quality:'Low',mobile:true,celestial:{bodies}});
+  const minerals=new T.Group(),originalCloud=new T.Mesh(),root=new T.Group(),group=new T.Group(),puffs=new T.Group(),chunk=new T.Group();
+  originalCloud.material.userData.terrainCloud=true;
+  puffs.userData.clouds=true;
+  scene.add(group,minerals);minerals.add(originalCloud);group.add(root);root.add(puffs,chunk);
+  s.stream={group,drift:{root,clouds:true}};
+  const fx=new ShipFlightEffects({ship,model:new T.Group()},new T.Scene());
+  scene.add(fx.trails);fx.trails.visible=true;
+  const tr=new PlanetTransition({session:s,scene,minerals,quality:'Low',mobile:true,celestial:{bodies}});
   const step=h=>{s.pos.y=s.floor+h;tr.update({ship},1/30)};
   assert.equal(globeHeight(body),3000);
   step(55);await Promise.resolve();
   for(let i=0;i<22;i++)step(250);
   const l=tr.landscape;
   assert(l.group.visible&&ground.visible);
-  assert.equal(!!l.cloud,name!=='Moon');
+  assert.equal(l.group.children.length,1,'no replacement cloud sheet');
+  assert(l.group.renderOrder<fx.trails.renderOrder && l.group.renderOrder<fx.plume.group.renderOrder);
+  const {position}=l.land.geometry.attributes;
+  for(let i=0;i<position.count;i+=17){
+   const y=height(position.getX(i),position.getZ(i),s.drift);
+   assert(Math.abs(position.getY(i)-(s.drift.wet?Math.max(SEA,y):y))<.001);
+  }
+  if(name==='Hourglass'){
+   const {data,width}=l.u.shore.value.image;
+   for(let j=0;j<width;j++)for(let i=0;i<width;i++){
+    const x=-144+2*i+1,z=-138+2*j+1;
+    assert.equal(data[j*width+i]>=128,height(x,z,s.drift)>=SEA);
+   }
+   assert(data[64*width+64]>128&&data[0]<128);
+  }
   assert(l.group.children.reduce((a,m)=>a+m.geometry.index.count/3,0)<5100);
   for(const h of [500,1000,2000,2999,3000,3450,3000,2999,500]){
    step(h);
@@ -40,9 +63,11 @@ try {
    assert.equal(tr.globe.visible,h>=3000);
    assert(l.group.visible&&!ground.visible&&ship.visible&&peer.visible);
    assert.equal(l.land.material.uniforms.blend.value,h<=3000?1:.5);
-   if(l.cloud)assert(l.u.fogTint.value.equals(scene.fog.color));
+   assert(group.visible&&root.visible&&puffs.visible&&minerals.visible&&originalCloud.visible);
+   assert(!chunk.visible&&fx.trails.visible);
+   if(l.u.air.value)assert(l.u.fogTint.value.equals(scene.fog.color));
   }
-  step(0);assert(ground.visible&&!l.group.visible);
+  step(0);assert(chunk.visible&&ground.visible&&!l.group.visible);
   tr.reset();assert(!scene.children.includes(l.group));
   delete body.mesh;
  }

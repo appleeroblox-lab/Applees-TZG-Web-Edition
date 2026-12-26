@@ -341,7 +341,6 @@ function testDraw(draw,onSurface){
    }
    if(pausedTest('water')){hide(drift?.water);hide(caves.lakes)}
    if(pausedTest('weather')){
-    hide(surfaceView.transition.landscape?.cloud);
     for(const cloud of surfaceView.atmoClouds||[])hide(cloud);
     for(const cloud of surfaceView.gasClouds||[])hide(cloud);
     for(const child of drift?.root.children||[])if(child.isInstancedMesh)hide(child);

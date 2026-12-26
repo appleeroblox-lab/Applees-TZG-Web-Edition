@@ -26,7 +26,30 @@ vec3 ray=normalize(worldPoint-cameraPosition);vec3 center=planetCenter-cameraPos
 
 #include <colorspace_fragment>
 }`});this.limb=new T.Mesh(new T.SphereGeometry(body.r*1.025,64,40),limbMaterial);this.limb.name='Body-colored silhouette atmosphere';this.limb.userData.ownedGeometry=true;this.globe.add(this.limb);this.materials.push(limbMaterial);}this.globe.scale.setScalar(PLANET_VIEW_RADIUS/body.r);this.globe.visible=false;this.view.scene.add(this.globe);const texture=body.texture;if(texture&&globalThis.document?.createElementNS){const generation=this.generation;this.texturePending=true;const pending=new T.TextureLoader().load('./textures/'+texture,map=>{if(this.generation!==generation){map.dispose();return}map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;this.globeMap=map;this.texturePending=false;this.textureReady=true;this.surface.material.map=map;this.surface.material.color.set(0xffffff);this.surface.material.needsUpdate=true},undefined,()=>{if(this.generation===generation)this.texturePending=false});if(!this.textureReady)this.globeMap=pending}}
- hideGround(rig){const v=this.view,hide=o=>{if(!this.hidden.has(o))this.hidden.set(o,o.visible);o.visible=false};for(const root of v.scene.children){if(root.userData.mode==='ship'||root.userData.mode==='foot'||root===v.scene.userData.shipTrails||root===this.landscape?.group||root===this.globe||root===rig.ship||root===v.celestial?.group||root===v.aurora?.group||root.isLight)continue;if(root===v.minerals){for(const child of root.children)if(child!==v.skyDome)hide(child)}else if(root!==v.skyDome)hide(root)}}
+ hideGround(rig){
+  const v=this.view,stream=v.session.stream;
+  // Discard retired streamed chunks rather than retaining them until landing.
+  for(const o of this.hidden.keys())if(!o.parent)this.hidden.delete(o);
+  const hide=o=>{
+   if(!this.hidden.has(o))this.hidden.set(o,o.visible);
+   o.visible=false;
+  };
+  // Keep the original weather systems active. Earth owns its instanced
+  // clouds under the drift root. Other worlds use the minerals cloud pool.
+  for(const root of v.scene.children){
+   if(root.userData.shipTrail||root.userData.mode==='ship'||root.userData.mode==='foot'||
+    root===v.scene.userData.shipTrails||root===this.landscape?.group||root===this.globe||
+    root===rig.ship||root===v.celestial?.group||root===v.aurora?.group||root.isLight||root===v.skyDome)continue;
+   if(root===v.minerals){
+    for(const child of root.children)if(child!==v.skyDome&&!child.material?.userData?.terrainCloud)hide(child);
+   }else if(root===stream?.group&&stream.drift?.clouds){
+    for(const child of root.children){
+     if(child!==stream.drift.root)hide(child);
+     else for(const item of child.children)if(!item.userData.clouds)hide(item);
+    }
+   }else hide(root);
+  }
+ }
  update(rig,dt=1/60){const v=this.view,s=v.session;if(this.body!==s.body)this.build(s.body);if(!this.globe)return;
  const h=s.altitude,before=this.cover.mode;
  const orbit=h>=globeHeight(s.body);

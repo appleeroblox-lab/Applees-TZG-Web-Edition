@@ -329,6 +329,7 @@
     "placement-rules.js",
     "planet-base-layout.js",
     "planet-bases.js",
+    "flight-colors.js",
     "flight-landscape.js",
     "planet-transition.js",
     "player-account.js",
@@ -622,8 +623,7 @@
     "lift-corridors.js",
     "lift-ui.js",
     "lift.css",
-    "models/TZG-Mining-Elevator.glb",
-    "textures/flight-field.webp"
+    "models/TZG-Mining-Elevator.glb"
   ],
   "versionedFiles": [
     "multiplayer.css",
@@ -806,6 +806,7 @@
     "photo-library.js",
     "planet-base-layout.js",
     "planet-bases.js",
+    "flight-colors.js",
     "flight-landscape.js",
     "planet-transition.js",
     "player-account.js",
@@ -985,7 +986,7 @@
     "flight.js": 327,
     "forestry.js": 323,
     "friends-ui.js": 317,
-    "game.js": "329.8",
+    "game.js": "329.9",
     "gif-gallery.js": 96,
     "ground-weather.js": "327.2",
     "identity-ui.js": 91,
@@ -1130,9 +1131,9 @@
     "textures.js": 196,
     "atmospheric-flight.js": "329.8",
     "graphics-detail.js": 312,
-    "ship-flight-effects.js": 327,
+    "ship-flight-effects.js": "329.9",
     "ship-hazards.js": 326,
-    "planet-transition.js": "329.8",
+    "planet-transition.js": "329.9",
     "spherical-atmosphere.js": "329.8",
     "body-transition.js": 324,
     "distant-terrain.js": "327.3",
@@ -1283,7 +1284,8 @@
     "lift-paths.js": "329.4",
     "lift-corridors.js": "329.2",
     "lift-ui.js": "328.2",
-    "flight-landscape.js": "329.8"
+    "flight-colors.js": "329.9",
+    "flight-landscape.js": "329.9"
   },
   "publicReleaseVersion": 329,
   "clientVersion": "v0.0.329"

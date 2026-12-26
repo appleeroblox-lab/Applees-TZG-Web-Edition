@@ -400,8 +400,14 @@ if(process.argv.includes('--atmospheric-entry-only')){
   if(frame%10===0)await new Promise(resolve=>setImmediate(resolve));
   if(frame>=59&&state.surfaceView.transition.cover.mode==='ground'&&state.surfaceView.transition.cover.phase==='idle')break;
  }
- assert.equal(state.surfaceView.transition.globe.visible,false,JSON.stringify({alt:state.surface.altitude,blocked:state.isBlocked(),cover:state.surfaceView.transition.cover,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)}));assert.equal(state.surfaceView.transition.horizon,null);assert(state.surfaceStream.distant.mesh.visible);assert.equal($('terrainTransitionFade').style.opacity,'0');assert.notEqual(state.surfaceView.transition.surface.material,earth.mesh.material);
- console.log('PASS all PC/mobile landing/Return guards, camera mode/zoom preservation at entry and black-covered ground/orbit swap above 2500m with no ground-level globe.');process.exit(0)
+ assert.equal(state.surfaceView.transition.globe.visible,false,JSON.stringify({alt:state.surface.altitude,blocked:state.isBlocked(),cover:state.surfaceView.transition.cover,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)}));assert.equal(state.surfaceView.transition.horizon,null);const landscape=state.surfaceView.transition.landscape;
+ assert(landscape.group.visible&&landscape.land.visible,'curved terrain is visible at 2300 m');
+ assert.equal(landscape.land.material.uniforms.blend.value,1);
+ assert.equal(state.surfaceStream.distant.mesh.visible,false,'avoid drawing the flat disk behind curved terrain');
+ state.surface.pos.y=state.surface.floor+60;state.surface.vel.set(0,0,0);queued();
+ assert.equal(landscape.group.visible,false);
+ assert(state.surfaceStream.distant.mesh.visible,'local terrain returns on descent');assert.equal($('terrainTransitionFade').style.opacity,'0');assert.notEqual(state.surfaceView.transition.surface.material,earth.mesh.material);
+ console.log('PASS all PC/mobile landing/Return guards, camera mode/zoom preservation at entry and continuous curved terrain and 3000m globe transition with no ground-level globe.');process.exit(0)
 }
 if(process.argv.includes('--graphics-navigation-only')){
  const earth=state.flight.bodies.find(b=>b.name==='Earth');state.enterSurface(earth,true);state.surfaceView.environment.running=true;

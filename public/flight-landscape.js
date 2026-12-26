@@ -130,20 +130,24 @@ export class FlightLandscape{
   this.group.add(this.land);
   view.scene.add(this.group);
   this.start=globeHeight(body);
-  this.age=0;
-  this.size=mobile?320:512;
+  this.extent=12288;
+  this.pending=false;
+  this.size=mobile?256:448;
   if(!p.oceanWorld&&typeof Worker!=='undefined'){
    try{
     this.worker=new Worker(new URL('./flight-colors.js?v=329.9',import.meta.url),{type:'module'});
     this.worker.onerror=()=>{this.worker?.terminate();this.worker=null};
     this.worker.onmessage=({data:{cx,cz,rgba}})=>{
      this.pending=false;
+     // Drop a late tile after a long jump. The coarse mesh still follows the ship.
+     const {x,z}=this.view.session.pos;
+     if(Math.hypot(x-cx,z-cz)>this.extent*.45)return;
      const tex=new T.DataTexture(rgba,this.size,this.size);
      tex.magFilter=tex.minFilter=T.LinearFilter;
      tex.needsUpdate=true;
      if(this.u.detail.value!==map)this.u.detail.value.dispose();
      this.u.detail.value=tex;
-     this.u.tile.value.set(cx,cz,6144);
+     this.u.tile.value.set(cx,cz,this.extent);
     };
    }catch{this.worker=null}
   }
@@ -163,24 +167,22 @@ export class FlightLandscape{
   this.group.position.set(cx,0,cz);
   this.sampled=true;
  }
- update(h,dt){
+ update(h,dt,visible=true){
   const {session:s}=this.view,u=this.u,state=s.orbitLight||s.earthEnvironment;
-  const smooth=T.MathUtils.smoothstep;
-  if(this.worker&&h>45&&h<this.start+500){
+
+  if(this.worker&&(visible||h>100&&h<this.start+500)){
    const {x,z}=s.pos,tile=u.tile.value;
    const distance=Math.max(Math.abs(x-tile.x),Math.abs(z-tile.y));
-   if(!this.pending&&(u.detail.value===u.shore.value||distance>4096)){
+   if(!this.pending&&(u.detail.value===u.shore.value||distance>this.extent*.21)){
     this.pending=true;
     this.worker.postMessage({p:this.p,cx:Math.round(x/2048)*2048,cz:Math.round(z/2048)*2048,
-      extent:12288,size:this.size,soil:this.ground.toArray(),rock:this.rock.toArray()});
+      extent:this.extent,size:this.size,soil:this.ground.toArray(),rock:this.rock.toArray()});
    }
    if(u.detail.value!==u.shore.value)u.detailBlend.value=Math.min(1,u.detailBlend.value+Math.max(dt,1/60)*2);
   }
-  if(h<=85||h>=this.start+500){this.group.visible=false;return false}
-  this.age=Math.min(1,this.age+Math.max(dt,1/60)*2);
-  const alpha=smooth(h,85,320)*this.age;
-  this.group.visible=alpha>0;
-  if(!this.group.visible)return false;
+  this.group.visible=visible;
+  if(!visible&&!this.sampled&&h>100&&h<320)this.sample(Math.round(s.pos.x/512)*512,Math.round(s.pos.z/512)*512);
+  if(!visible)return false;
   const {x,z}=s.pos;
   const anchor=this.group.position;
   if(!this.sampled||Math.max(Math.abs(anchor.x-x),Math.abs(anchor.z-z))>320)
@@ -190,8 +192,8 @@ export class FlightLandscape{
   u.day.value=.045+.955*(state?.day??1);
   if(u.air.value&&this.view.scene.fog)u.fogTint.value.copy(this.view.scene.fog.color);
   else u.fogTint.value.set(0x080b11);
-  u.blend.value=alpha;
-  return h>=320&&this.age>=1;
+  u.blend.value=1;
+  return true;
  }
  dispose(){
   this.group.removeFromParent();

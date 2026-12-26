@@ -1137,7 +1137,7 @@
     "graphics-detail.js": 312,
     "ship-flight-effects.js": "329.9",
     "ship-hazards.js": 326,
-    "planet-transition.js": "329.12",
+    "planet-transition.js": "329.13",
     "spherical-atmosphere.js": "329.10",
     "body-transition.js": 324,
     "distant-terrain.js": "327.3",
@@ -1289,7 +1289,7 @@
     "lift-corridors.js": "329.2",
     "lift-ui.js": "328.2",
     "flight-colors.js": "329.9",
-    "flight-landscape.js": "329.12",
+    "flight-landscape.js": "329.13",
     "flight-warning.js": "329.11",
     "flight-warning.css": "329.11"
   },

@@ -7,7 +7,7 @@ import {surfaceFrame} from './surface-frame.js';
 // Geometry is swapped only after a complete black frame, never dissolved in view.
 export class TerrainViewSwitch{
  constructor(){this.mode='ground';this.target='ground';this.phase='idle';this.elapsed=0;this.opacity=0}
- update(dt,target){if(this.phase==='idle'&&target!==this.mode){this.target=target;this.phase='out';this.elapsed=0}if(this.phase==='out'){this.elapsed+=dt;this.opacity=Math.min(1,this.elapsed/.25);if(this.opacity===1)this.phase='covered'}else if(this.phase==='covered'){this.mode=this.target;this.phase='in';this.elapsed=0;this.opacity=1}else if(this.phase==='in'){this.elapsed+=dt;this.opacity=Math.max(0,1-this.elapsed/.35);if(this.opacity===0)this.phase='idle'}return this.mode}
+ update(dt,target){if(this.phase==='idle'&&target!==this.mode){this.target=target;this.phase='out';this.elapsed=0}if(this.phase==='out'){this.elapsed+=dt;this.opacity=Math.min(1,this.elapsed/.25);if(this.opacity===1)this.phase='covered'}else if(this.phase==='covered'){this.mode=this.target=target;this.phase='in';this.elapsed=0;this.opacity=1}else if(this.phase==='in'){this.elapsed+=dt;this.opacity=Math.max(0,1-this.elapsed/.35);if(this.opacity===0)this.phase='idle'}return this.mode}
 }
 export class PlanetTransition{
  constructor(view){this.view=view;this.terrain={value:1};this.opacity={value:0};this.body=null;this.globe=null;this.limb=null;this.horizon=null;this.materials=[];this.frame=new T.Quaternion();this.cover=new TerrainViewSwitch();this.hidden=new Map();this.onFade=null;this.globeMap=null;this.textureReady=false;this.generation=0;this.travel=new T.Quaternion();this.lastPosition=new T.Vector3();this.baseRotation=new T.Quaternion();this.moveAxis=new T.Vector3();this.motionStep=new T.Quaternion();this.sunDirection=new T.Vector3(0,1,0);}
@@ -60,16 +60,17 @@ vec3 ray=normalize(worldPoint-cameraPosition);vec3 center=planetCenter-cameraPos
  update(rig,dt=1/60,camera=null){const v=this.view,s=v.session;if(this.body!==s.body)this.build(s.body);if(!this.globe)return;
  const h=s.altitude,before=this.cover.mode;
  const start=globeHeight(s.body);
- const target=h>=start-(before==='orbit'?100:0)?'orbit':'ground';
- const orbit=this.cover.update(dt,target)==='orbit';
- this.onFade?.(this.cover.opacity);
- if(before!==this.cover.mode)this.restore();
- if(!this.landscape&&h>45&&h<start+500&&globalThis.document?.createElementNS&&s.drift)
+ // Prepare the distant mesh without drawing it over the normal terrain.
+ if(!this.landscape&&h>100&&h<start+500&&globalThis.document?.createElementNS&&s.drift)
   this.landscape=new FlightLandscape(v,s.body);
- if(orbit&&this.landscape)this.landscape.group.visible=false;
- const distant=!orbit&&this.landscape?.update(h,dt);
- if(!orbit&&!distant&&this.hidden.size)this.restore();
- if(distant)this.hideGround(rig);
+ const upper=h>=start-(before==='orbit'?100:0);
+ const distant=this.landscape&&h>=(before==='flight'?110:160);
+ const target=upper?'orbit':distant?'flight':'ground';
+ const mode=this.cover.update(dt,target),orbit=mode==='orbit';
+ this.onFade?.(this.cover.opacity);
+ if(before!==mode)this.restore();
+ this.landscape?.update(h,dt,mode==='flight');
+ if(mode==='flight')this.hideGround(rig);
  this.globe.visible=orbit;this.terrain.value=orbit?0:1;this.opacity.value=orbit?1:0;if(orbit&&before!==this.cover.mode){this.baseRotation.copy(s.body.mesh.quaternion);this.lastPosition.copy(s.pos)}if(orbit&&dt>0){this.cloudOffset.value=(this.cloudOffset.value+dt*.0012)%1;const dx=s.pos.x-this.lastPosition.x,dz=s.pos.z-this.lastPosition.z,distance=Math.hypot(dx,dz);if(distance>0&&distance<2000){this.moveAxis.set(-dz,0,dx).normalize();this.motionStep.setFromAxisAngle(this.moveAxis,distance/PLANET_VIEW_RADIUS);this.travel.premultiply(this.motionStep).normalize()}}this.lastPosition.copy(s.pos);this.frame.setFromRotationMatrix(surfaceFrame(s.body,s.normal,v.celestial?.bodies||s.flight.bodies));this.globe.quaternion.copy(this.travel).multiply(this.frame).multiply(this.baseRotation);
  // The original horizon stays at the simulation radius throughout orbit.
  this.globe.position.set(s.pos.x,surfaceHeight(s.pos.x,s.pos.z)-12-PLANET_VIEW_RADIUS,s.pos.z);

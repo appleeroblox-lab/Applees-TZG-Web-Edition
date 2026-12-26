@@ -178,7 +178,7 @@ export class FlightLandscape{
   }
   if(h<=85||h>=this.start+500){this.group.visible=false;return false}
   this.age=Math.min(1,this.age+Math.max(dt,1/60)*2);
-  const alpha=smooth(h,85,320)*(1-smooth(h,this.start,this.start+500))*this.age;
+  const alpha=smooth(h,85,320)*this.age;
   this.group.visible=alpha>0;
   if(!this.group.visible)return false;
   const {x,z}=s.pos;

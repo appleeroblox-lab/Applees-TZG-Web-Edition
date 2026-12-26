@@ -1,7 +1,8 @@
 import {FlightLandscape} from './flight-landscape.js';
 import {atmosphereProfile} from './atmosphere-profiles.js?v=119';
 import * as T from './vendor/three.module.js';
-import {hasAtmosphere,hasGlobeMode,globeHeight,globeExitHeight,PLANET_VIEW_RADIUS} from './atmospheric-flight.js?v=168';
+import {hasAtmosphere,hasGlobeMode,globeHeight,PLANET_VIEW_RADIUS} from './atmospheric-flight.js?v=168';
+import {surfaceHeight} from './surface.js?v=170';
 import {surfaceFrame} from './surface-frame.js';
 // Geometry is swapped only after a complete black frame, never dissolved in view.
 export class TerrainViewSwitch{
@@ -47,44 +48,31 @@ vec3 ray=normalize(worldPoint-cameraPosition);vec3 center=planetCenter-cameraPos
     root===v.scene.userData.shipTrails||root===this.landscape?.group||root===this.globe||
     root===rig.ship||root===v.celestial?.group||root===v.aurora?.group||root.isLight||root===v.skyDome)continue;
    if(root===v.minerals){
-    for(const child of root.children)if(child!==v.skyDome&&!child.material?.userData?.terrainCloud)hide(child);
+    for(const child of root.children)if(child!==v.skyDome&&(this.cover.mode==='orbit'||!child.material?.userData?.terrainCloud))hide(child);
    }else if(root===stream?.group&&stream.drift?.clouds){
     for(const child of root.children){
      if(child!==stream.drift.root)hide(child);
-     else for(const item of child.children)if(!item.userData.clouds)hide(item);
+     else for(const item of child.children)if(this.cover.mode==='orbit'||!item.userData.clouds)hide(item);
     }
    }else hide(root);
   }
  }
  update(rig,dt=1/60,camera=null){const v=this.view,s=v.session;if(this.body!==s.body)this.build(s.body);if(!this.globe)return;
  const h=s.altitude,before=this.cover.mode;
- const start=globeHeight(s.body),orbit=h>=start;
- this.cover.mode=this.cover.target=orbit?'orbit':'ground';
- if(!this.landscape&&h>45&&h<start+650&&globalThis.document?.createElementNS&&s.drift)
+ const start=globeHeight(s.body);
+ const target=h>=start-(before==='orbit'?100:0)?'orbit':'ground';
+ const orbit=this.cover.update(dt,target)==='orbit';
+ this.onFade?.(this.cover.opacity);
+ if(before!==this.cover.mode)this.restore();
+ if(!this.landscape&&h>45&&h<start+500&&globalThis.document?.createElementNS&&s.drift)
   this.landscape=new FlightLandscape(v,s.body);
- const distant=this.landscape?.update(h,dt);
+ if(orbit&&this.landscape)this.landscape.group.visible=false;
+ const distant=!orbit&&this.landscape?.update(h,dt);
  if(!orbit&&!distant&&this.hidden.size)this.restore();
- if(!orbit&&distant)this.hideGround(rig);
- // While the curved terrain fully covers the planet, skip the duplicate disk.
- const opacity=distant?this.landscape.land.material.uniforms.blend.value:0;
- this.surface.visible=opacity<1;
- if(this.limb){
-  this.limb.visible=opacity<1;
-  this.limb.material.uniforms.rimFade.value=1-opacity;
- }
+ if(distant)this.hideGround(rig);
  this.globe.visible=orbit;this.terrain.value=orbit?0:1;this.opacity.value=orbit?1:0;if(orbit&&before!==this.cover.mode){this.baseRotation.copy(s.body.mesh.quaternion);this.lastPosition.copy(s.pos)}if(orbit&&dt>0){this.cloudOffset.value=(this.cloudOffset.value+dt*.0012)%1;const dx=s.pos.x-this.lastPosition.x,dz=s.pos.z-this.lastPosition.z,distance=Math.hypot(dx,dz);if(distance>0&&distance<2000){this.moveAxis.set(-dz,0,dx).normalize();this.motionStep.setFromAxisAngle(this.moveAxis,distance/PLANET_VIEW_RADIUS);this.travel.premultiply(this.motionStep).normalize()}}this.lastPosition.copy(s.pos);this.frame.setFromRotationMatrix(surfaceFrame(s.body,s.normal,v.celestial?.bodies||s.flight.bodies));this.globe.quaternion.copy(this.travel).multiply(this.frame).multiply(this.baseRotation);
- // Keep the travel frame and simulation scale fixed. Pull the visual globe
- // back only after the local terrain crossfade has ended.
- const zoom=T.MathUtils.smoothstep(h,start+500,globeExitHeight(s.body)-220);
- const half=(camera?.fov||60)*Math.PI/360;
- const fit=Math.atan(Math.tan(half)*Math.min(1,camera?.aspect||1));
- const radius=this.displayRadius=PLANET_VIEW_RADIUS/(1+zoom*39);
- const gap=T.MathUtils.lerp(h+12,radius/Math.sin(fit*.81)-radius,zoom);
- this.globe.scale.setScalar(radius/s.body.r);
- this.globe.position.set(s.pos.x,s.pos.y-gap-radius,s.pos.z);
- if(this.limb){
-  this.limb.material.uniforms.planetRadius.value=radius;
-  this.limb.material.uniforms.planetCenter.value.copy(this.globe.position);
- }
+ // The original horizon stays at the simulation radius throughout orbit.
+ this.globe.position.set(s.pos.x,surfaceHeight(s.pos.x,s.pos.z)-12-PLANET_VIEW_RADIUS,s.pos.z);
+ this.limb?.material.uniforms.planetCenter.value.copy(this.globe.position);
  if(!orbit)return;this.hideGround(rig);const source=s.body.mesh.material,map=this.textureReady?this.globeMap:source?.map;if(this.surface.material.map!==map){this.surface.material.map=map||null;this.surface.material.needsUpdate=true}if(this.textureReady)this.surface.material.color.set(0xffffff);else this.surface.material.color.copy(source?.color||new T.Color(s.body.color||'#468bd1'));this.sunDirection.copy(s.orbitLight?.sun||s.earthEnvironment?.sun||v.sun?.position||new T.Vector3(0,1,0)).normalize();this.limb?.material.uniforms.sunDirection.value.copy(this.sunDirection);if(v.skyDome)v.skyDome.renderOrder=-10}
 }

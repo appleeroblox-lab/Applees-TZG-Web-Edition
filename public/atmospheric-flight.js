@@ -30,4 +30,7 @@ export function atmosphereAltitude(session){if(session?.active&&session.body?.so
 // Leave room for the chase camera and ship outside the ordinary space sphere.
 export function surfaceExitRadius(body){return Math.max(atmosphereBoundary(body)+.05,body.r+Math.max(20,body.r*.15))}
 export function canLandHere(session){return !!(session?.active&&session.body?.solid&&session.body.landable!==false&&!session.onGround&&!session.crew?.onFoot&&session.phase!=='countdown'&&session.phase!=='descending'&&(!hasAtmosphere(session.body)||session.altitude<LANDING_HEIGHT))}
-export function advanceLocalDay(session){return !!(session?.active&&session.body?.solid)}
+export function advanceLocalDay(session,transition){
+ return !!(session?.active&&session.body?.solid&&(!hasGlobeMode(session.body)||
+  (session.altitude<globeHeight(session.body)&&transition?.cover?.mode!=='orbit')));
+}

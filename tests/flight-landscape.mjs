@@ -6,7 +6,7 @@ import {SurfaceSession} from '../public/surface.js';
 import {PlanetTransition} from '../public/planet-transition.js';
 import {height,SEA} from '../public/drift/land.js';
 import {ShipFlightEffects} from '../public/ship-flight-effects.js';
-import {globeHeight} from '../public/atmospheric-flight.js';
+import {globeHeight,PLANET_VIEW_RADIUS} from '../public/atmospheric-flight.js';
 const originalLoad=T.TextureLoader.prototype.load;
 const documentBefore=globalThis.document;
 try {
@@ -58,21 +58,21 @@ try {
    assert(data[64*width+64]>128&&data[0]<128);
   }
   assert(l.group.children.reduce((a,m)=>a+m.geometry.index.count/3,0)<5100);
-  for(const h of [500,1000,start-1,start,start+250,start,start-1,500]){
-   step(h);
+  for(const h of [500,1000,start-1,start,start+250,start,start-101,500]){
+   for(let i=0;i<30;i++)step(h);
    assert.equal(tr.cover.mode,h>=start?'orbit':'ground');
    assert.equal(tr.cover.opacity,0);
    assert.equal(tr.globe.visible,h>=start);
-   assert(l.group.visible&&!ground.visible&&ship.visible&&peer.visible);
-   assert.equal(l.land.material.uniforms.blend.value,h<=start?1:.5);
-   assert(group.visible&&root.visible&&puffs.visible&&minerals.visible&&originalCloud.visible);
+   assert.equal(l.group.visible,h<start);assert(!ground.visible&&ship.visible&&peer.visible);
+   assert.equal(l.land.material.uniforms.blend.value,1);
+   assert(group.visible&&root.visible&&minerals.visible&&puffs.visible===(h<start)&&originalCloud.visible===(h<start));
    assert(!chunk.visible&&fx.trails.visible);
    if(l.u.air.value)assert(l.u.fogTint.value.equals(scene.fog.color));
   }
-  step(start+1850);
+  for(let i=0;i<30;i++)step(start+1850);
   assert(!l.group.visible&&tr.surface.visible);
-  assert(tr.displayRadius/(s.pos.y-tr.globe.position.y)<Math.sin(Math.PI/6),'whole globe fits a 60-degree view');
-  step(0);assert(chunk.visible&&ground.visible&&!l.group.visible);
+  assert(Math.abs(tr.globe.scale.x*body.r-PLANET_VIEW_RADIUS)<.01,'original globe scale');
+  for(let i=0;i<30;i++)step(0);assert(chunk.visible&&ground.visible&&!l.group.visible);
   tr.reset();assert(!scene.children.includes(l.group));
   delete body.mesh;
  }

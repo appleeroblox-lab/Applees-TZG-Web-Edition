@@ -50,7 +50,7 @@ import {ShipCameraModes,SHIP_CAMERA_MODES,SHIP_CAMERA_NAMES} from './ship-camera
 import {installSettingsAppearance,syncRangeFill} from './settings-appearance.js?v=155';
 import {WarpTunnel,WarpShipMotion,warpWhiteFade} from './warp-effects.js?v=132';
 import {SurfaceMinimap} from './minimap.js?v=187';
-import {canLandHere} from './atmospheric-flight.js?v=168';
+import {canLandHere,advanceLocalDay} from './atmospheric-flight.js?v=168';
 import {updateSurfaceAir} from './spherical-atmosphere.js?v=168';
 import {surfaceFrame} from './surface-frame.js';
 import {ShipFlightEffects,ensureTrailsControl} from './ship-flight-effects.js?v=182';
@@ -393,10 +393,12 @@ function render(){
  miningLift.update(paused?0:dt,multiplayer,blocked&&!$('liftPanel').open);
  if(proto?.transit){multiplayer?.update(dt,null,null);setWarpControls(true);achievementTracking?.activityMode('debug');debugMenu?.update(dt);proto.frame(dt,accountLocked||paused||webglLost||!!$('settingsDialog').open||layoutMode,tunnelRollInput());return;}if(started&&!paused&&!webglLost&&!$('settingsDialog').hasAttribute('open')){
   const env=surfaceView.environment;
-  env.step(dt);
-  if(multiplayer?.entered&&multiplayer.network.room&&env.running){
-   const room=multiplayer.network.room;
-   env.hour=(10+Math.max(0,Date.now()+multiplayer.network.serverOffset-room.created)*24/(env.dayMinutes*60000))%24;
+  if(!surface.active||!hasGlobeMode(surface.body)||advanceLocalDay(surface,surfaceView.transition)){
+   env.step(dt);
+   if(multiplayer?.entered&&multiplayer.network.room&&env.running){
+    const room=multiplayer.network.room;
+    env.hour=(10+Math.max(0,Date.now()+multiplayer.network.serverOffset-room.created)*24/(env.dayMinutes*60000))%24;
+   }
   }
  }const experimentalWarp=!!experimental?.runtime?.transit||experimental?.runtime?.returnFade!==undefined;
  if(experimentalWarp&&!experimentalWarpActive)closeGameMenus();

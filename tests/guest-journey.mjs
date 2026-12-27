@@ -11,7 +11,16 @@ assert.equal(hydrated.uid,null);assert.equal(hydrated.state.fp,0);assert.equal(d
 const guestRow={id:'2',display_name:'Visitor',guest:true,body:'Hello explorers',created_at:new Date().toISOString()};account.chat.messages.set('2',guestRow);account.chat.render();assert.equal(document.querySelector('#chatMessages .guestTag').textContent,'- Guest');const renderedGuest=account.chat.nodes.get('2');account.chat.render();assert.equal(account.chat.nodes.get('2'),renderedGuest,'unchanged guest messages keep their DOM and scroll position');account.guest=false;account.chat.nodes.get('2').remove();account.chat.nodes.delete('2');account.chat.render();assert.equal(document.querySelector('#chatMessages .guestTag').textContent,'- Guest','members see the same guest label');account.guest=true;
 const journeyCSS=fs.readFileSync('public/journey.css','utf8');assert(!/\.guestMode\s+#chatForm/.test(journeyCSS),'guest composer must not be hidden by legacy CSS');let guestSendCalls=0;const realGuestSend=account.guestAccess.send;account.guestAccess.send=async()=>{guestSendCalls++};await account.chat.send();assert.equal(guestSendCalls,1,'normal chat Send routes to guest send even when account.ready is false');account.guestAccess.send=realGuestSend;
 for(const name of ['tzg_chat_send','tzg_social_action','tzg_reward_claim','tzg_account_manage','tzg_player_save','tzg_social_messages'])await assert.rejects(account.rpc(name),/Log in/);document.getElementById('friendsBtn').click();assert.match(account.guestAccess.menu.textContent,/Party & Friends/);assert.match(account.guestAccess.menu.textContent,/private messages/);assert.equal(account.guestAccess.menu.querySelector('.journeyClose').textContent,'×');account.guestAccess.open();assert.equal(account.guestAccess.menu.querySelector('input').value,'Guest Tester');assert(!account.guestAccess.menu.textContent.includes('Private ID'));assert.equal(account.guestAccess.menu.querySelector('.guestNameActions').children.length,2,'Save and Close share one action row');assert(document.getElementById('chatReportOpen').hidden,'guest reports unavailable');await account.guestAccess.rpc('tzg_guest_profiles',{p_query:'space'});account.guestAccess.profile({username:'spacefriend',display_name:'Friend',bio:'Public bio'});assert.equal(document.getElementById('chatProfileBio').textContent,'Public bio');assert(!account.profileView.actions.textContent.includes('Add friend'));
-await account.journey.load();window.dispatchEvent(new window.Event('tzg-play'));assert(!account.journey.root.hidden);assert.match(account.journey.root.textContent,/FlightPoints/);account.journey.step=1;account.journey.draw();assert.match(account.journey.root.textContent,/Tap Launch/);account.journey.skip();assert(!account.journey.completed,'skipping does not mark the tutorial completed');account.journey.start();await account.journey.finish();assert(account.journey.guestState.tutorial_done);assert(!calls.some(([name])=>name==='tzg_onboarding_state'),'guest tutorial stays in memory');const reloadedGuest=new PlayerJourney({account,mobile:true});await reloadedGuest.load();assert(reloadedGuest.completed,'guest completion persists on this device');reloadedGuest.playing=true;reloadedGuest.maybeStart();assert(reloadedGuest.root.hidden);account.journey.start();assert(!account.journey.root.hidden);account.journey.close();
+await account.journey.load();window.dispatchEvent(new window.Event('tzg-play'))
+assert(!account.journey.running,'legacy tutorial must stay inactive')
+assert.equal(typeof account.journey.skip,'undefined')
+const {guestState,installTraining}=await import('../public/first-flight.js')
+window.tzgNewGuest=true
+assert.equal(guestState().step,0)
+localStorage.setItem('tzg-first-flight-1:guest',JSON.stringify({step:29}))
+window.tzgNewGuest=false
+assert.equal(guestState().step,29,'guest stage survives re-entry on this device')
+assert(!calls.some(([name])=>name==='tzg_training_state'),'guest stages are local')
 account.guestAccess.login('login');document.getElementById('accountEmail').value='test@example.test';document.getElementById('accountPassword').value='long-password-fixture';await account.submit();assert(account.ready&&!account.guest);assert.equal(hydrated.uid,'registered');assert.equal(hydrated.state.fp,77,'member server save replaces temporary guest inventory');assert(account.guestAccess.badge.hidden);assert(!document.getElementById('chatForm').hidden);// Re-enter after signing out of a loaded member session. The loader must cover the
 // entire asynchronous Home handoff, and the login overlay must stay hidden on success.
 account.cloud?.dispose();account.cloud=null;account.ready=false;account.guest=false;account.user=null;account.profile=null;account.loadedId=null;account.gate.hidden=false;account.syncInert();
@@ -25,8 +34,39 @@ let snapshot={fp:20,rc:3,inventory:[]},revision=0,rewardCalls=0,loseResponse=tru
 // Repeated map refreshes must preserve an already-painted thumbnail bitmap.
 let clears=0;const ctx={clearRect(){},save(){},beginPath(){},arc(){},clip(){},fillRect(){},restore(){}};const thumbnail={_width:0,_height:0,get width(){return this._width},set width(v){this._width=v;clears++},get height(){return this._height},set height(v){this._height=v;clears++},getContext:()=>ctx};const atlas=Object.create(SystemAtlas.prototype);Object.assign(atlas,{canvas:{closest:()=>({open:false,hasAttribute:()=>false})},thumbnails:new Map(),thumbnailImages:new WeakMap(),images:new Map()});const planet={id:'test',color:'#abcdef',type:'MOON'};atlas.thumbnail(planet,thumbnail);const firstClears=clears;atlas.thumbnail(planet,thumbnail);assert.equal(clears,firstClears,'cached thumbnail refresh does not erase its canvas');console.log('PASS map thumbnail: hidden maps defer textures and repeated cached paints preserve the bitmap.');
 
-// Member completion survives a failed request and reload, retries by identity, and never leaks across accounts.
-let failCompletion=true,savedCompletion=false;const member={loadedId:'member-a',guest:false,rpc:async(name,args={})=>{if(args.p_tutorial_done){if(failCompletion)throw Error('offline');savedCompletion=true}return{tutorial_done:savedCompletion,tips_enabled:true}}};const tutorial=new PlayerJourney({account:member});await tutorial.load();tutorial.playing=true;tutorial.start();for(let i=0;i<7;i++)tutorial.root.lastElementChild.lastElementChild.click();assert.equal(tutorial.step,7);tutorial.root.lastElementChild.lastElementChild.click();await new Promise(r=>setTimeout(r,0));assert(tutorial.completed&&tutorial.completionPending);assert(JSON.parse(localStorage.getItem(tutorial.storageKey())).pending);const reloadTutorial=new PlayerJourney({account:member});await reloadTutorial.load();assert(reloadTutorial.completed&&reloadTutorial.completionPending);failCompletion=false;await reloadTutorial.persistCompletion();assert(savedCompletion&&!reloadTutorial.completionPending);member.loadedId='member-b';savedCompletion=false;await reloadTutorial.load();assert(!reloadTutorial.completed,'a different member gets their own tutorial state');clearTimeout(tutorial.retryTimer);clearTimeout(reloadTutorial.retryTimer);
+// Resume active members, retry an interrupted step, and exclude completed accounts.
+let offline=true
+const stages=new Map([['member-a',32],['member-b',64],['member-c',0]])
+const member={loadedId:'member-a',guest:false,async rpc(name,args){
+ const step=stages.get(this.loadedId)
+ if(name==='tzg_training_state')return {step}
+ assert.equal(name,'tzg_training_step')
+ assert.equal(args.p_step,step)
+ if(offline)throw Error('offline')
+ stages.set(this.loadedId,step+1)
+ return {step:step+1}
+}}
+const training=installTraining({account:()=>member,pose:()=>null,economy:{}})
+await training.connect()
+assert(training.active())
+assert(training.canWarp({id:'Moon'}))
+training.event('warp',{id:'Moon'})
+await new Promise(r=>setTimeout(r,0))
+assert.equal(stages.get('member-a'),32)
+await training.connect()
+offline=false
+training.event('warp',{id:'Moon'})
+await new Promise(r=>setTimeout(r,0))
+assert.equal(stages.get('member-a'),34)
+member.loadedId='member-b'
+await training.connect()
+assert(!training.active(),'completed member does not restart')
+member.loadedId='member-c'
+await training.connect()
+assert(training.active(),'existing member without completion starts training')
+assert(!training.canWarp({id:'Moon'}))
+training.reset()
+assert.equal(guestState().step,29,'member sessions preserve device guest stage')
 // Reward availability announces once per claim window and refreshes after the next UTC day.
 let pings=0,notices=[];const rewards=Object.create(PlayerRewards.prototype);Object.assign(rewards,{account:{ready:true,guest:false,loadedId:'member-a',journey:{playing:true},gate:{hidden:true},chat:{ping(){pings++}}},state:{daily_available:true,next_claim_at:'2026-10-29T00:00:00Z'},notify:text=>notices.push(text)});rewards.announceReady();rewards.announceReady();assert.equal(pings,1);rewards.state.next_claim_at='2026-10-30T00:00:00Z';rewards.announceReady();assert.equal(pings,2);rewards.account.guest=true;rewards.announceReady();assert.equal(pings,2);assert.equal(DAILY_REWARDS[6].type,'tnt');assert.equal(DAILY_REWARDS[6].qty,64);console.log('PASS tutorial durable completion/retry/isolation; guest feature dialogs; reward readiness sound deduplication and Day 7 TNT.');
 // Server item deltas preserve supplies mined while the reward request is in flight.
@@ -35,3 +75,4 @@ let itemSnapshot={fp:0,rc:0,inventory:[{body:'Earth',type:'wood-planks',qty:5}]}
 assert.equal(document.getElementById('chatToggle').nextElementSibling,document.getElementById('dailyRewardsOpen'),'Daily Rewards is immediately beside Global Chat');
 
 assert.equal(document.getElementById('accountAvatarEdit').querySelectorAll('img,svg').length,1,'profile photo edit uses exactly one pencil icon');
+

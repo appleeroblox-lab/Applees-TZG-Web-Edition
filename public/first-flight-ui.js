@@ -168,7 +168,7 @@ export class Instructor{
   document.body.append(root)
   ;[this.note,this.ring,this.arrow,this.range]=root.children
  }
- hide(){if(this.root.matches(':popover-open'))this.root.hidePopover();this.root.hidden=true;if(this.dialog){this.dialog.remove();this.dialog=null}}
+ hide(){if(this.root.hidePopover&&this.root.matches(':popover-open'))this.root.hidePopover();this.root.hidden=true;if(this.dialog){this.dialog.remove();this.dialog=null}}
  destroy(){this.hide();this.dialog?.remove();this.root.remove()}
  show(i,key,language,mobile,button,point,camera,distance){
   const {root,note,ring,arrow,range}=this

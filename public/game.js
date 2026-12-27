@@ -1012,6 +1012,9 @@ installMenuSizes(document);ensureTrailsControl(document).onchange=()=>{shipTrail
 
 surfaceStream.setGrassAmount($('grassAmount').value);$('terrainDecorations').onchange=()=>surfaceStream.setDecorations($('terrainDecorations').checked);$('grassAmount').oninput=()=>{surfaceStream.setGrassAmount($('grassAmount').value);$('grassAmountValue').textContent=surfaceStream.grassAmount+'%'};
 restoringDevicePreferences=true;try{devicePreferences=installDeviceSettings(document,deviceStorage)}finally{restoringDevicePreferences=false}
+const collisionToggle=$('shipCollision');
+surface.shipCollision=collisionToggle.checked!==false;
+collisionToggle.addEventListener('change',()=>{surface.shipCollision=collisionToggle.checked});
 for(const[id,icon]of [['chatToggle','chat'],['friendsBtn','friends'],['accountBtn','account'],['mapBtn','globe'],['menuBtn','more'],['railSearch','search'],['selectTarget','globe'],['addStop','add-friend']]){const node=$(id);if(['chatToggle','friendsBtn','accountBtn','mapBtn','menuBtn'].includes(id)){node.querySelectorAll('.uiIcon,svg').forEach(n=>n.remove());if(id==='mapBtn')node.firstChild?.nodeType===3&&(node.firstChild.nodeValue='')}iconButton(node,icon)}
 installMapSettings(document,key=>{if(['quality','body','bloom','orbit','atmospheres','moons'].includes(key))systemAtlas.gpu?.swap(systemAtlas.rows,systemAtlas.orbits);systemAtlas.distance=Math.min(systemAtlas.distance,mapSettings.maxZoom);systemAtlas.requestDraw()});const mapTitle=$('mapDialog').querySelector('h1');mapTitle.id='universeMapSettingsButton';mapTitle.setAttribute('role','button');mapTitle.tabIndex=0;mapTitle.setAttribute('aria-label','Universe Map settings');const openMapSettings=()=>{open('settingsDialog');$('settingsTab-quality')?.click();const section=$('universeMapSettings');section?.classList.remove('settingsCollapsed');section?.querySelector('.settingsSectionToggle')?.setAttribute('aria-expanded','true');section?.scrollIntoView?.({block:'start'});};mapTitle.onclick=openMapSettings;mapTitle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openMapSettings()}};
 installSettingsAppearance(document,{updateLogs,openSettings:()=>open('settingsDialog')});
@@ -1094,7 +1097,7 @@ if(cloudAccounts){
   const device=tablet?'Tablet':mobileAgent||touch?'Mobile':'PC';
   return {group,pos:position.toArray(),q:q.toArray(),mode,state,engine,paint,parked,warpFx,held,trails:shipTrails,device,level:globalThis.tzgPlayerProgress?.level||1};
  };
- multiplayer=installMultiplayer({home:homeExperiment,account:()=>playerAccount,bodies,pose:localPose,sky:()=>milkyMap,notify:toast,lifecycle,closeSettings:()=>closeDialog($('settingsDialog'),true),
+ multiplayer=installMultiplayer({surface,home:homeExperiment,account:()=>playerAccount,bodies,pose:localPose,sky:()=>milkyMap,notify:toast,lifecycle,closeSettings:()=>closeDialog($('settingsDialog'),true),
   active:()=>!experimental?.isolated&&!proto?.transit,
   ready:async()=>{await shipRig.ready},
   enter:enterGameplayFromHome,

@@ -13,6 +13,7 @@ function hull(model){
 function prepare(surface){const rig=surface.shipRig;if(!rig?.model||!surface.active)return null;const upright=['parked','countdown'].includes(surface.phase);rotation.copy(surface.flight.q);position.copy(surface.pos);if(upright&&rig.padOffset)position.add(point.copy(rig.padOffset).applyQuaternion(rotation));pose.compose(position,rotation,unit);modelRotation.makeRotationX(upright?Math.PI/2:0);pose.multiply(modelRotation);inverse.copy(pose).invert();return hull(rig.model)}
 function triangles(entry,bounds){const out=new Set();if(!entry.bounds.intersectsBox(bounds))return out;for(let x=Math.floor(bounds.min.x/CELL);x<=Math.floor(bounds.max.x/CELL);x++)for(let y=Math.floor(bounds.min.y/CELL);y<=Math.floor(bounds.max.y/CELL);y++)for(let z=Math.floor(bounds.min.z/CELL);z<=Math.floor(bounds.max.z/CELL);z++)for(const triangle of entry.cells.get(x+','+y+','+z)||[])out.add(triangle);return out}
 export function shipBlocksCrew(surface,x,z,feet,radius=.27){
+ if(surface.shipCollision===false)return false;
  if(!surface.shipRig?.model)return !surface.collisions&&!!surface.active&&Math.hypot(x-surface.pos.x,z-surface.pos.z)<1.6&&feet<surface.pos.y+4.5&&feet+1.7>surface.pos.y-4.23;if(Math.hypot(x-surface.pos.x,z-surface.pos.z)>14)return false;const entry=prepare(surface);if(!entry)return false;
  const a=new T.Vector3(x,feet+radius,z).applyMatrix4(inverse),b=new T.Vector3(x,feet+1.7-radius,z).applyMatrix4(inverse),bounds=new T.Box3().setFromPoints([a,b]).expandByScalar(radius),length=a.distanceTo(b);direction.copy(b).sub(a).normalize();ray.set(a,direction);
  for(const triangle of triangles(entry,bounds)){
@@ -22,6 +23,7 @@ export function shipBlocksCrew(surface,x,z,feet,radius=.27){
  }return false;
 }
 export function shipVerticalHit(surface,x,z,from,to){
+ if(surface.shipCollision===false)return null;
  if(!surface.shipRig?.model||Math.hypot(x-surface.pos.x,z-surface.pos.z)>14||from===to)return null;const entry=prepare(surface);if(!entry)return null;const a=new T.Vector3(x,from,z).applyMatrix4(inverse),b=new T.Vector3(x,to,z).applyMatrix4(inverse),length=a.distanceTo(b),bounds=new T.Box3().setFromPoints([a,b]).expandByScalar(.01);ray.set(a,direction.copy(b).sub(a).normalize());let result=null;
  for(const triangle of triangles(entry,bounds)){const hit=ray.intersectTriangle(triangle.a,triangle.b,triangle.c,false,point);if(!hit||hit.distanceTo(a)>length+.001)continue;triangle.getNormal(normal).transformDirection(pose);if(from>to&&normal.y<.2||from<to&&normal.y>-.2)continue;const y=hit.clone().applyMatrix4(pose).y;if(result===null||from>to&&y>result||from<to&&y<result)result=y}
  return result;

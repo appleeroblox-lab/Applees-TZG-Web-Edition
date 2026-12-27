@@ -29,7 +29,7 @@ function closePanel(element){
  return closing;
 }
 
-export function installMultiplayer({home,account,bodies,pose,enter,leave,model,sky=()=>null,notify,closeSettings=()=>document.getElementById('settingsDialog')?.close(),ready=()=>{},active=()=>true,lifecycle}){
+export function installMultiplayer({surface,home,account,bodies,pose,enter,leave,model,sky=()=>null,notify,closeSettings=()=>document.getElementById('settingsDialog')?.close(),ready=()=>{},active=()=>true,lifecycle}){
  const style=node('link');style.rel='stylesheet';style.href='./multiplayer.css?v=321.15';document.head.append(style);
  const launch=home.multiplayerButton;
  const menu=node('section',null,'multiplayerPanel');menu.id='multiplayerLobby';menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Multiplayer');
@@ -532,9 +532,12 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  }
  function update(dt,scene,origin,camera){
   if(!network.room||!entered){clearGhosts();return}
+  const peers=network.remotePeers(),now=performance.now();
+  if(scene&&surface?.active&&surface.body?.solid&&!surface.flight.nav)
+   resolveShipTraffic(surface,network.room.players,network.self,peers,now);
   const local=pose();network.update(local);
   if(!scene||!active()){clearGhosts();return}
-  const now=performance.now(),keep=new Set(),visiblePlayers=new Set(),peers=network.remotePeers();
+  const keep=new Set(),visiblePlayers=new Set();
   const draw=(key,packet,from=packet,alpha=1,age=0)=>{
    keep.add(key);
    let ghost=ghosts.get(key);
@@ -636,4 +639,39 @@ export function installMultiplayer({home,account,bodies,pose,enter,leave,model,s
  inspect.onclick=async()=>{await checkAccess(true);diagnostic();notify(approved?'Multiplayer beta access verified.':'This account has no multiplayer beta access, or signaling is unavailable.')};
  const diagnosticTimer=setInterval(()=>{if(debug.offsetParent)diagnostic()},1000);diagnosticTimer.unref?.();
  return {requestShipLoss:developer=>entered&&network.requestShipLoss(pose(),developer),update,network,disconnect,returnHome,checkAccess,get entered(){return entered}};
+}
+
+// Break simultaneous pad ties in a stable order. Foot packets carry a separate parked hull.
+export function resolveShipTraffic(surface,players,self,peers,now){
+ const parked=surface.phase==='parked'||surface.phase==='countdown';
+ if(players.length<2||(!parked&&(!surface.shipCollision||surface.phase!=='flying')))return;
+ const group='body:'+surface.body.id,pos=surface.pos;
+ let occupied,move=false;
+ for(const player of players){
+  if(player.id===self||player.location!==group)continue;
+  const peer=peers.get(player.id),pose=peer?.pose;
+  if(!pose||now-peer.seen>8500||pose.group!==group||pose.warpFx)continue;
+  const other=pose.mode==='ship'?pose:pose.parkedShip;
+  if(!other)continue;
+  const [x,y,z]=other.pos,dx=pos.x-x,dy=pos.y-y,dz=pos.z-z;
+  if(Math.abs(dy)>9)continue;
+  const d2=dx*dx+dz*dz;
+  if(parked){
+   if(other.state!=='idle'||d2>180*180)continue;
+   (occupied??=[]).push(other.pos);
+   if(d2<100&&String(self)>String(player.id))move=true;
+  }else if(d2+dy*dy<64){
+   const normal=new T.Vector3(dx,dy,dz),distance=normal.length();
+   if(distance<.001)normal.set(String(self)>String(player.id)?1:-1,0,0);
+   else normal.divideScalar(distance);
+   const closing=surface.vel.dot(normal);
+   if(closing<0)surface.vel.addScaledVector(normal,-closing);
+   pos.addScaledVector(normal,8-distance);
+   pos.y=Math.max(surface.floor,pos.y);
+  }
+ }
+ if(!move||now<(surface.nextTrafficCheck??0))return;
+ surface.nextTrafficCheck=now+500;
+ const site=surface.collisions.safeLanding(pos.x,pos.z,(x,z)=>occupied.some(p=>(p[0]-x)**2+(p[2]-z)**2<100));
+ if(site)pos.copy(site);
 }

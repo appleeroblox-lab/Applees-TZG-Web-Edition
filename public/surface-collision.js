@@ -38,8 +38,8 @@ export class SurfaceCollisions{
   if(s.stream?.viewStreaming){for(const bounds of s.stream.collisionBoxes)this.add(bounds)}
   else for(const g of s.stream?.chunks.values()||[]){const mesh=g.userData.scenery;if(mesh?.visible)for(const b of mesh.userData.colliders||[])this.add(b)}
   for(const b of s.baseColliders||[])this.add(b);if(s.padSign){s.padSign.updateWorldMatrix(true,true);for(const child of s.padSign.children){if(!child.isMesh)continue;const bounds=new T.Box3().setFromObject(child);this.add({min:bounds.min,max:bounds.max,kind:'pad sign'})}}
-  if(s.drift)return;
   this.add(box(12,surfaceHeight(12,0)+padHeightAt(12,0)+.65,0,1, .65,1,'ship station'));
+  if(s.drift)return;
   const ground=surfaceHeight;
   if(s.body.name==='Earth'){
    this.add(box(CRAFT_LAYOUT.x,ground(CRAFT_LAYOUT.x,CRAFT_LAYOUT.z)+2.5,CRAFT_LAYOUT.z,CRAFT_LAYOUT.halfX,2.5,CRAFT_LAYOUT.halfZ,'crafting'));
@@ -60,8 +60,9 @@ export class SurfaceCollisions{
  blockedCrew(x,z,feet){for(const b of this.query(x-.27,z-.27,x+.27,z+.27))if(x+.27>b.min.x&&x-.27<b.max.x&&z+.27>b.min.z&&z-.27<b.max.z&&feet+1.7>b.min.y+EPS&&feet<b.max.y-EPS&&b.max.y>feet+.65)return true;
   return shipBlocksCrew(this.surface,x,z,feet)}
  ceiling(x,z,from,to){if(to<=from)return to;let y=to;const ship=shipVerticalHit(this.surface,x,z,from+1.7,to+1.7);if(ship!==null)y=Math.min(y,ship-1.7-EPS);for(const b of this.query(x-.25,z-.25,x+.25,z+.25))if(x+.25>b.min.x&&x-.25<b.max.x&&z+.25>b.min.z&&z-.25<b.max.z&&from+1.7<=b.min.y+EPS&&to+1.7>b.min.y)y=Math.min(y,b.min.y-1.7-EPS);return y}
- safeLanding(x,z){const contact=this.surface.shipRig?.contactHeight??4.23;
+ safeLanding(x,z,occupied=null){const contact=this.surface.shipRig?.contactHeight??4.23;
   for(let ring=0;ring<=20;ring++){const count=ring?Math.ceil(2*Math.PI*ring):1;for(let i=0;i<count;i++){const a=i/count*Math.PI*2,px=x+Math.cos(a)*ring*8,pz=z+Math.sin(a)*ring*8,ground=surfaceHeight(px,pz)+padHeightAt(px,pz),radius=5.5;let clear=true;
+   if(occupied?.(px,pz))continue;
    if(this.surface.drift){
     for(const [a,b] of [[0,0],[5,0],[-5,0],[0,5],[0,-5]]){
      const h=surfaceHeight(px+a,pz+b);

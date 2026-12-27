@@ -147,14 +147,15 @@ body #firstFlightDone small:not(:empty){display:block;padding:0 10px 12px}
  body #firstFlightDone{font-size:14px}
 }
 @media(max-height:480px) and (orientation:landscape){#firstFlight aside{max-width:54vw}}
-#firstFlight i{position:absolute;border-radius:14px;outline:3px solid #ffdf65;animation:ffPulse 1.45s infinite}
+#firstFlight i,#firstFlight em,#firstFlight span{top:0;left:0;will-change:transform}
+#firstFlight i{position:absolute;box-shadow:0 0 0 5px #ffdb5450,0 0 18px #ffca37;border-radius:14px;outline:3px solid #ffdf65;animation:ffPulse 1.45s infinite}
 #firstFlight em{position:absolute;color:#ffdf65;font:inherit;font-size:1.6em;filter:drop-shadow(0 2px 2px #06102e);transform:translate(-50%,-50%) rotate(var(--turn,0deg))}
 #firstFlight em:after{content:'▼';display:block;animation:ffBob .82s ease-in-out infinite alternate}
 #firstFlight span{position:absolute;transform:translate(-50%,-50%);background:#081831ed;color:#fff;border:2px solid #ffe780;border-radius:18px;padding:2px 9px;font-size:.88em}
 #firstFlightDone[open]{animation:ffWin .42s ease-out}
 #firstFlightDone::backdrop{background:#020a20b8}
 @keyframes ffWin{from{opacity:0;transform:translateY(16px) scale(.92)}}
-@keyframes ffPulse{50%{box-shadow:0 0 0 6px #ffdb5450,0 0 24px #ffca37}}
+@keyframes ffPulse{50%{opacity:.48}}
 @keyframes ffBob{to{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#firstFlight *,#firstFlightDone{animation:none!important}}
 `
@@ -171,7 +172,7 @@ export class Instructor{
  }
  hide(){if(this.root.hidePopover&&this.root.matches(':popover-open'))this.root.hidePopover();this.root.hidden=true;if(this.dialog){this.dialog.remove();this.dialog=null}}
  destroy(){this.hide();this.dialog?.remove();this.root.remove()}
- show(i,key,language,mobile,button,point,camera,distance){
+ show(i,key,language,mobile,button){
   const {root,note,ring,arrow,range}=this
   if(root.hidden)root.hidden=false
   const modal=document.querySelector('dialog:modal')
@@ -180,7 +181,7 @@ export class Instructor{
    if(root.matches(':popover-open'))root.hidePopover()
    root.showPopover()
   }
-  const w=innerWidth,h=innerHeight,msg=instruction(i,language,mobile,key)
+  const msg=instruction(i,language,mobile,key)
   if(this.msg!==msg||this.index!==i){
    this.msg=msg;this.index=i
    note.firstChild.textContent=messages(language)[0];note.firstChild.dataset.count=(rank(i)+1)+' / '+route.length
@@ -188,18 +189,27 @@ export class Instructor{
    note.animate?.([{opacity:.3},{opacity:1}],{duration:220})
   }
   if(button!==this.button){this.button=button;button?.scrollIntoView?.({block:'nearest',inline:'nearest'})}
+  this.height=note.offsetHeight
+ }
+ place(button,point,camera,distance){
+  const {ring,arrow,range,note,index:i}=this
+  const w=innerWidth,h=innerHeight
   const r=button?.getBoundingClientRect()
   let x,y,turn=0
   const noRing=!(r?.width&&r.height)
   if(ring.hidden!==noRing)ring.hidden=noRing
-  if(!point)range.hidden=true
+  if(range.hidden===!!point)range.hidden=!point
   if(!ring.hidden){
-   Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'})
+   if(this.rx!==r.left||this.ry!==r.top){
+    this.rx=r.left;this.ry=r.top;ring.style.transform='translate3d('+(r.left-4)+'px,'+(r.top-4)+'px,0)'
+   }
+   if(this.rw!==r.width){this.rw=r.width;ring.style.width=r.width+8+'px'}
+   if(this.rh!==r.height){this.rh=r.height;ring.style.height=r.height+8+'px'}
    x=r.left+r.width/2;y=r.top-26
    if(y<25){turn=180;y=r.bottom+26}
    if(r.left>w*.84&&r.top>h*.65){turn=-90;x=r.left-26;y=r.top+r.height/2}
   }else if(point){
-   const p=point.clone().project(camera),behind=p.z>1
+   const p=(this.projected??=point.clone()).copy(point).project(camera),behind=p.z>1
    const dx=p.x*(behind?-1:1),dy=-p.y*(behind?-1:1)
    x=w*(1+dx)/2;y=h*(1+dy)/2-22
    if(behind||x<30||x>w-30||y<40||y>h-30){
@@ -208,15 +218,25 @@ export class Instructor{
     x=w*(.5+dx/scale*.43);y=h*(.5+dy/scale*.38)
     if(behind&&Math.abs(dx)+Math.abs(dy)<.001){x=w-42;turn=-90}
    }
-   range.hidden=false;if(range.textContent!==distance)range.textContent=distance
-   range.style.left=clamp(x,55,w-55)+'px';range.style.top=clamp(y-33,20,h-20)+'px'
+   if(this.label!==distance){this.label=distance;range.textContent=distance}
+   const dxLabel=Math.round(clamp(x,55,w-55)),dyLabel=Math.round(clamp(y-33,20,h-20))
+   if(dxLabel!==this.lx||dyLabel!==this.ly){
+    this.lx=dxLabel;this.ly=dyLabel
+    range.style.transform='translate3d('+dxLabel+'px,'+dyLabel+'px,0) translate(-50%,-50%)'
+   }
   }
   if(arrow.hidden===Number.isFinite(x+y))arrow.hidden=!Number.isFinite(x+y)
-  if(!arrow.hidden){arrow.style.left=clamp(x,18,w-18)+'px';arrow.style.top=clamp(y,22,h-22)+'px';arrow.style.setProperty('--turn',turn+'deg')}
-  const height=note.offsetHeight,top=[6,11,14,17,22,33,40,45,55,62].includes(i)?8:Math.min(h*.16,98)
+  if(!arrow.hidden){
+   const ax=Math.round(clamp(x,18,w-18)),ay=Math.round(clamp(y,22,h-22)),a=Math.round(turn)
+   if(this.ax!==ax||this.ay!==ay||this.angle!==a){
+    this.ax=ax;this.ay=ay;this.angle=a
+    arrow.style.transform='translate3d('+ax+'px,'+ay+'px,0) translate(-50%,-50%) rotate('+a+'deg)'
+   }
+  }
+  const height=this.height,top=[6,11,14,17,22,33,40,45,55,62].includes(i)?8:Math.min(h*.16,98)
   let pos=top
   if((r&&r.top<top+height+50&&r.bottom>top-50)||Math.abs(y-top-height/2)<height/2+60)pos=h-height-Math.min(102,h*.2)
-  note.style.top=Math.max(5,pos)+'px'
+  if(this.noteTop!==pos){this.noteTop=pos;note.style.top=Math.max(5,pos)+'px'}
  }
  complete(language,amount,claim){
   if(this.dialog?.open&&this.locale===language)return;this.locale=language

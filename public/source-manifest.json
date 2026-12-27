@@ -995,7 +995,7 @@
     "flight.js": 327,
     "forestry.js": 323,
     "friends-ui.js": "329.15",
-    "game.js": "330.3",
+    "game.js": "330.4",
     "gif-gallery.js": 96,
     "ground-weather.js": "327.2",
     "identity-ui.js": 91,
@@ -1297,8 +1297,8 @@
     "flight-landscape.js": "329.13",
     "flight-warning.js": "329.11",
     "flight-warning.css": "329.11",
-    "first-flight.js": "330.3",
-    "first-flight-ui.js": "330.3"
+    "first-flight.js": "330.4",
+    "first-flight-ui.js": "330.4"
   },
   "publicReleaseVersion": 329,
   "clientVersion": "v0.0.329"

@@ -28,7 +28,11 @@ export function installTraining(g){
  const who=()=>g.account()?.guest?'guest':g.account()?.loadedId
  const current=()=>session&&who()===session.id&&session.step<64
  const active=()=>!!current()||waiting
+ // Track movement at render speed. Re-evaluate the route on input or state changes.
+ let hint=null,refreshAt=0
+ const invalidate=ev=>{if(!ev||ev.target!==view?.root)hint=null}
  function reset(){
+  invalidate()
   if(marker){marker.removeFromParent();marker.geometry.dispose();marker.material.dispose();marker=null}
   epoch++;view?.destroy();view=null;session=null;waiting=false;ore=warp=chosen=null
  }
@@ -97,10 +101,10 @@ export function installTraining(g){
     if(s!==session)return
     const result=k===14?await mutate(s,k):await g.account().rpc('tzg_training_step',{p_step:k})
     if(result.step!==nextStage(k))throw Error('Reload to sync training')
-    s.stored=result.step;s.failed=false
+    s.stored=result.step;s.failed=false;invalidate()
    }
   }catch(error){
-   if(session===s){s.failed=true;setTimeout(()=>{if(s===session)sync(s)},3000)}
+   if(session===s){s.failed=true;invalidate();setTimeout(()=>{if(s===session)sync(s)},3000)}
   }finally{s.busy=false}
  }
  function advance(k){
@@ -114,7 +118,7 @@ export function installTraining(g){
   if(k===14&&s.id==='guest'){
    e.add('quartz',1);e.fp=Math.max(e.fp,300);e.changed()
   }
-  s.step=nextStage(k)
+  invalidate();s.step=nextStage(k)
   if([7,41].includes(s.step))unequip()
   if(s.id==='guest')s.stored=s.step
   persist();sync(s)
@@ -135,6 +139,7 @@ export function installTraining(g){
   if(s===session)reset()
  }
  function event(type,b){
+  invalidate()
   if(!current())return
   const i=session.step
   if(type==='select')chosen=b
@@ -176,27 +181,56 @@ export function installTraining(g){
   return b?.id===destination()&&[32,33,34,35,36,54,55,56,57,58].includes(i)||b?.id==='Moon'&&i>=37&&i<=49||b?.id==='Earth'&&(i<=27||i>=59)
  }
  function destination(){return session.step<46?'Moon':'Earth'}
- function tick(){
+ function track(now){
+  const {point,world,body,button}=hint
+  let distance
+  if(world){
+   const d=crew.pos.distanceTo(point)
+   if(marker){
+    marker.visible=true;marker.position.copy(point);marker.position.y+=1.45+.12*Math.sin(now*.004)
+    marker.scale.setScalar(Math.min(3,Math.max(.55,d/21)))
+   }
+   const meters=Math.round(d)
+   if(hint.meters!==meters){hint.meters=meters;hint.label=meters+' m'}
+   distance=hint.label
+  }else if(body){
+   point.copy(body.pos).sub(flight.pos)
+   distance=g.distance(Math.max(0,point.length()-body.r))
+  }
+  view.place(button,point,camera,distance)
+ }
+ function tick(force=false){
   if(!current())return
   const now=performance.now()
-
+  if(g.blocked()||document.hidden){
+   invalidate();if(marker)marker.visible=false
+   if(!view.root.hidden||view.dialog)view.hide()
+   return
+  }
+  if(!force&&hint&&now<refreshAt&&(!hint.button||hint.button.isConnected)&&
+    hint.foot===crew.onFoot&&hint.phase===surface.phase&&hint.nav===flight.nav&&hint.cave===crew.inCave){
+   return track(now)
+  }
+  invalidate()
   if(marker)marker.visible=false
-  if(g.blocked()||document.hidden){view.hide();return}
   const {step:i,stored}=session,k=route[i],language=g.language(),touch=g.touch
   const home=g.home(),foot=crew.onFoot,body=surface.active?surface.body:null,moon=i>=37&&i<=49
   const target=destination(),dest=bodies.find(b=>b.id===target)
-  const cue=(key,el,point,distance)=>view.show(i,key,language,touch,typeof el==='string'?$(el):el,point,camera,distance)
+  const cue=(key,el,point,world=false,body=null)=>{
+   const button=typeof el==='string'?$(el):el
+   hint={button,point,world,body,foot,phase:surface.phase,nav:flight.nav,cave:crew.inCave}
+   refreshAt=now+100
+   view.show(i,key,language,touch,button)
+   if(hint)track(now)
+  }
   const world=(key,p)=>{
-   const d=crew.pos.distanceTo(p)
    if(g.scene){
     if(!marker){
      marker=new Mesh(new ConeGeometry(.33,.55,6),new MeshBasicMaterial({color:0xffde62,toneMapped:false,transparent:true,opacity:.95,depthWrite:false}))
      marker.rotation.z=Math.PI;g.scene.add(marker)
     }
-    marker.visible=true;marker.position.copy(p);marker.position.y+=1.45+.12*Math.sin(now*.004)
-    marker.scale.setScalar(Math.min(3,Math.max(.55,d/21)))
    }
-   return cue(key,null,p,Math.round(d)+' m')
+   return cue(key,null,p,true)
   }
   const done=()=>advance(i)
   const map=$('#mapDialog')?.open,search=$('#search')?.value.trim().toLowerCase()
@@ -255,7 +289,7 @@ export function installTraining(g){
   }
   function approach(b){
    const p=b.pos.clone().sub(flight.pos)
-   return cue('enter',null,p,g.distance(Math.max(0,p.length()-b.r)))
+   return cue('enter',null,p,false,b)
   }
   function warpCue(b){return flight.warpDenial(b)?cue('clear','#forwardPad'):cue('warp','#gaugeWarpBtn')}
   function navigateMap(name){
@@ -355,6 +389,9 @@ export function installTraining(g){
     current()&&el?.matches('#warpConfirm')&&!canWarp(g.pending())){
     ev.preventDefault();ev.stopImmediatePropagation()
   }
+ }
+ for(const type of ['click','input','change','keydown','keyup','resize','beforetoggle','close','visibilitychange']){
+  window.addEventListener(type,invalidate,true)
  }
  window.addEventListener('click',guard,true)
  window.addEventListener('tzg-guest-start',connect)

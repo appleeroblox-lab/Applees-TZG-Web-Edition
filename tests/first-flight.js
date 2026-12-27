@@ -1,3 +1,4 @@
+import {installSelectionMenus} from '../public/selection-menu.js'
 import {bodies,earth} from '../public/catalog.js'
 import {Flight,V} from '../public/flight.js'
 import {SurfaceSession} from '../public/surface.js'
@@ -5,7 +6,7 @@ import {Crew} from '../public/crew.js'
 import {Economy,TRADER} from '../public/economy.js'
 import {chambers} from '../public/lift-paths.js'
 import {Scene,PerspectiveCamera} from '../public/vendor/three.module.js'
-import {installTraining,guestState} from '../public/first-flight.js'
+import {installTraining,guestState,nextStage} from '../public/first-flight.js'
 import {installLocalization} from '../public/localization.js'
 import {route,instruction,messages} from '../public/first-flight-ui.js'
 const $=s=>document.querySelector(s)
@@ -17,6 +18,9 @@ export async function run(touch=false,member=false){
  localStorage.removeItem(key)
  window.tzgNewGuest=false
  assert(!guestState(),'legacy guest enrolled')
+ localStorage.setItem(key,JSON.stringify({step:19,save:{fp:999}}))
+ assert(guestState().step===24&&guestState().save.fp===999,'legacy purchase migration')
+ localStorage.removeItem(key)
  const loc=installLocalization(document,{storage:localStorage,observe:false})
  const defaultLang=touch?'my':'en'
  loc.setLanguage(defaultLang)
@@ -25,7 +29,7 @@ export async function run(touch=false,member=false){
  surface.enter(earth,true)
  let selected,target=earth,owned=member&&touch,pending=null,server={},grants=0
  const account={guest:!member,loadedId:member?'fresh':null,applyReward(fp,rc){e.fp+=fp;e.rc+=rc;grants++},
- async rpc(name,args){if(name==='tzg_training_state')return server
+ async rpc(name,args){if(name==='tzg_training_state_v2')return server
  assert(server.step===args.p_step,'wrong server step');
  if([8,42].includes(server.step)){
   const body=server.step===8?'Earth':'Moon'
@@ -36,11 +40,11 @@ export async function run(touch=false,member=false){
   const body=server.step===9?'Earth':'Moon'
   server.cargo=[...e.inventory.values()].find(r=>r.body===body&&r.qty>(server.baseline[r.type]||0))?.type
  }
- server.step++;return server},
+ server.step=nextStage(server.step);return server},
  cloud:{flush:async()=>{},async serverMutation(name,{p_step},apply){
  assert(p_step===server.step,'wrong mutation')
  const before={fp:e.fp,rc:e.rc,inventory:[]}
- apply(p_step===14?{fp:1300,rc:250,inventory:[{type:'quartz',body:'Earth',qty:1}]}:{fp:e.fp+500,rc:e.rc+50,inventory:[]},before)
+ apply(p_step===14?{fp:300,rc:before.rc,inventory:[{type:'quartz',body:'Earth',qty:1}]}:{fp:e.fp+500,rc:e.rc+50,inventory:[]},before)
  server.step++;return server
  }}}
  const api={scene:new Scene(),crew,surface,flight,economy,lift,camera,bodies,touch,trader:TRADER,distance:String,account:()=>account,
@@ -73,7 +77,12 @@ export async function run(touch=false,member=false){
  const search=$('#search'),map=$('#mapDialog'),shop=$('#tradeDialog'),panel=$('#liftPanel'),craft=$('#craftingDialog'),confirm=$('#warpConfirmDialog')
  const pos=crew.pos
  $('.homePlayChoices').hidden=true;search.value=''
- for(let i=0;i<64;i++){
+ const stages=[...Array(64).keys()]
+ stages.splice(57,0,...stages.splice(18,6))
+ const choices=installSelectionMenus(document)
+ $('#systemFilter').onchange=e=>{selected=bodies.find(x=>x.system===e.target.value)}
+ $('#systemFilter').value='Sol'
+ for(const i of stages){
   const k=route[i],b=i<46?moon:earth
   assert(step()===i,'expected '+i+' before '+k+', got '+step())
   await tick()
@@ -127,11 +136,22 @@ export async function run(touch=false,member=false){
    case 'workshop':pos.set(-28,0,-32);break
    case 'recipes':craft.showModal();break
    case 'craft':assert(!t.canCraft('concrete-gray',true)&&t.canCraft('concrete-gray',false)&&e.craft('concrete-gray'),'craft');t.event('craft','concrete-gray');craft.close();break
-   case 'map':case 'atlas':map.show();break
-   case 'proxima':search.value='Proxima';break
-   case 'star':case 'select':selected=k==='star'?bodies.find(x=>x.system==='Proxima'):b;t.event('select',selected);break
-   case 'price':if(owned)break;$('#unlock').className='systemUnlockDialog';break
-   case 'buy':if(owned)break;assert(t.unlock('Proxima')&&e.fp>=1000&&e.rc>=250,'unlock');e.fp-=1000;e.rc-=250;owned=true;$('#unlock').className='';break
+   case 'map':case 'atlas':
+    map.show();map.setAttribute('aria-busy','true');await tick()
+    assert(step()===i&&$('#firstFlight').hidden,'pointer shown during map load')
+    map.removeAttribute('aria-busy');break
+   case 'select':selected=b;t.event('select',selected);break
+   case 'systems':case 'order':
+    $('#systemFilter + .gameSelectTrigger').click()
+    assert($('.mapSelectionDialog[open]'),'system selector not open');break
+   case 'firstSystem':case 'nextSystem':{
+    const id=i===20?'Proxima':'TRAPPIST-1'
+    assert(!t.unlock(id),'purchase enabled')
+    const dialog=$('.mapSelectionDialog[open]')
+    dialog.querySelector('[data-value="'+id+'"]').click()
+    for(const a of dialog.getAnimations())a.finish()
+    await new Promise(r=>setTimeout(r,510))
+    assert(!dialog.open&&selected.system===id,'selection state '+dialog.open+' '+selected.system);break}
    case 'close':map.close();break
    case 'ship':pos.copy(surface.pos);break
    case 'board':assert(t.board()&&crew.board(),'board');break
@@ -154,10 +174,11 @@ export async function run(touch=false,member=false){
   }
   if(step()===i)await tick()
   for(let n=0;n<15;n++)await Promise.resolve()
-  assert(step()===i+1,'stuck at '+i+' '+k+' got '+step()+' '+$('#firstFlight aside')?.textContent)
-  if([11,18,44,50].includes(i)){await t.connect();assert(step()===i+1,'resume')}
+  assert(step()===nextStage(i),'stuck at '+i+' '+k+' got '+step()+' '+$('#firstFlight aside')?.textContent)
+  if([11,17,18,20,44,50,62].includes(i)){await t.connect();assert(step()===nextStage(i),'resume')}
   assert(instruction(i,touch,touch),'copy')
  }
- t.reset();loc.dispose()
+ assert(owned===(member&&touch),'system ownership changed')
+ choices.dispose();t.reset();loc.dispose()
  return (member?'member':'guest')+' '+(touch?'mobile MY':'desktop EN')+' 64/64'
 }

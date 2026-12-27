@@ -20,7 +20,7 @@ assert.equal(guestState().step,0)
 localStorage.setItem('tzg-first-flight-1:guest',JSON.stringify({step:29}))
 window.tzgNewGuest=false
 assert.equal(guestState().step,29,'guest stage survives re-entry on this device')
-assert(!calls.some(([name])=>name==='tzg_training_state'),'guest stages are local')
+assert(!calls.some(([name])=>name==='tzg_training_state_v2'),'guest stages are local')
 account.guestAccess.login('login');document.getElementById('accountEmail').value='test@example.test';document.getElementById('accountPassword').value='long-password-fixture';await account.submit();assert(account.ready&&!account.guest);assert.equal(hydrated.uid,'registered');assert.equal(hydrated.state.fp,77,'member server save replaces temporary guest inventory');assert(account.guestAccess.badge.hidden);assert(!document.getElementById('chatForm').hidden);// Re-enter after signing out of a loaded member session. The loader must cover the
 // entire asynchronous Home handoff, and the login overlay must stay hidden on success.
 account.cloud?.dispose();account.cloud=null;account.ready=false;account.guest=false;account.user=null;account.profile=null;account.loadedId=null;account.gate.hidden=false;account.syncInert();

@@ -1,4 +1,5 @@
-export const route=["play","solo","load","leave","lift","panel","down","equip","ore","mine","back","up","trade","shop","sell","workshop","recipes","craft","map","proxima","star","price","buy","close","ship","board","launch","fly","atlas","search","select","target","warp","confirm","arrive","enter","land","leave","lift","panel","down","equip","ore","mine","back","up","ship","board","launch","fly","atlas","search","select","target","warp","confirm","arrive","enter","land","leave","trade","shop","lunar","claim"]
+export const route=["play","solo","load","leave","lift","panel","down","equip","ore","mine","back","up","trade","shop","sell","workshop","recipes","craft","map","systems","firstSystem","order","nextSystem","close","ship","board","launch","fly","atlas","search","select","target","warp","confirm","arrive","enter","land","leave","lift","panel","down","equip","ore","mine","back","up","ship","board","launch","fly","atlas","search","select","target","warp","confirm","arrive","enter","land","leave","trade","shop","lunar","claim"]
+export const rank=i=>i>=18&&i<=23?i+39:i>=24&&i<=62?i-6:i
 const words=Object.fromEntries(`play|Choose Play to start your first flight.|ပထမဆုံးခရီး စဖို့ Play ကိုနှိပ်ပါ။
 solo|Choose Single Player. Your training starts on Earth.|Single Player ကိုရွေးပါ။ ကမ္ဘာပေါ်မှာ စပါမယ်။
 load|Wait for Earth and your ship to load.|ကမ္ဘာနဲ့ ယာဉ် အသင့်ဖြစ်တဲ့အထိ စောင့်ပါ။
@@ -17,12 +18,12 @@ sell|Sell your mined cargo for FlightPoints (FP) and RocketCoins (RC).|FP နဲ
 workshop|Go to the Crafting Center. Your training kit includes Quartz.|Crafting Center ဆီသွားပါ။ လေ့ကျင့်ဖို့ Quartz ပေးထားပါတယ်။
 recipes|Open Craft items to see recipes and required materials.|လိုအပ်တဲ့ပစ္စည်းတွေကြည့်ဖို့ Craft items ကိုဖွင့်ပါ။
 craft|Choose Craft on Gray Concrete. One Quartz makes five blocks.|Gray Concrete မှာ Craft ကိုနှိပ်ပါ။ Quartz တစ်ခုနဲ့ ငါးတုံးရပါတယ်။
-map|Open Universe Map to find worlds and unlock systems.|ဂြိုဟ်ရှာဖို့နဲ့ စနစ်သစ်တွေဖွင့်ဖို့ Universe Map ကိုဖွင့်ပါ။
-proxima|Search for Proxima. Systems unlock in order after the Solar System.|Proxima ကိုရှာပါ။ နေအဖွဲ့အစည်းကနေ အစဉ်လိုက် ဖွင့်ရပါတယ်။
-star|Select a world in Proxima Centauri to inspect its system.|Proxima Centauri ထဲက ဂြိုဟ်တစ်ခုကို ရွေးပါ။
-price|Choose Set Target to see the lock, price and prerequisite.|လိုအပ်ချက်နဲ့ စျေးနှုန်းကြည့်ဖို့ Set Target ကိုနှိပ်ပါ။
-buy|Unlock Proxima for 1,000 FP and 250 RC. Travel costs extra.|1,000 FP နဲ့ 250 RC သုံးပြီး Proxima ကိုဖွင့်ပါ။ ခရီးစရိတ်က သီးခြားပါ။
-close|Proxima unlocked! Close Universe Map.|Proxima ဖွင့်ပြီးပါပြီ။ Universe Map ကိုပိတ်ပါ။
+map|Open Universe Map to see how star systems unlock.|ကြယ်စနစ်တွေ ဖွင့်ပုံကို လေ့လာဖို့ Universe Map ကိုဖွင့်ပါ။
+systems|Open the star system list. The Solar System is free.|ကြယ်စနစ်စာရင်းကို ဖွင့်ပါ။ နေအဖွဲ့အစည်းက အခမဲ့ပါ။
+firstSystem|Select Proxima Centauri, the first unlock after our Solar System. Viewing is free.|နေအဖွဲ့အစည်းပြီးရင် ပထမဆုံးဖွင့်ရမယ့် Proxima Centauri ကို ရွေးကြည့်ပါ။ ကြည့်ရုံနဲ့ ငွေမကုန်ပါဘူး။
+order|Proxima costs 1,000 FP and 250 RC. Open the system list again to see what comes next.|Proxima ဖွင့်ဖို့ 1,000 FP နဲ့ 250 RC လိုပါတယ်။ နောက်တစ်ခုကိုကြည့်ဖို့ စာရင်းပြန်ဖွင့်ပါ။
+nextSystem|Select TRAPPIST-1. You can only unlock it after Proxima. Follow the list in order.|TRAPPIST-1 ကိုရွေးကြည့်ပါ။ Proxima ဖွင့်ပြီးမှ ဒါကိုဖွင့်နိုင်ပါတယ်။ စာရင်းအတိုင်း အစဉ်လိုက်ဖွင့်ရပါတယ်။
+close|Later, select a locked world and choose Set Target to check the price and confirm an unlock. Close the map now. No purchase needed.|နောက်မှ လော့ခ်ကျနေတဲ့ ဂြိုဟ်ကိုရွေးပြီး Set Target နှိပ်ရင် ဈေးကြည့်ပြီး အတည်ပြုဝယ်နိုင်ပါတယ်။ အခု ဝယ်စရာမလိုပါဘူး။ မြေပုံပိတ်ပါ။
 ship|Follow the marker back to your ship.|အမှတ်အသားအတိုင်း ယာဉ်ဆီ ပြန်သွားပါ။
 board|Board your ship.|ယာဉ်ထဲ ဝင်ပါ။
 launch|Launch from {from}. Wait for liftoff.|{from} ကနေ ထွက်ဖို့ Launch ကိုနှိပ်ပြီး စောင့်ပါ။
@@ -61,12 +62,12 @@ sell|Vends tes minerais pour gagner des FP et des RC.|鉱石を売ってFPとRC�
 workshop|Va à l’atelier. Du quartz est fourni pour cet exercice.|クラフトセンターへ行こう。練習用の石英があるよ。|ไปที่ศูนย์คราฟต์ มีควอตซ์ให้สำหรับฝึก
 recipes|Ouvre le menu de fabrication pour voir les matériaux requis.|クラフトメニューで必要な素材を確認しよう。|เปิดเมนูคราฟต์เพื่อดูวัสดุที่ต้องใช้
 craft|Fabrique du béton gris. Un quartz donne cinq blocs.|灰色のコンクリートを作ろう。石英1個で5ブロック作れるよ。|คราฟต์คอนกรีตสีเทา ควอตซ์ 1 ชิ้นให้ 5 บล็อก
-map|Ouvre la carte de l’univers pour explorer et débloquer des systèmes.|宇宙マップを開いて星を探し、星系を解放しよう。|เปิดแผนที่จักรวาลเพื่อหาดาวและปลดล็อกระบบ
-proxima|Cherche Proxima. Les systèmes se débloquent dans l’ordre après le système solaire.|Proximaを検索しよう。星系は太陽系から順番に解放するよ。|ค้นหา Proxima ระบบดาวจะปลดล็อกตามลำดับหลังระบบสุริยะ
-star|Choisis un astre de Proxima Centauri.|プロキシマ・ケンタウリの天体を選ぼう。|เลือกดาวในระบบพร็อกซิมาคนครึ่งม้า
-price|Définis la cible pour voir le prix et les conditions.|目標に設定して価格と条件を確認しよう。|เลือกตั้งเป้าหมายเพื่อดูราคาและเงื่อนไข
-buy|Débloque Proxima pour 1 000 FP et 250 RC. Le trajet coûte en plus.|1,000 FPと250 RCでProximaを解放しよう。移動費は別だよ。|ปลดล็อก Proxima ด้วย 1,000 FP และ 250 RC ค่าเดินทางแยกต่างหาก
-close|Proxima est débloqué ! Ferme la carte.|Proximaを解放したよ！ マップを閉じよう。|ปลดล็อก Proxima แล้ว ปิดแผนที่
+map|Ouvre la carte pour découvrir les systèmes.|宇宙マップで星系の解放方法を確認しよう。|เปิดแผนที่เพื่อดูวิธีปลดล็อกระบบดาว
+systems|Ouvre la liste des systèmes. Le Système solaire est gratuit.|星系リストを開こう。太陽系は無料だよ。|เปิดรายชื่อระบบดาว ระบบสุริยะเข้าฟรี
+firstSystem|Choisis Proxima Centauri, le premier système après le nôtre. Aperçu gratuit.|太陽系の次はプロキシマ・ケンタウリ。無料で選んでみよう。|เลือก Proxima Centauri ระบบแรกถัดจากระบบสุริยะ ดูได้ฟรี
+order|Proxima coûte 1 000 FP et 250 RC. Rouvre la liste pour voir la suite.|プロキシマは1,000 FPと250 RC。リストをもう一度開こう。|Proxima ราคา 1,000 FP และ 250 RC เปิดรายชื่ออีกครั้ง
+nextSystem|Choisis TRAPPIST-1. Débloque Proxima avant lui, puis suis l’ordre de la liste.|TRAPPIST-1を選ぼう。解放には先にプロキシマが必要。リスト順に進もう。|เลือก TRAPPIST-1 ต้องปลดล็อก Proxima ก่อน แล้วทำตามลำดับรายชื่อ
+close|Plus tard, choisis un monde verrouillé puis Définir la cible pour voir le prix et confirmer. Ferme la carte sans achat.|後で未解放の星を選び、目標に設定して価格を見て購入できるよ。今は買わずにマップを閉じよう。|ภายหลังเลือกดาวที่ล็อกแล้วกด Set Target เพื่อดูราคาและยืนยัน ตอนนี้ปิดแผนที่ได้เลย ไม่ต้องซื้อ
 ship|Suis le repère jusqu’à ton vaisseau.|目印をたどって宇宙船に戻ろう。|ตามจุดหมายกลับไปที่ยาน
 board|Monte dans ton vaisseau.|宇宙船に乗ろう。|ขึ้นยาน
 launch|Décolle depuis {from} et attends la fin du décompte.|{from}から発進して離陸を待とう。|เริ่มปล่อยยานจาก {from} แล้วรอจนยานขึ้น
@@ -172,7 +173,7 @@ export class Instructor{
  destroy(){this.hide();this.dialog?.remove();this.root.remove()}
  show(i,key,language,mobile,button,point,camera,distance){
   const {root,note,ring,arrow,range}=this
-  root.hidden=false
+  if(root.hidden)root.hidden=false
   const modal=document.querySelector('dialog:modal')
   if(root.showPopover&&(!root.matches(':popover-open')||modal!==this.modal)){
    this.modal=modal
@@ -182,15 +183,16 @@ export class Instructor{
   const w=innerWidth,h=innerHeight,msg=instruction(i,language,mobile,key)
   if(this.msg!==msg||this.index!==i){
    this.msg=msg;this.index=i
-   note.firstChild.textContent=messages(language)[0];note.firstChild.dataset.count=(i+1)+' / '+route.length
+   note.firstChild.textContent=messages(language)[0];note.firstChild.dataset.count=(rank(i)+1)+' / '+route.length
    note.lastChild.textContent=msg
    note.animate?.([{opacity:.3},{opacity:1}],{duration:220})
   }
   if(button!==this.button){this.button=button;button?.scrollIntoView?.({block:'nearest',inline:'nearest'})}
   const r=button?.getBoundingClientRect()
   let x,y,turn=0
-  ring.hidden=!(r?.width&&r.height)
-  range.hidden=true
+  const noRing=!(r?.width&&r.height)
+  if(ring.hidden!==noRing)ring.hidden=noRing
+  if(!point)range.hidden=true
   if(!ring.hidden){
    Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'})
    x=r.left+r.width/2;y=r.top-26
@@ -206,10 +208,10 @@ export class Instructor{
     x=w*(.5+dx/scale*.43);y=h*(.5+dy/scale*.38)
     if(behind&&Math.abs(dx)+Math.abs(dy)<.001){x=w-42;turn=-90}
    }
-   range.hidden=false;range.textContent=distance
+   range.hidden=false;if(range.textContent!==distance)range.textContent=distance
    range.style.left=clamp(x,55,w-55)+'px';range.style.top=clamp(y-33,20,h-20)+'px'
   }
-  arrow.hidden=!Number.isFinite(x+y)
+  if(arrow.hidden===Number.isFinite(x+y))arrow.hidden=!Number.isFinite(x+y)
   if(!arrow.hidden){arrow.style.left=clamp(x,18,w-18)+'px';arrow.style.top=clamp(y,22,h-22)+'px';arrow.style.setProperty('--turn',turn+'deg')}
   const height=note.offsetHeight,top=[6,11,14,17,22,33,40,45,55,62].includes(i)?8:Math.min(h*.16,98)
   let pos=top

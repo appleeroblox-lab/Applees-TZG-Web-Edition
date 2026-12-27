@@ -1,21 +1,30 @@
-import {route,Instructor,reward,instruction} from './first-flight-ui.js'
+import {rank,route,Instructor,reward,instruction} from './first-flight-ui.js'
 import {ConeGeometry,Mesh,MeshBasicMaterial} from './vendor/three.module.js'
 import {X,Z,aboard} from './lift-motion.js'
 import {chambers} from './lift-paths.js'
 const $=s=>document.querySelector(s)
 const guestKey='tzg-first-flight-1:guest'
+// Retain persistent IDs while moving the former purchase stages to the final lesson.
+export const nextStage=i=>i===17?24:i===62?18:i===23?63:i+1
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
 export function guestState(){
  const old=read(guestKey)
- if(old)return old
+ if(old){
+  if(old.routeVersion!==2){
+   if(old.step>=18&&old.step<=23)old.step=24
+   old.routeVersion=2
+   localStorage.setItem(guestKey,JSON.stringify(old))
+  }
+  return old
+ }
  if(!window.tzgNewGuest)return null
- const initial={step:0}
+ const initial={step:0,routeVersion:2}
  localStorage.setItem(guestKey,JSON.stringify(initial))
  return initial
 }
 export function installTraining(g){
  const {crew,surface,flight,economy:e,lift,building,camera,bodies}=g
- let marker,session,epoch=0,view,next=0,ore,warp,chosen,waiting=false
+ let marker,session,epoch=0,view,ore,warp,chosen,waiting=false
  const who=()=>g.account()?.guest?'guest':g.account()?.loadedId
  const current=()=>session&&who()===session.id&&session.step<64
  const active=()=>!!current()||waiting
@@ -29,7 +38,7 @@ export function installTraining(g){
   if(!id)return
   waiting=true
   try{
-   const state=id==='guest'?guestState():await g.account().rpc('tzg_training_state')
+   const state=id==='guest'?guestState():await g.account().rpc('tzg_training_state_v2')
    if(ticket!==epoch||id!==who())return
    waiting=false
    if(!state||!Number.isInteger(state.step)||state.step>=64)return
@@ -41,7 +50,7 @@ export function installTraining(g){
    else if(state.step<=27)g.startEarth?.()
    if([7,41].includes(session.step))unequip()
    if(id!=='guest'&&session.cargo&&[14,62].includes(state.step)&&!newOre(state.step===14?'Earth':'Moon'))advance(state.step)
-   next=0
+
   }catch(err){
    if(ticket!==epoch)return
    if(err.code==='PGRST202'){waiting=false;return}
@@ -62,8 +71,8 @@ export function installTraining(g){
  }
  function persist(s=session){
   if(!s||s.id!==who())return
-  const data={baseline:s.baseline,cargo:s.cargo,step:s.step,pose:s.step<64?g.pose():null}
-  if(s.id==='guest'&&read(guestKey)?.step>s.step){reset();return}
+  const data={routeVersion:2,baseline:s.baseline,cargo:s.cargo,step:s.step,pose:s.step<64?g.pose():null}
+  if(s.id==='guest'&&rank(read(guestKey)?.step)>rank(s.step)){reset();return}
   if(s.id==='guest')Object.assign(data,{save:e.serialize(),proxima:g.owned()})
   try{localStorage.setItem(s.key,JSON.stringify(data))}
   catch{if(s.id==='guest')g.notify(instruction(s.step,g.language(),g.touch,'sync'))}
@@ -82,13 +91,13 @@ export function installTraining(g){
   if(s.busy||s.id==='guest')return
   s.busy=true
   try{
-   while(s===session&&who()===s.id&&s.stored<s.step){
+   while(s===session&&who()===s.id&&rank(s.stored)<rank(s.step)){
     const k=s.stored
     if([8,9,14,17,42,43,62].includes(k)&&!g.account().cloud.externalPending)await g.account().cloud.flush()
     if(s!==session)return
     const result=k===14?await mutate(s,k):await g.account().rpc('tzg_training_step',{p_step:k})
-    if(result.step!==k+1)throw Error('Reload to sync training')
-    s.stored++;s.failed=false
+    if(result.step!==nextStage(k))throw Error('Reload to sync training')
+    s.stored=result.step;s.failed=false
    }
   }catch(error){
    if(session===s){s.failed=true;setTimeout(()=>{if(s===session)sync(s)},3000)}
@@ -103,12 +112,12 @@ export function installTraining(g){
   }
   if(k===9||k===43)s.cargo=newOre(k===9?'Earth':'Moon')?.type
   if(k===14&&s.id==='guest'){
-   e.add('quartz',1);e.fp=Math.max(e.fp,1300);e.rc=Math.max(e.rc,250);e.changed()
+   e.add('quartz',1);e.fp=Math.max(e.fp,300);e.changed()
   }
-  s.step++
+  s.step=nextStage(k)
   if([7,41].includes(s.step))unequip()
   if(s.id==='guest')s.stored=s.step
-  persist();sync(s);next=0
+  persist();sync(s)
  }
  async function claim(){
   if(!current()||session.step!==63||session.stored!==63)return
@@ -118,7 +127,7 @@ export function installTraining(g){
     if(read(guestKey)?.step!==63){reset();return}
     const save=e.serialize()
     save.fp+=reward.fp;save.rc+=reward.rc
-    localStorage.setItem(guestKey,JSON.stringify({step:64,save,proxima:true}))
+    localStorage.setItem(guestKey,JSON.stringify({step:64,routeVersion:2,save,proxima:g.owned()}))
     g.account().applyReward(reward.fp,reward.rc)
    }
    if(navigator.locks)await navigator.locks.request(guestKey,grant);else grant()
@@ -137,7 +146,7 @@ export function installTraining(g){
   if(type==='craft'&&i===17&&b==='concrete-gray')advance(i)
   if(type==='sell'&&(i===14||i===62))advance(i)
   if(type==='mine'&&((i===9&&b==='Earth')||(i===43&&b==='Moon')))advance(i)
-  next=0
+
  }
  function newOre(body){
   return [...e.inventory.values()].find(r=>r.body===body&&!e.definition(r.type).kind&&(!session.cargo||r.type===session.cargo)&&r.qty>(session.baseline[r.type]||0))
@@ -167,11 +176,10 @@ export function installTraining(g){
   return b?.id===destination()&&[32,33,34,35,36,54,55,56,57,58].includes(i)||b?.id==='Moon'&&i>=37&&i<=49||b?.id==='Earth'&&(i<=27||i>=59)
  }
  function destination(){return session.step<46?'Moon':'Earth'}
- function tick(force=false){
+ function tick(){
   if(!current())return
   const now=performance.now()
-  if(!force&&now<next)return
-  next=now+80
+
   if(marker)marker.visible=false
   if(g.blocked()||document.hidden){view.hide();return}
   const {step:i,stored}=session,k=route[i],language=g.language(),touch=g.touch
@@ -192,7 +200,8 @@ export function installTraining(g){
   }
   const done=()=>advance(i)
   const map=$('#mapDialog')?.open,search=$('#search')?.value.trim().toLowerCase()
-  const unlock=$('.systemUnlockDialog'),confirm=$('#warpConfirmDialog')?.open
+  if(map&&(g.mapLoading?.()||$('#mapDialog[aria-busy="true"],#mapDialog [role="progressbar"]:not([hidden]),#mapDialog [data-loading="true"]'))){view.hide();return}
+  const confirm=$('#warpConfirmDialog')?.open
   const shop=$('#tradeDialog')?.open,craft=building.dialog.open,panel=$('#liftPanel')?.open
   if($('#settingsDialog[open],#terrainWelcome[open],#dailyRewards[open],#achievementsMenu[open]'))return view.hide()
   if(home?.active){
@@ -206,7 +215,7 @@ export function installTraining(g){
   if(!g.started())return view.hide()
   if(i<2)return done()
   if(i===2)return body?.id==='Earth'&&surface.phase==='parked'?done():cue('load')
-  if(session.failed||[8,9,14,17,42,43,62].some(n=>stored<=n&&i>n)||([14,17,62,63].includes(i)&&stored<i))return cue('sync')
+  if(session.failed||[8,9,14,17,42,43,62].some(n=>rank(stored)<=rank(n)&&rank(i)>rank(n))||([14,17,62,63].includes(i)&&rank(stored)<rank(i)))return cue('sync')
   if(i===63){
    if(shop)$('#tradeDialog').close()
    return view.complete(language,session.reward,claim)
@@ -214,7 +223,20 @@ export function installTraining(g){
   if(shop&&![13,14,61,62].includes(i))return cue('dismiss','#tradeDialog [data-close]')
   if(craft&&![16,17].includes(i))return cue('dismiss','#craftingDialog .dialogHead button')
   if(body&&map&&!(i>=18&&i<=23||i>=28&&i<=31||i>=50&&i<=53))return cue('dismiss','#mapDialog [data-close]')
-  const walking=i<=23||i>=37&&i<=45||i>=59
+  if(i>=18&&i<=23){
+   if(i===23)return map?cue('close','#mapDialog [data-close]'):done()
+   if(!map)return cue('map','#mapBtn')
+   if(i===18)return done()
+   const menu=$('.mapSelectionDialog[open]:has([data-value="Proxima"])')
+   const filter=$('#systemFilter'),trigger=$('#systemFilter + .gameSelectTrigger')||filter
+   if(menu?.inert)return view.hide()
+   if(i===19||i===21)return menu?done():cue(k,trigger)
+   const name=i===20?'Proxima':'TRAPPIST-1'
+   if(!menu&&filter?.value===name&&g.selected()?.system===name)return done()
+   if(!menu)return cue(i===20?'systems':'order',trigger)
+   return cue(k,menu.querySelector('[data-value="'+name+'"]'))
+  }
+  const walking=i<=17||i>=37&&i<=45||i>=59
   const walkBody=moon?'Moon':'Earth'
   if(walking&&(!body||body.id!==walkBody||surface.phase!=='parked')){
    if(body?.id===walkBody)return cue('land','#surfaceLandBtn')
@@ -242,7 +264,7 @@ export function installTraining(g){
    if(g.selected()?.id!==name||chosen?.id!==name)return cue('select',catalog(name))
    return cue('target','#selectTarget')
   }
-  function catalog(name){return [...document.querySelectorAll('#catalog button')].find(btn=>name==='Proxima'?btn.dataset.system===name:btn.dataset.world===name)}
+  function catalog(name){return [...document.querySelectorAll('#catalog button')].find(btn=>btn.dataset.world===name)}
   if(i>=4&&i<=11||i>=38&&i<=45||foot&&crew.inCave){
    const base=i>=38&&i<=45?38:4,n=i-base
    const p=crew.pos,o=lift.origin(),inside=aboard(p.x-o.x+X,p.z-o.z+Z)&&Math.abs(p.y+lift.depth)<.35
@@ -291,18 +313,6 @@ export function installTraining(g){
    const btn=$('[data-recipe="concrete-gray"] button')
    return cue('craft',btn||'#craftSearch')
   }
-  if(i>=18&&i<=23){
-   if(i===23)return map?cue('close','#mapDialog [data-close]'):done()
-   if(g.owned()&&(i===21||i===22))return done()
-   if(!map)return cue('map','#mapBtn')
-   if(i===18){chosen=null;return done()}
-   if(unlock)return i===21?done():cue('buy','.systemUnlockDialog [type=submit]')
-   if(!search.includes('proxima'))return cue('proxima','#search')
-   if(i===19)return done()
-   if(chosen?.system!=='Proxima'||g.selected()?.system!=='Proxima')return cue('star',catalog('Proxima'))
-   if(i===20)return done()
-   return cue('price','#selectTarget')
-  }
   if(['ship','board','launch','fly'].includes(k)){
    if(!body)return i<48&&moon?recover('Moon'):done()
    if(moon&&body.id!=='Moon'&&i<48)return recover('Moon')
@@ -339,7 +349,8 @@ export function installTraining(g){
  const guard=ev=>{
   if(!active())return
   const el=ev.target.closest?.('button')
-  if(el?.matches('#resetBtn,#railBookmarks,#addBookmark,#cleanBtn,.homeMultiplayer,#addStop,#railHome,#railOrbit,#modeBtn,#orbitBtn,#jumpCancel,#craftingDialog .craftCard:not([data-recipe="concrete-gray"]) button')||
+  if(current()&&session.step>=18&&session.step<=23&&el?.matches('#selectTarget')||
+    el?.matches('#resetBtn,#railBookmarks,#addBookmark,#cleanBtn,.homeMultiplayer,#addStop,#railHome,#railOrbit,#modeBtn,#orbitBtn,#jumpCancel,#craftingDialog .craftCard:not([data-recipe="concrete-gray"]) button')||
     waiting&&el?.matches('.homePlay,.homeSingleplayer')||
     current()&&el?.matches('#warpConfirm')&&!canWarp(g.pending())){
     ev.preventDefault();ev.stopImmediatePropagation()
@@ -348,12 +359,12 @@ export function installTraining(g){
  window.addEventListener('click',guard,true)
  window.addEventListener('tzg-guest-start',connect)
  window.addEventListener('tzg-signed-in',connect)
- window.addEventListener('storage',ev=>{if(ev.key===guestKey&&session?.id==='guest'&&read(guestKey)?.step>session.step)location.reload()})
+ window.addEventListener('storage',ev=>{if(ev.key===guestKey&&session?.id==='guest'&&rank(read(guestKey)?.step)>rank(session.step))location.reload()})
  window.addEventListener('pagehide',()=>{if(current())persist()})
  return {connect,reset,tick,event,active,saveGuest,sell,canSell,canCraft,canWarp,
   mine:()=>!current()||session.stored===session.step&&[9,43].includes(session.step),
   board:()=>!current()||!crew.onFoot||[24,25,26,27,46,47,48,49].includes(session.step)||surface.body?.id!==(session.step>=37&&session.step<50?'Moon':'Earth'),
   launch:()=>!current()||[26,27,28,29,30,31,32,33,34,35,36,48,49,50,51,52,53,54,55,56,57,58].includes(session.step)||surface.body?.id!==(session.step>=37&&session.step<50?'Moon':'Earth')&&session.step>=28,
-  unlock:id=>!current()||session.step===22&&id==='Proxima',
+  unlock:()=>!current(),
   funded:b=>current()&&b?.id==='Moon'&&session.step>=28&&session.step<50&&e.fp<300}
 }

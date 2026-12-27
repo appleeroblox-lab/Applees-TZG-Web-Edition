@@ -15,10 +15,14 @@ export function guestState(){
    old.routeVersion=2
    localStorage.setItem(guestKey,JSON.stringify(old))
   }
+  if(old.canSkip===undefined){
+   old.canSkip=old.step>0&&old.step<63
+   localStorage.setItem(guestKey,JSON.stringify(old))
+  }
   return old
  }
  if(!window.tzgNewGuest)return null
- const initial={step:0,routeVersion:2}
+ const initial={step:0,canSkip:false,routeVersion:2}
  localStorage.setItem(guestKey,JSON.stringify(initial))
  return initial
 }
@@ -46,8 +50,8 @@ export function installTraining(g){
    if(ticket!==epoch||id!==who())return
    waiting=false
    if(!state||!Number.isInteger(state.step)||state.step>=64)return
-   session={id,baseline:state.baseline||{},cargo:state.cargo,step:state.step,stored:state.step,reward:state.reward||reward,key:'tzg-first-flight-1:'+id}
-   view=new Instructor()
+   session={id,canSkip:state.canSkip===true&&state.step>0&&state.step<63,baseline:state.baseline||{},cargo:state.cargo,step:state.step,stored:state.step,reward:state.reward||reward,key:'tzg-first-flight-1:'+id}
+   view=new Instructor(session.canSkip?skip:null)
    if(id==='guest'&&state.proxima)g.unlock()
    const cached=read(session.key)
    if(cached?.step===state.step&&cached.pose)g.restore(cached.pose)
@@ -75,7 +79,7 @@ export function installTraining(g){
  }
  function persist(s=session){
   if(!s||s.id!==who())return
-  const data={routeVersion:2,baseline:s.baseline,cargo:s.cargo,step:s.step,pose:s.step<64?g.pose():null}
+  const data={routeVersion:2,canSkip:s.canSkip,baseline:s.baseline,cargo:s.cargo,step:s.step,pose:s.step<64?g.pose():null}
   if(s.id==='guest'&&rank(read(guestKey)?.step)>rank(s.step)){reset();return}
   if(s.id==='guest')Object.assign(data,{save:e.serialize(),proxima:g.owned()})
   try{localStorage.setItem(s.key,JSON.stringify(data))}
@@ -100,6 +104,7 @@ export function installTraining(g){
     if([8,9,14,17,42,43,62].includes(k)&&!g.account().cloud.externalPending)await g.account().cloud.flush()
     if(s!==session)return
     const result=k===14?await mutate(s,k):await g.account().rpc('tzg_training_step',{p_step:k})
+    if(result.step===64){if(session===s)reset();return}
     if(result.step!==nextStage(k))throw Error('Reload to sync training')
     s.stored=result.step;s.failed=false;invalidate()
    }
@@ -108,7 +113,7 @@ export function installTraining(g){
   }finally{s.busy=false}
  }
  function advance(k){
-  if(!current()||session.step!==k)return
+  if(!current()||session.skipping||session.step!==k)return
   const s=session
   if(k===8||k===42){
    s.baseline=Object.fromEntries([...e.inventory.values()].filter(r=>r.body===(k===8?'Earth':'Moon')).map(r=>[r.type,r.qty]))
@@ -123,8 +128,31 @@ export function installTraining(g){
   if(s.id==='guest')s.stored=s.step
   persist();sync(s)
  }
+ async function skip(){
+  if(!current()||!session.canSkip||rank(session.step)<5||session.step>=63||session.skipping)throw Error('Skip unavailable')
+  const s=session
+  s.skipping=true
+  try{
+   if(s.id==='guest'){
+    const commit=()=>{
+     if(session!==s||who()!==s.id)return
+     const saved=read(guestKey)
+     if(saved?.step===64)return
+     if(!saved?.canSkip||rank(saved.step)<5||saved.step>=63)throw Error('Skip unavailable')
+     localStorage.setItem(guestKey,JSON.stringify({step:64,routeVersion:2,skipped:true,canSkip:false,save:e.serialize(),proxima:g.owned()}))
+    }
+    if(navigator.locks)await navigator.locks.request(guestKey,commit);else commit()
+   }else{
+    const a=g.account()
+    if(rank(s.stored)<5||a.cloud.externalPending?.name==='tzg_training_advance'||a.cloud.externalRunning)throw Error('Save pending')
+    const result=await a.rpc('tzg_training_skip')
+    if(!result?.skipped||result.step!==64)throw Error('Skip not saved')
+   }
+   if(s===session)reset()
+  }finally{s.skipping=false}
+ }
  async function claim(){
-  if(!current()||session.step!==63||session.stored!==63)return
+  if(!current()||session.skipping||session.step!==63||session.stored!==63)return
   const s=session
   if(s.id==='guest'){
    const grant=()=>{
@@ -200,7 +228,13 @@ export function installTraining(g){
   view.place(button,point,camera,distance)
  }
  function tick(force=false){
-  if(!current())return
+  if(!current()||session.skipping)return
+  if(view.skipDialog?.open){
+   if(marker)marker.visible=false
+   invalidate()
+   if(session.step===63)view.closeSkip()
+   return
+  }
   const now=performance.now()
   if(g.blocked()||document.hidden){
    invalidate();if(marker)marker.visible=false

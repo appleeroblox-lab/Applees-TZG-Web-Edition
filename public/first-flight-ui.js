@@ -105,46 +105,50 @@ export function instruction(i,language,mobile,key=route[i]){
 }
 export const reward={fp:500,rc:50}
 export const css=`
-#firstFlight,#firstFlightDone{font:clamp(14px,1.9vw,18px)/1.45 'Fredoka One','Myanmar Text',sans-serif;color:white;letter-spacing:normal;text-transform:none;text-align:center}
+#firstFlight,:is(#firstFlightDone,#firstFlightSkip){font:clamp(14px,1.9vw,18px)/1.45 'Fredoka One','Myanmar Text',sans-serif;color:white;letter-spacing:normal;text-transform:none;text-align:center}
 #firstFlight{position:fixed;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;margin:0;overflow:hidden;pointer-events:none;z-index:2147483646}
 #firstFlight *{pointer-events:none;box-sizing:border-box}
 #firstFlight[hidden],#firstFlight [hidden]{display:none!important}
 /* Same shell, rocket texture, heading and action tokens as the lobby and achievements. */
-#firstFlight aside,body #firstFlightDone{
+#firstFlight aside,body :is(#firstFlightDone,#firstFlightSkip){
  box-sizing:border-box;isolation:isolate;background:#000c14f5;border:2px solid #00aaff;
  border-radius:12px;box-shadow:0 0 44px #00aaff38;color:white;padding:0;
  text-shadow:none;font:16px/1.4 'Fredoka One','Myanmar Text',sans-serif;
 }
 #firstFlight aside{position:absolute;left:50%;transform:translateX(-50%);width:min(408px,79vw);overflow:hidden}
-#firstFlight aside::before,#firstFlightDone::before{
+#firstFlight aside::before,:is(#firstFlightDone,#firstFlightSkip)::before{
  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
  background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18
 }
-#firstFlight aside>b,body #firstFlightDone h2{
+#firstFlight aside>b,body :is(#firstFlightDone,#firstFlightSkip) h2{
  display:flex;align-items:center;gap:7px;background:#086994;color:#fff;margin:0;padding:5px 7px;
  box-shadow:inset 0 -1px #00aaff;min-height:42px;letter-spacing:normal;text-shadow:none;
  font:18px/1.1 'Fredoka One','Myanmar Text',sans-serif;text-align:left;
 }
-#firstFlight aside>b::before,#firstFlightDone h2::before{
+#firstFlight aside>b::before,:is(#firstFlightDone,#firstFlightSkip) h2::before{
  content:'';flex:none;width:21px;height:21px;background:#ffda51;
  mask:url('./icons/achievement.svg') center/contain no-repeat
 }
 #firstFlight aside>b::after{content:attr(data-count);margin-left:auto;white-space:nowrap;font-size:15px}
+#firstFlight aside>b::after{order:1}
+#firstFlight button.flightSkip{order:2;pointer-events:auto;touch-action:manipulation;cursor:pointer;min-width:50px;min-height:30px;padding:3px 9px;font:inherit;font-size:14px;line-height:1.4;color:white;background:#8f3346;border:1px solid #ff93a1;border-radius:7px}
+#firstFlight button.flightSkip:hover{background:#ae3749}
+#firstFlight button.flightSkip:disabled{opacity:.65}
 #firstFlight aside>div{padding:10px 13px;overflow-wrap:anywhere}
-body #firstFlightDone{position:fixed;inset:0;margin:auto;width:min(410px,88vw);height:fit-content;max-height:90dvh;overflow:auto;text-align:center}
-body #firstFlightDone p{font:inherit;line-height:1.6;margin:15px 12px 12px;color:white}
-body #firstFlightDone div{display:flex;justify-content:center;align-items:center;gap:9px;font-size:21px;margin:0 12px 13px;padding:10px;border:1px solid #fff;border-radius:6px;background:#001a2ca6}
-body #firstFlightDone img{width:32px;height:32px;object-fit:contain}
-body #firstFlightDone button{font:inherit;background:linear-gradient(#086e9e,#005583);padding:9px 20px;border-radius:7px;border:1px solid #00aaff;color:white;box-shadow:inset 0 2px #ffffff24;margin:0 0 14px;cursor:pointer}
-body #firstFlightDone button:enabled:hover{filter:brightness(1.15)}
-body #firstFlightDone small:not(:empty){display:block;padding:0 10px 12px}
+body :is(#firstFlightDone,#firstFlightSkip){position:fixed;inset:0;margin:auto;width:min(410px,88vw);height:fit-content;max-height:90dvh;overflow:auto;text-align:center}
+body :is(#firstFlightDone,#firstFlightSkip) p{font:inherit;line-height:1.6;margin:15px 12px 12px;color:white}
+body :is(#firstFlightDone,#firstFlightSkip) div{display:flex;justify-content:center;align-items:center;gap:9px;font-size:21px;margin:0 12px 13px;padding:10px;border:1px solid #fff;border-radius:6px;background:#001a2ca6}
+body :is(#firstFlightDone,#firstFlightSkip) img{width:32px;height:32px;object-fit:contain}
+body :is(#firstFlightDone,#firstFlightSkip) button{font:inherit;background:linear-gradient(#086e9e,#005583);padding:9px 20px;border-radius:7px;border:1px solid #00aaff;color:white;box-shadow:inset 0 2px #ffffff24;margin:0 0 14px;cursor:pointer}
+body :is(#firstFlightDone,#firstFlightSkip) button:enabled:hover{filter:brightness(1.15)}
+body :is(#firstFlightDone,#firstFlightSkip) small:not(:empty){display:block;padding:0 10px 12px}
 @media(max-height:480px),(max-width:700px){
  #firstFlight aside{font-size:13px;width:min(360px,86vw)}
- #firstFlight aside>b,body #firstFlightDone h2{min-height:32px;font-size:15px;padding:4px 7px}
- #firstFlight aside>b::before,#firstFlightDone h2::before{width:17px;height:17px}
+ #firstFlight aside>b,body :is(#firstFlightDone,#firstFlightSkip) h2{min-height:32px;font-size:15px;padding:4px 7px}
+ #firstFlight aside>b::before,:is(#firstFlightDone,#firstFlightSkip) h2::before{width:17px;height:17px}
  #firstFlight aside>b::after{font-size:12px}
  #firstFlight aside>div{padding:6px 10px}
- body #firstFlightDone{font-size:14px}
+ body :is(#firstFlightDone,#firstFlightSkip){font-size:14px}
 }
 @media(max-height:480px) and (orientation:landscape){#firstFlight aside{max-width:54vw}}
 #firstFlight i,#firstFlight em,#firstFlight span{top:0;left:0;will-change:transform}
@@ -152,16 +156,34 @@ body #firstFlightDone small:not(:empty){display:block;padding:0 10px 12px}
 #firstFlight em{position:absolute;color:#ffdf65;font:inherit;font-size:1.6em;filter:drop-shadow(0 2px 2px #06102e);transform:translate(-50%,-50%) rotate(var(--turn,0deg))}
 #firstFlight em:after{content:'▼';display:block;animation:ffBob .82s ease-in-out infinite alternate}
 #firstFlight span{position:absolute;transform:translate(-50%,-50%);background:#081831ed;color:#fff;border:2px solid #ffe780;border-radius:18px;padding:2px 9px;font-size:.88em}
-#firstFlightDone[open]{animation:ffWin .42s ease-out}
-#firstFlightDone::backdrop{background:#020a20b8}
+:is(#firstFlightDone,#firstFlightSkip)[open]{animation:ffWin .42s ease-out}
+:is(#firstFlightDone,#firstFlightSkip)::backdrop{background:#020a20b8}
+body #firstFlightSkip h2 button{margin:0 0 0 auto;min-width:32px;width:32px;height:32px;min-height:32px;padding:0;border-radius:6px;border:1px solid #ff9292;background:linear-gradient(#e5454d,#b31f30);font-size:18px}
+body #firstFlightSkip p{margin:18px 20px}
+body #firstFlightSkip footer{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 12px}
+body #firstFlightSkip footer button{min-width:110px;min-height:42px}
+body #firstFlightSkip button[data-confirm]{background:linear-gradient(#ce3e4b,#9d2339);border-color:#ff939b}
+body #firstFlightSkip button:disabled{opacity:.58;cursor:wait}
+body #firstFlightSkip small{color:#ffd189}
 @keyframes ffWin{from{opacity:0;transform:translateY(16px) scale(.92)}}
 @keyframes ffPulse{50%{opacity:.48}}
 @keyframes ffBob{to{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){#firstFlight *,#firstFlightDone{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#firstFlight *,:is(#firstFlightDone,#firstFlightSkip){animation:none!important}}
 `
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+const skipCopy={
+ en:['Skip','Skip the entire tutorial? You won’t receive the completion reward.','Couldn’t save. Try again.'],
+ my:['ကျော်ရန်','သင်ခန်းစာအားလုံးကို ကျော်မှာလား။ ပြီးဆုံးခြင်းဆု ရမှာမဟုတ်ပါဘူး။','သိမ်းမရပါ။ ပြန်ကြိုးစားပါ။'],
+ fr:['Passer','Passer tout le tutoriel ? Tu ne recevras pas la récompense finale.','Échec de la sauvegarde. Réessaie.'],
+ ja:['スキップ','チュートリアルをすべてスキップしますか？クリア報酬はもらえません。','保存できませんでした。もう一度お試しください。'],
+ th:['ข้าม','ข้ามบทแนะนำทั้งหมดหรือไม่ คุณจะไม่ได้รับรางวัลเมื่อจบ','บันทึกไม่สำเร็จ โปรดลองอีกครั้ง']
+}
+const skipTitles={
+ en:['Skip tutorial?','Keep playing'],my:['သင်ခန်းစာ ကျော်မလား။','ဆက်ကစားမယ်'],
+ fr:['Passer le tutoriel ?','Continuer'],ja:['スキップしますか？','続ける'],th:['ข้ามบทแนะนำไหม','เล่นต่อ']
+}
 export class Instructor{
- constructor(){
+ constructor(skip){
   if(!document.getElementById('firstFlightStyle')){const style=document.createElement('style');style.id='firstFlightStyle';style.textContent=css;document.head.append(style)}
   const root=this.root=document.createElement('div');root.id='firstFlight';root.hidden=true
   root.setAttribute('translate','no')
@@ -169,13 +191,54 @@ export class Instructor{
   root.innerHTML='<aside role="status"><b></b><div></div></aside><i hidden></i><em hidden></em><span hidden></span>'
   document.body.append(root)
   ;[this.note,this.ring,this.arrow,this.range]=root.children
+  if(skip){
+   const b=this.skipButton=document.createElement('button')
+   b.type='button';b.className='flightSkip'
+   b.onpointerdown=e=>e.stopPropagation()
+   b.onclick=e=>{e.stopPropagation();this.askSkip(skip)}
+  }
+ }
+ closeSkip(){
+  const d=this.skipDialog
+  this.skipDialog=null
+  if(d?.open)d.close()
+  d?.remove()
+ }
+ askSkip(skip){
+  if(this.skipDialog||rank(this.index)<5||this.index>=63)return
+  this.hide()
+  const d=this.skipDialog=document.createElement('dialog')
+  d.id='firstFlightSkip';d.translate=false
+  d.setAttribute('aria-labelledby','flightSkipTitle');d.setAttribute('aria-describedby','flightSkipWarning')
+  d.innerHTML='<h2><strong id="flightSkipTitle"></strong><button type="button" data-dismiss>✕</button></h2><p id="flightSkipWarning"></p><footer><button type="button" autofocus data-keep></button><button type="button" data-confirm></button></footer><small role="alert"></small>'
+  const [title,keep]=skipTitles[this.skipLang]
+  const [close,cancel,confirm]=d.querySelectorAll('button')
+  d.querySelector('strong').textContent=title
+  d.querySelector('p').textContent=this.skipText[1]
+  close.setAttribute('aria-label',keep);cancel.textContent=keep;confirm.textContent=this.skipText[0]
+  const dismiss=()=>{if(!confirm.disabled)this.closeSkip()}
+  close.onclick=cancel.onclick=dismiss
+  d.oncancel=e=>{e.preventDefault();dismiss()}
+  for(const type of ['keydown','keyup','pointerdown','click'])d.addEventListener(type,e=>e.stopPropagation())
+  confirm.onclick=async()=>{
+   if(confirm.disabled||this.skipDialog!==d)return
+   confirm.disabled=cancel.disabled=close.disabled=true
+   try{await skip()}catch{
+    d.querySelector('small').textContent=this.skipText[2]
+    confirm.disabled=cancel.disabled=close.disabled=false
+   }
+  }
+  document.body.append(d);d.showModal()
  }
  hide(){if(this.root.hidePopover&&this.root.matches(':popover-open'))this.root.hidePopover();this.root.hidden=true;if(this.dialog){this.dialog.remove();this.dialog=null}}
- destroy(){this.hide();this.dialog?.remove();this.root.remove()}
+ destroy(){this.closeSkip();this.hide();this.dialog?.remove();this.root.remove()}
  show(i,key,language,mobile,button){
   const {root,note,ring,arrow,range}=this
   if(root.hidden)root.hidden=false
   const modal=document.querySelector('dialog:modal')
+  if(this.skipButton&&root.parentNode!==(modal||document.body)){
+   ;(modal||document.body).append(root)
+  }
   if(root.showPopover&&(!root.matches(':popover-open')||modal!==this.modal)){
    this.modal=modal
    if(root.matches(':popover-open'))root.hidePopover()
@@ -185,6 +248,12 @@ export class Instructor{
   if(this.msg!==msg||this.index!==i){
    this.msg=msg;this.index=i
    note.firstChild.textContent=messages(language)[0];note.firstChild.dataset.count=(rank(i)+1)+' / '+route.length
+   if(this.skipButton&&rank(i)>=5&&i<63){
+    this.skipLang=lang(language)
+    this.skipText=skipCopy[this.skipLang]
+    this.skipButton.textContent=this.skipText[0]
+    note.firstChild.append(this.skipButton)
+   }
    note.lastChild.textContent=msg
    note.animate?.([{opacity:.3},{opacity:1}],{duration:220})
   }

@@ -30,6 +30,11 @@ export async function run(touch=false,member=false){
  let selected,target=earth,owned=member&&touch,pending=null,server={},grants=0
  const account={guest:!member,loadedId:member?'fresh':null,applyReward(fp,rc){e.fp+=fp;e.rc+=rc;grants++},
  async rpc(name,args){if(name==='tzg_training_state_v2')return server
+ if(name==='tzg_training_skip'){
+  assert(server.canSkip&&server.step<63,'ineligible skip')
+  server={step:64,skipped:true}
+  return server
+ }
  assert(server.step===args.p_step,'wrong server step');
  if([8,42].includes(server.step)){
   const body=server.step===8?'Earth':'Moon'
@@ -71,6 +76,31 @@ export async function run(touch=false,member=false){
  })(id=>document.getElementById(id))
  api.pending=()=>pendingWarp?.body
  await t.connect();assert(!t.active(),'missing training record active')
+
+ const balances=[e.fp,e.rc,grants]
+ server={step:4,canSkip:true}
+ if(!member)localStorage.setItem(key,JSON.stringify({step:4,routeVersion:2}))
+ await t.connect();t.tick(true)
+ assert(!$('#firstFlight .flightSkip'),'skip before five')
+ server={step:5,canSkip:true}
+ if(!member)localStorage.setItem(key,JSON.stringify({step:5,routeVersion:2}))
+ await t.connect();t.tick(true)
+ const btn=$('#firstFlight .flightSkip')
+ assert(btn&&btn.textContent===(touch?'ကျော်ရန်':'Skip'),'skip locale')
+ btn.click()
+ assert($('#firstFlightSkip')?.open&&$('#flightSkipWarning').textContent,'missing skip menu')
+ $('#firstFlightSkip [data-keep]').click()
+ assert(t.active()&&!$('#firstFlightSkip'),'cancel skipped training')
+ t.tick(true);btn.click();$('#firstFlightSkip [data-dismiss]').click()
+ t.tick(true);btn.click()
+ await $('#firstFlightSkip [data-confirm]').onclick()
+ assert(!$('#firstFlightSkip'),'dialog leaked')
+ assert(!t.active()&&!$('#firstFlight')&&!$('#firstFlightDone'),'skip cleanup')
+ assert((member?server:JSON.parse(localStorage.getItem(key))).skipped,'missing skip flag')
+ await t.connect()
+ assert(!t.active()&&JSON.stringify(balances)===JSON.stringify([e.fp,e.rc,grants]),'skip repeated or paid out')
+
+ localStorage.removeItem(key)
  if(member)e.add('quartz',7);window.tzgNewGuest=true;server={step:0};await t.connect()
  const step=()=>member?server.step:read()
  const tick=async()=>{t.tick(true);for(let n=0;n<15;n++)await Promise.resolve()}
@@ -86,6 +116,7 @@ export async function run(touch=false,member=false){
   const k=route[i],b=i<46?moon:earth
   assert(step()===i,'expected '+i+' before '+k+', got '+step())
   await tick()
+  assert(!$('#firstFlight .flightSkip'),'new player offered skip')
   if(i===0||i===63){
    for(const lang of ['fr','ja','th','my','en',defaultLang]){
     loc.setLanguage(lang)

@@ -77,6 +77,17 @@ export class MiningLift{
    this.net.send({type:'lift',room:room.id,epoch:room.epoch,group:this.group,to,call});
   }else this.solo.set(this.group,depart(this.depth,to,this.clock,call?[]:[{id:'solo',x,z}]));
  }
+ // While the car moves horizontally between surveyed landings, draw only
+ // the cabin, shaft, riders and lights. Restore the scene even on context loss.
+ renderCabin(character,draw){
+  if(!this.riding||!this.view)return draw();
+  const hidden=[];
+  for(const item of this.scene.children){
+   if(!item.visible||item.isLight||item===this.view.root||item===character||item.userData.mode==='foot')continue;
+   hidden.push(item);item.visible=false;
+  }
+  try{return draw()}finally{for(const item of hidden)item.visible=true}
+ }
  hide(){this.panel(null);this.sound(false,0,false)}
  update(dt,multi,blocked){
   const c=this.crew,p=c.pos,s=c.surface,body=s.active&&s.body?.solid?s.body:null;
@@ -139,7 +150,7 @@ export class MiningLift{
    const center=this.origin();
    this.view.root.position.set(center.x,-.35,center.z);
    this.view.root.visible=range<155;
-   if(this.view.root.visible)this.view.move(this.depth,this.moving,player.y);
+   if(this.view.root.visible)this.view.move(this.depth,this.moving,player.y,this.riding);
   }
   if(!c.onFoot||!this.view||range>12){this.hide();return}
   const volume=Math.max(0,1-Math.hypot(range,p.y+this.depth)/12);

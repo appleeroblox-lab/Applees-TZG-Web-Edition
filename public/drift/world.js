@@ -145,6 +145,10 @@ export class DriftWorld {
       accent: field.earth ? [0.29, 0.3, 0.28] : rgb(palette.accent),
       sand: field.oceanWorld ? [.87,.68,.43] : field.earth ? [0.8, 0.65, 0.35] : rgb(palette.ground).map((v) => v * 1.25),
     }
+    if(body.name==='Moon'){
+      this.P.ground=rgb(0x9a9997)
+      this.P.accent=rgb(0x626166)
+    }
     const stone = field.earth ? 0x868781 : palette.accent
     this.parts = [
       [new T.CylinderGeometry(0.17, 0.26, 2.7, 6), shade(0x744635)],
@@ -496,7 +500,7 @@ export class DriftWorld {
         mobile || quality === 'Low',
       )
     }
-    if (weather && this.mat.color) {
+    if (this.P.earth && weather && this.mat.color) {
       const snow = (.12 + .88 * (weather.day ?? 1)) * Math.min(0.68, (weather.snow || 0) * 0.5 + (weather.snowCover || 0) * 0.38)
       const wet = 1 - Math.min(0.32, (weather.wetness || 0) * 0.22 + (weather.rain || 0) * 0.13)
       this.mat.color.setRGB(0.83 * wet, 0.91 * wet, 0.78 * wet)

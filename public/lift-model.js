@@ -130,10 +130,10 @@ export function assemble(template,limit){
  const lamp=new T.PointLight(0xd7ebff,5,5,2);lamp.position.y=2.7;car.add(lamp);
  return {root,car,lines,drum,dispose(){
   root.removeFromParent();box.dispose();steel.dispose();beacons.forEach(g=>g.dispose());cable.geometry.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
- },move(depth,travelling,eyeY=0){
+ },move(depth,travelling,eyeY=0,riding=false){
   const y=Math.min(0,eyeY);
   for(const {rails,low,high} of batches)rails.visible=low<y+8&&high>y-8;
-  for(const {panel,d} of landings)panel.visible=Math.abs(y+d)<20;
+  for(const {panel,d} of landings)panel.visible=!riding&&Math.abs(y+d)<20;
   head.visible=drum.visible=sign.visible=y> -10;
   base.visible=y<30-limit;
   shutter.visible=travelling;
@@ -145,6 +145,6 @@ export function assemble(template,limit){
    for(let i=0;i<attr.count;i++)if(original[i*3+1]>1)attr.setY(i,original[i*3+1]+depth);
    attr.needsUpdate=true;cable.geometry.computeBoundingSphere();drum.rotation.x=depth/.32;
   }
-  for(const {gate,d} of gates)gate.visible=Math.abs(d+y)<18&&(travelling||depth!==d);
+  for(const {gate,d} of gates)gate.visible=!riding&&Math.abs(d+y)<18&&(travelling||depth!==d);
  }};
 }

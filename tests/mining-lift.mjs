@@ -43,6 +43,9 @@ for(const body of worlds){
 console.log('PASS',worlds.length,'landable bodies,',stops,'stops');
 for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
  const {c,lift}=fixture(body);
+ const landscape=new T.Group(),avatar=new T.Group(),peer=new T.Group();
+ peer.userData.mode='foot';
+ lift.scene.add(landscape,avatar,peer);
  assert.equal(limits['body:'+body.id],depthLimit(body));
  function walk(axis,to){
   const direction=Math.sign(to-c.pos[axis]);
@@ -65,6 +68,10 @@ for(const body of [earth,bodies.find(b=>b.id==='Moon')]){
     assert.equal(lift.view.car.getObjectByName('Car shutter').visible,lift.moving);
     if(lift.moving){
      assert(!view.rim?.visible);
+     lift.renderCabin(avatar,()=>{
+      assert(!landscape.visible&&avatar.visible&&peer.visible&&lift.view.root.visible);
+     });
+     assert(landscape.visible);
      const {x,z}=lift.view.root.position;
      assert(!lift.camera(new T.Vector3(x,c.pos.y+1.5,z)));
      for(const [dx,dy,dz] of [[0,1.5,1.8],[0,1.5,-1.8],[1.9,1,0],[-1.9,1,0],[0,3,0],[0,0,0]])

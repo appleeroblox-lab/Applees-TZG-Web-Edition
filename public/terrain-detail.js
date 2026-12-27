@@ -24,6 +24,19 @@ export function terrainDetailTexture(){
   data[k+2]=byte(180+24*grain+18*fine+26*broad+9*Math.sin(7*v+3*u+4*mid));
   data[k+3]=byte(181+54*grain+51*fine+64*mid+42*broad-68*Math.max(0,1-vein*17));
  }
+ // Bake small impact bowls and their raised rims into the rock channel.
+ // Wrapping the stamps keeps tile boundaries continuous without extra draws.
+ for(let i=0;i<145;i++){
+  const cx=Math.floor((hash(i,31)+.5)*w),cy=Math.floor((hash(i,61)+.5)*w);
+  const r=2+Math.floor(15*(hash(i,97)+.5)**4);
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+   const d=Math.hypot(x,y)/r;
+   if(d>=1)continue;
+   const k=4*(((cy+y+w)%w)*w+(cx+x+w)%w)+3;
+   const rim=Math.max(0,1-Math.abs(d-.78)*5);
+   data[k]=byte(data[k]+rim*48-(1-d)*62+(y-x)*rim*19/r);
+  }
+ }
  texture=new T.DataTexture(data,w,w);
  texture.wrapS=texture.wrapT=T.RepeatWrapping;
  texture.magFilter=T.LinearFilter;
@@ -61,6 +74,8 @@ export function addTerrainDetail(geometry,body){
 export function terrainMaterial(body=null,lightweight=false){
  const options={vertexColors:true,map:terrainDetailTexture()};
  const material=lightweight?new T.MeshLambertMaterial(options):new T.MeshStandardMaterial({...options,roughness:1});
+ if(body&&body.name!=='Earth'&&terrainKind(body,0,0)===3&&!body.oceanWorld)
+  material.defines={...material.defines,REGOLITH:1};
  material.onBeforeCompile=shader=>{
   shader.uniforms.terrainDetails=enabled;
   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
@@ -71,6 +86,10 @@ export function terrainMaterial(body=null,lightweight=false){
    varying vec4 vTerrainWeights;
    uniform float terrainDetails;`).replace('#include <map_fragment>',`
    float grain=dot(texture2D(map,vMapUv),vTerrainWeights);
+   #ifdef REGOLITH
+    float dust=texture2D(map,vMapUv*.243+vec2(.37,.13)).a;
+    grain=mix(grain,dust,.43);
+   #endif
    diffuseColor.rgb*=mix(1.0,grain*1.44,terrainDetails);`);
  };
  if(body?.volcanic){const previous=material.onBeforeCompile;material.onBeforeCompile=shader=>{previous(shader);shader.uniforms.lavaStrength={value:body.volcanic};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 lavaXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nlavaXZ=position.xz;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 lavaXZ;uniform float lavaStrength;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>

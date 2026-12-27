@@ -34,6 +34,17 @@ function rock(body,t,level){
  const lunar=body.name==='Moon',icy=geology(body,x,z)==='ice';
  const stone=new T.Color(lunar?0xaaa6a3:icy?0x8faebf:body.volcanic?0x955848:0x958779).lerp(tint,.19);
  const layer=strata(body,depth);
+ if(body.name!=='Earth'){
+  // Carry the local mineral palette through the landing, link and tunnel.
+  const bedrock=base.clone().lerp(tint,.32);
+  if(lunar)bedrock.lerp(new T.Color(0xa09f9e),.56);
+  else if(icy)bedrock.lerp(stone,.26);
+  if(layer==='surface')return base.lerp(bedrock,Math.max(0,Math.min(1,depth/bands(body).stone)));
+  if(layer==='stone')return bedrock;
+  if(layer==='slate')return bedrock.multiplyScalar(.55);
+  if(layer==='iron')return bedrock.lerp(new T.Color(0x92553c),lunar?.12:.32).multiplyScalar(.7);
+  return bedrock.multiplyScalar(.37).lerp(new T.Color(0x572f27),.18);
+ }
  if(layer==='surface')return base.lerp(stone,Math.min(1,depth/bands(body).stone));
  if(layer==='stone')return stone;
  if(layer==='slate')return stone.multiplyScalar(.43).lerp(new T.Color(0x354055),.38);
@@ -49,6 +60,12 @@ function mineralShader(material){
   shader.fragmentShader='varying vec3 vStone;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
    #include <emissivemap_fragment>
    vec3 p=vStone;
+   #ifdef USE_MAP
+   if(neutralRock>0.5){
+    float albedo=dot(sampledDiffuseColor.rgb,vec3(.299,.587,.114));
+    diffuseColor.rgb*=albedo/max(sampledDiffuseColor.rgb,vec3(.001));
+   }
+   #endif
    float station=16.-p.z;
    if(station<40.&&p.y< -24.)station=65.-p.y*3.+p.z;
    // Indirect bounce retains the stone texture in shadow, including dark slate.
@@ -69,10 +86,12 @@ function mineralShader(material){
    totalEmissiveRadiance+=vec3(.033,.19,.21)*glow*(.12+vein)*(1.-heat)*smoothstep(18.,38.,station);
    }
   `);
+  shader.uniforms.neutralRock=material.userData.neutral;
   shader.uniforms.caveLimit=material.userData.limit;
   shader.uniforms.caveCrack=material.userData.crack;
-  shader.fragmentShader='uniform float caveLimit,caveCrack;\n'+shader.fragmentShader;
+  shader.fragmentShader='uniform float caveLimit,caveCrack,neutralRock;\n'+shader.fragmentShader;
  };
+ material.userData.neutral={value:0};
  material.userData.limit={value:depthLimit()};
  material.userData.crack={value:bands().ore};
 }
@@ -335,6 +354,7 @@ export class CaveView{
    this.rim?.dispose();
    this.rim=body.solid?rimStones(body):null;
    if(this.rim)this.scene.add(this.rim);
+   this.rock.userData.neutral.value=body.name==='Earth'?0:1;
    const field=profile(body);
    this.hasWater=!!field?.wet&&!field.methane;
    const limit=depthLimit(body);
@@ -372,13 +392,14 @@ export class CaveView{
    mesh.removeFromParent();mesh.geometry.dispose();this.links.delete(chunk);
   }
   if(room&&!this.rooms.has(room.d)){
-   const tint=rock(body,room.d*3,room.d).lerp(new T.Color(0x938d87),.24);
+   const tint=rock(body,room.d*3,room.d).lerp(new T.Color(0x938d87),body.name==='Earth'?.24:0);
    const mesh=cavern(room,this.rock,tint);
    this.rooms.set(room.d,mesh);this.group.add(mesh);
   }
   for(const [depth,mesh] of this.rooms)mesh.visible=room?.d===depth;
   // The elevator chambers are enclosed. Keep the tunnel cached for the return.
-  const isolated=inShaft&&!nearTunnel&&crew.pos.y< -14;
+  const atCar=room&&Math.hypot(crew.pos.x-room.x,crew.pos.z-room.z)<6;
+  const isolated=inShaft&&(atCar||!nearTunnel)&&crew.pos.y< -14;
   for(const mesh of this.sections.values())mesh.visible=!isolated;
   if(isolated){
    this.station=50-crew.pos.y*3;

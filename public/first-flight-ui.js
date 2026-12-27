@@ -1,0 +1,228 @@
+export const route=["play","solo","load","leave","lift","panel","down","equip","ore","mine","back","up","trade","shop","sell","workshop","recipes","craft","map","proxima","star","price","buy","close","ship","board","launch","fly","atlas","search","select","target","warp","confirm","arrive","enter","land","leave","lift","panel","down","equip","ore","mine","back","up","ship","board","launch","fly","atlas","search","select","target","warp","confirm","arrive","enter","land","leave","trade","shop","lunar","claim"]
+const words=Object.fromEntries(`play|Choose Play to start your first flight.|ပထမဆုံးခရီး စဖို့ Play ကိုနှိပ်ပါ။
+solo|Choose Single Player. Your training starts on Earth.|Single Player ကိုရွေးပါ။ ကမ္ဘာပေါ်မှာ စပါမယ်။
+load|Wait for Earth and your ship to load.|ကမ္ဘာနဲ့ ယာဉ် အသင့်ဖြစ်တဲ့အထိ စောင့်ပါ။
+leave|Leave your ship to explore on foot.|လမ်းလျှောက်ဖို့ ယာဉ်ထဲက ထွက်ပါ။
+lift|Follow the marker to the mining elevator. Walk in from the front.|မြှားအတိုင်း သတ္တုတွင်းဓာတ်လှေကားဆီ သွားပြီး ရှေ့ဘက်က ဝင်ပါ။
+panel|Open Mining Elevator inside the cabin.|အထဲမှာ Mining Elevator ကိုနှိပ်ပါ။
+down|Choose −50 m. Wait for the cave doors to open.|−50 m ကိုရွေးပြီး ဂူတံခါးပွင့်တဲ့အထိ စောင့်ပါ။
+equip|Equip the Pickaxe in slot 1.|အကွက် ၁ က ပေါက်ချွန်းကို ကိုင်ပါ။
+ore|Walk out of the elevator toward the marked mineral. Get within 6 m.|ဓာတ်လှေကားကထွက်ပြီး ပြထားတဲ့သတ္တုနား ၆ မီတာအတွင်း ရောက်အောင်သွားပါ။
+mine|Aim at the mineral and click repeatedly until it enters your cargo.|သတ္တုကို ချိန်ပြီး အိတ်ထဲရောက်တဲ့အထိ ထပ်နှိပ်ပါ။|Tap the mineral repeatedly until it enters your cargo.
+back|Return to the elevator and walk inside.|ဓာတ်လှေကားဆီ ပြန်သွားပြီး အထဲဝင်ပါ။
+up|Open Mining Elevator and choose 0 m to return to the surface.|Mining Elevator မှာ 0 m ကိုရွေးပြီး မြေပြင်ကို ပြန်တက်ပါ။
+trade|Follow the marker to the front of Earth Trade.|အမှတ်အသားအတိုင်း Earth Trade အရှေ့ကို သွားပါ။
+shop|Open Earth Trade to see what your cargo is worth.|သတ္တုတန်ဖိုးကြည့်ဖို့ Earth Trade ကိုဖွင့်ပါ။
+sell|Sell your mined cargo for FlightPoints (FP) and RocketCoins (RC).|FP နဲ့ RC ရဖို့ တူးထားတဲ့သတ္တုကို ရောင်းပါ။
+workshop|Go to the Crafting Center. Your training kit includes Quartz.|Crafting Center ဆီသွားပါ။ လေ့ကျင့်ဖို့ Quartz ပေးထားပါတယ်။
+recipes|Open Craft items to see recipes and required materials.|လိုအပ်တဲ့ပစ္စည်းတွေကြည့်ဖို့ Craft items ကိုဖွင့်ပါ။
+craft|Choose Craft on Gray Concrete. One Quartz makes five blocks.|Gray Concrete မှာ Craft ကိုနှိပ်ပါ။ Quartz တစ်ခုနဲ့ ငါးတုံးရပါတယ်။
+map|Open Universe Map to find worlds and unlock systems.|ဂြိုဟ်ရှာဖို့နဲ့ စနစ်သစ်တွေဖွင့်ဖို့ Universe Map ကိုဖွင့်ပါ။
+proxima|Search for Proxima. Systems unlock in order after the Solar System.|Proxima ကိုရှာပါ။ နေအဖွဲ့အစည်းကနေ အစဉ်လိုက် ဖွင့်ရပါတယ်။
+star|Select a world in Proxima Centauri to inspect its system.|Proxima Centauri ထဲက ဂြိုဟ်တစ်ခုကို ရွေးပါ။
+price|Choose Set Target to see the lock, price and prerequisite.|လိုအပ်ချက်နဲ့ စျေးနှုန်းကြည့်ဖို့ Set Target ကိုနှိပ်ပါ။
+buy|Unlock Proxima for 1,000 FP and 250 RC. Travel costs extra.|1,000 FP နဲ့ 250 RC သုံးပြီး Proxima ကိုဖွင့်ပါ။ ခရီးစရိတ်က သီးခြားပါ။
+close|Proxima unlocked! Close Universe Map.|Proxima ဖွင့်ပြီးပါပြီ။ Universe Map ကိုပိတ်ပါ။
+ship|Follow the marker back to your ship.|အမှတ်အသားအတိုင်း ယာဉ်ဆီ ပြန်သွားပါ။
+board|Board your ship.|ယာဉ်ထဲ ဝင်ပါ။
+launch|Launch from {from}. Wait for liftoff.|{from} ကနေ ထွက်ဖို့ Launch ကိုနှိပ်ပြီး စောင့်ပါ။
+fly|Hold Space to climb. Steer with WASD, roll with Q/E and slow with Ctrl. Reach space.|Space နဲ့ အပေါ်တက်ပါ။ WASD နဲ့ကွေ့၊ Q/E နဲ့လှည့်၊ Ctrl နဲ့ အရှိန်လျှော့ပါ။ အာကာသထဲ ထွက်ပါ။|Hold Thrust to climb into space. Steer with the sticks and tap Slower to brake.|Thrust ကိုဖိပြီး အာကာသထဲတက်ပါ။ လက်ကိုင်နဲ့ကွေ့ပြီး Slower နဲ့ အရှိန်လျှော့ပါ။
+atlas|Open Universe Map in space.|အာကာသထဲမှာ Universe Map ကိုဖွင့်ပါ။
+search|Type {to} in the search bar.|ရှာဖွေရေးအကွက်မှာ {to} လို့ ရိုက်ပါ။
+select|Choose {to} from the results.|ရလဒ်ထဲက {to} ကိုရွေးပါ။
+target|Choose Set Target. The flight marker now points to {to}.|Set Target ကိုနှိပ်ပါ။ မြှားက {to} ဆီ ညွှန်ပါမယ်။
+warp|Boost gives a short burst. Choose Warp for a long jump to {to}.|Boost က ခဏ အရှိန်မြှင့်ပေးပါတယ်။ {to} ဆီ အဝေးခုန်ဖို့ Warp ကိုနှိပ်ပါ။
+confirm|Check the destination and fare, then confirm the warp.|ခရီးဆုံးနဲ့ စရိတ်ကို စစ်ပြီး Warp ကိုအတည်ပြုပါ။
+arrive|Warping to {to}. Wait for arrival.|{to} ဆီ သွားနေပါတယ်။ ရောက်တဲ့အထိ စောင့်ပါ။
+enter|Point at the marker and thrust toward {to} until you enter.|မြှားဆီ ချိန်ပြီး {to} ထဲရောက်တဲ့အထိ အရှိန်တင်ပါ။
+descend|Point down and descend below 800 m before landing.|ယာဉ်ဦးကို အောက်စိုက်ပြီး မီတာ ၈၀၀ အောက်အထိ ဆင်းပါ။
+land|Slow down over clear ground. Choose Land and wait for touchdown.|နေရာလွတ်ပေါ်မှာ အရှိန်လျှော့ပါ။ Land နှိပ်ပြီး ဆင်းတဲ့အထိ စောင့်ပါ။
+lunar|Sell your Moon minerals at Earth Trade to finish training.|ပြီးဆုံးဖို့ လပေါ်ကသတ္တုတွေကို Earth Trade မှာရောင်းပါ။
+claim|Claim Reward|ဆုယူမယ်
+clear|Move farther from the body to clear the warp limit.|Warp လုပ်နိုင်ဖို့ ဂြိုဟ်ကနေ ထပ်ဝေးအောင်သွားပါ။
+call|Call the elevator to this floor, then step inside.|ဓာတ်လှေကားကို ဒီအထပ်ဆီ ခေါ်ပြီး အထဲဝင်ပါ။
+dismiss|Close this window to continue.|ဆက်လုပ်ဖို့ ဒီဝင်းဒိုးကို ပိတ်ပါ။
+sync|Saving progress. Reconnect if the connection was interrupted.|သိမ်းနေပါတယ်။ လိုင်းပြတ်ရင် ပြန်ချိတ်ပါ။`.split('\n').map(row=>{const [key,...v]=row.split('|');return [key,v]}))
+const other=Object.fromEntries(`play|Choisis Jouer pour commencer ton premier vol.|プレイを選んで初飛行を始めよう。|เลือกเล่นเพื่อเริ่มเที่ยวบินแรก
+solo|Choisis Solo pour commencer sur Terre.|シングルプレイを選ぼう。地球から出発するよ。|เลือกเล่นคนเดียวเพื่อเริ่มบนโลก
+load|Attends le chargement de la Terre et de ton vaisseau.|地球と宇宙船の読み込みを待とう。|รอให้โลกและยานโหลดเสร็จ
+leave|Sors du vaisseau pour explorer à pied.|宇宙船から降りて歩こう。|ออกจากยานเพื่อเดินสำรวจ
+lift|Suis le repère et entre dans l’ascenseur de la mine par l’avant.|目印をたどり、鉱山のエレベーターに正面から乗ろう。|ตามจุดหมายแล้วเข้าลิฟต์เหมืองทางด้านหน้า
+panel|Ouvre le panneau de l’ascenseur dans la cabine.|中でエレベーターの操作パネルを開こう。|เปิดแผงลิฟต์เหมืองในห้องโดยสาร
+down|Choisis −50 m et attends l’ouverture des portes.|−50 mを選び、扉が開くまで待とう。|เลือก −50 ม. แล้วรอประตูเปิด
+equip|Équipe la pioche dans le premier emplacement.|スロット1のつるはしを装備しよう。|ถือพลั่วขุดแร่ในช่อง 1
+ore|Sors de l’ascenseur et approche à moins de 6 m du minerai indiqué.|降りて、印のある鉱石に6 m以内まで近づこう。|ออกจากลิฟต์แล้วเข้าใกล้แร่ที่ทำเครื่องหมายไว้ในระยะ 6 ม.
+mine|Vise le minerai et clique plusieurs fois pour le récupérer.|鉱石を狙い、入手するまでクリックしよう。|เล็งแร่แล้วคลิกซ้ำจนเก็บได้|Touche le minerai plusieurs fois pour le récupérer.|鉱石を入手するまでタップしよう。|แตะแร่ซ้ำจนเก็บได้
+back|Retourne dans l’ascenseur.|エレベーターに戻って乗ろう。|กลับเข้าไปในลิฟต์
+up|Ouvre le panneau et choisis 0 m pour remonter.|操作パネルで0 mを選び、地上に戻ろう。|เปิดแผงลิฟต์แล้วเลือก 0 ม. เพื่อกลับสู่พื้นผิว
+trade|Suis le repère jusqu’à l’entrée du comptoir Earth Trade.|目印をたどってEarth Tradeの正面へ行こう。|ตามจุดหมายไปหน้า Earth Trade
+shop|Ouvre Earth Trade pour voir la valeur de ta cargaison.|Earth Tradeを開いて積み荷の価値を確認しよう。|เปิด Earth Trade เพื่อดูราคาสินค้า
+sell|Vends tes minerais pour gagner des FP et des RC.|鉱石を売ってFPとRCを手に入れよう。|ขายแร่เพื่อรับ FP และ RC
+workshop|Va à l’atelier. Du quartz est fourni pour cet exercice.|クラフトセンターへ行こう。練習用の石英があるよ。|ไปที่ศูนย์คราฟต์ มีควอตซ์ให้สำหรับฝึก
+recipes|Ouvre le menu de fabrication pour voir les matériaux requis.|クラフトメニューで必要な素材を確認しよう。|เปิดเมนูคราฟต์เพื่อดูวัสดุที่ต้องใช้
+craft|Fabrique du béton gris. Un quartz donne cinq blocs.|灰色のコンクリートを作ろう。石英1個で5ブロック作れるよ。|คราฟต์คอนกรีตสีเทา ควอตซ์ 1 ชิ้นให้ 5 บล็อก
+map|Ouvre la carte de l’univers pour explorer et débloquer des systèmes.|宇宙マップを開いて星を探し、星系を解放しよう。|เปิดแผนที่จักรวาลเพื่อหาดาวและปลดล็อกระบบ
+proxima|Cherche Proxima. Les systèmes se débloquent dans l’ordre après le système solaire.|Proximaを検索しよう。星系は太陽系から順番に解放するよ。|ค้นหา Proxima ระบบดาวจะปลดล็อกตามลำดับหลังระบบสุริยะ
+star|Choisis un astre de Proxima Centauri.|プロキシマ・ケンタウリの天体を選ぼう。|เลือกดาวในระบบพร็อกซิมาคนครึ่งม้า
+price|Définis la cible pour voir le prix et les conditions.|目標に設定して価格と条件を確認しよう。|เลือกตั้งเป้าหมายเพื่อดูราคาและเงื่อนไข
+buy|Débloque Proxima pour 1 000 FP et 250 RC. Le trajet coûte en plus.|1,000 FPと250 RCでProximaを解放しよう。移動費は別だよ。|ปลดล็อก Proxima ด้วย 1,000 FP และ 250 RC ค่าเดินทางแยกต่างหาก
+close|Proxima est débloqué ! Ferme la carte.|Proximaを解放したよ！ マップを閉じよう。|ปลดล็อก Proxima แล้ว ปิดแผนที่
+ship|Suis le repère jusqu’à ton vaisseau.|目印をたどって宇宙船に戻ろう。|ตามจุดหมายกลับไปที่ยาน
+board|Monte dans ton vaisseau.|宇宙船に乗ろう。|ขึ้นยาน
+launch|Décolle depuis {from} et attends la fin du décompte.|{from}から発進して離陸を待とう。|เริ่มปล่อยยานจาก {from} แล้วรอจนยานขึ้น
+fly|Monte avec Espace. Dirige avec WASD, pivote avec Q/E et ralentis avec Ctrl. Rejoins l’espace.|スペース長押しで上昇しよう。WASDで操縦、Q/Eで回転、Ctrlで減速。宇宙を目指そう。|กด Space ค้างเพื่อขึ้นสู่อวกาศ ใช้ WASD บังคับ Q/E หมุน และ Ctrl ลดความเร็ว|Maintiens la poussée pour monter. Pilote avec les manches et ralentis avec le frein.|推進を長押しして宇宙へ。スティックで操縦し、減速ボタンで速度を落とそう。|กดเร่งค้างเพื่อขึ้นสู่อวกาศ ใช้จอยบังคับแล้วแตะลดความเร็วเพื่อเบรก
+atlas|Ouvre la carte de l’univers dans l’espace.|宇宙に出たら宇宙マップを開こう。|เปิดแผนที่จักรวาลเมื่อถึงอวกาศ
+search|Tape {to} dans la barre de recherche.|検索欄に「{to}」と入力しよう。|พิมพ์ {to} ในช่องค้นหา
+select|Choisis {to} dans les résultats.|検索結果から{to}を選ぼう。|เลือก {to} จากผลการค้นหา
+target|Définis {to} comme cible pour afficher le repère de vol.|{to}を目標に設定して飛行マーカーを表示しよう。|ตั้ง {to} เป็นเป้าหมายเพื่อแสดงเครื่องหมายนำทาง
+warp|Le boost accélère brièvement. Choisis le saut vers {to} pour parcourir une longue distance.|ブーストは一時的な加速。遠くの{to}へはワープを選ぼう。|บูสต์เร่งยานช่วงสั้น ๆ เลือกวาร์ปเพื่อเดินทางไกลไป {to}
+confirm|Vérifie la destination et le prix, puis confirme le saut.|行き先と料金を確認してワープを確定しよう。|ตรวจสอบปลายทางและราคาแล้วยืนยันวาร์ป
+arrive|Saut vers {to} en cours. Attends l’arrivée.|{to}にワープ中。到着まで待とう。|กำลังวาร์ปไป {to} รอจนถึงปลายทาง
+enter|Vise le repère et avance jusqu’à l’entrée sur {to}.|目印に向けて推進し、{to}に進入しよう。|หันไปทางจุดหมายแล้วเร่งจนเข้าเขต {to}
+descend|Oriente le nez vers le bas et descends sous 800 m.|機首を下げ、高度800 m未満まで降りよう。|หันหัวยานลงแล้วลดระดับต่ำกว่า 800 ม.
+land|Ralentis au-dessus d’une zone dégagée. Choisis Atterrir et attends le contact au sol.|開けた場所で減速し、着陸を選んで接地を待とう。|ลดความเร็วเหนือที่โล่ง เลือกลงจอดแล้วรอจนยานแตะพื้น
+lunar|Vends les minerais lunaires sur Terre pour terminer.|地球で月の鉱石を売って訓練を終えよう。|ขายแร่จากดวงจันทร์ที่ Earth Trade เพื่อจบการฝึก
+claim|Récupérer la récompense|報酬を受け取る|รับรางวัล
+clear|Éloigne-toi de l’astre pour pouvoir sauter.|ワープできる距離まで天体から離れよう。|ถอยห่างจากดาวเพื่อวาร์ป
+call|Appelle l’ascenseur à cet étage puis entre.|この階にエレベーターを呼んで乗ろう。|เรียกลิฟต์มาชั้นนี้แล้วเดินเข้าไป
+dismiss|Ferme cette fenêtre pour continuer.|この画面を閉じて進もう。|ปิดหน้าต่างนี้เพื่อไปต่อ
+sync|Enregistrement en cours. Reconnecte-toi si nécessaire.|保存中。接続が切れたら再接続しよう。|กำลังบันทึก หากขาดการเชื่อมต่อให้เชื่อมต่อใหม่`.split('\n').map(row=>{const [key,...v]=row.split('|');return [key,v]}))
+const headings={
+ en:['First Flight','Congratulations!',"You've successfully completed the tutorial.","Here's your reward!",'Reconnect and retry.'],
+ my:['သင်ခန်းစာ','ဂုဏ်ယူပါတယ်။','သင်ခန်းစာကို အောင်မြင်စွာ ပြီးဆုံးပါပြီ။','ဒါက သင့်ဆုပါ။','ပြန်ချိတ်ပြီး ထပ်နှိပ်ပါ။'],
+ fr:['PREMIER VOL','Félicitations !','Tu as terminé le tutoriel.','Voici ta récompense !','Reconnecte-toi et réessaie.'],
+ ja:['初飛行','おめでとう！','チュートリアルをクリアしたよ。','報酬を受け取ろう！','再接続してもう一度試してね。'],
+ th:['เที่ยวบินแรก','ยินดีด้วย!','คุณผ่านการฝึกแล้ว','นี่คือรางวัลของคุณ!','เชื่อมต่อใหม่แล้วลองอีกครั้ง']
+}
+const lang=value=>value===true?'my':Object.hasOwn(headings,value)?value:'en'
+export const messages=value=>headings[lang(value)]
+export function instruction(i,language,mobile,key=route[i]){
+ const code=lang(language),out=i<46
+ const idx=['fr','ja','th'].indexOf(code)
+ const row=idx<0?words[key]:other[key],j=idx<0?Number(code==='my'):idx
+ return (mobile&&row[j+(idx<0?2:3)]||row[j]).replace('{from}',out?'Earth':'Moon').replace('{to}',out?'Moon':'Earth')
+}
+export const reward={fp:500,rc:50}
+export const css=`
+#firstFlight,#firstFlightDone{font:clamp(14px,1.9vw,18px)/1.45 'Fredoka One','Myanmar Text',sans-serif;color:white;letter-spacing:normal;text-transform:none;text-align:center}
+#firstFlight{position:fixed;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;margin:0;overflow:hidden;pointer-events:none;z-index:2147483646}
+#firstFlight *{pointer-events:none;box-sizing:border-box}
+#firstFlight[hidden],#firstFlight [hidden]{display:none!important}
+/* Same shell, rocket texture, heading and action tokens as the lobby and achievements. */
+#firstFlight aside,body #firstFlightDone{
+ box-sizing:border-box;isolation:isolate;background:#000c14f5;border:2px solid #00aaff;
+ border-radius:12px;box-shadow:0 0 44px #00aaff38;color:white;padding:0;
+ text-shadow:none;font:16px/1.4 'Fredoka One','Myanmar Text',sans-serif;
+}
+#firstFlight aside{position:absolute;left:50%;transform:translateX(-50%);width:min(408px,79vw);overflow:hidden}
+#firstFlight aside::before,#firstFlightDone::before{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18
+}
+#firstFlight aside>b,body #firstFlightDone h2{
+ display:flex;align-items:center;gap:7px;background:#086994;color:#fff;margin:0;padding:5px 7px;
+ box-shadow:inset 0 -1px #00aaff;min-height:42px;letter-spacing:normal;text-shadow:none;
+ font:18px/1.1 'Fredoka One','Myanmar Text',sans-serif;text-align:left;
+}
+#firstFlight aside>b::before,#firstFlightDone h2::before{
+ content:'';flex:none;width:21px;height:21px;background:#ffda51;
+ mask:url('./icons/achievement.svg') center/contain no-repeat
+}
+#firstFlight aside>b::after{content:attr(data-count);margin-left:auto;white-space:nowrap;font-size:15px}
+#firstFlight aside>div{padding:10px 13px;overflow-wrap:anywhere}
+body #firstFlightDone{position:fixed;inset:0;margin:auto;width:min(410px,88vw);height:fit-content;max-height:90dvh;overflow:auto;text-align:center}
+body #firstFlightDone p{font:inherit;line-height:1.6;margin:15px 12px 12px;color:white}
+body #firstFlightDone div{display:flex;justify-content:center;align-items:center;gap:9px;font-size:21px;margin:0 12px 13px;padding:10px;border:1px solid #fff;border-radius:6px;background:#001a2ca6}
+body #firstFlightDone img{width:32px;height:32px;object-fit:contain}
+body #firstFlightDone button{font:inherit;background:linear-gradient(#086e9e,#005583);padding:9px 20px;border-radius:7px;border:1px solid #00aaff;color:white;box-shadow:inset 0 2px #ffffff24;margin:0 0 14px;cursor:pointer}
+body #firstFlightDone button:enabled:hover{filter:brightness(1.15)}
+body #firstFlightDone small:not(:empty){display:block;padding:0 10px 12px}
+@media(max-height:480px),(max-width:700px){
+ #firstFlight aside{font-size:13px;width:min(360px,86vw)}
+ #firstFlight aside>b,body #firstFlightDone h2{min-height:32px;font-size:15px;padding:4px 7px}
+ #firstFlight aside>b::before,#firstFlightDone h2::before{width:17px;height:17px}
+ #firstFlight aside>b::after{font-size:12px}
+ #firstFlight aside>div{padding:6px 10px}
+ body #firstFlightDone{font-size:14px}
+}
+@media(max-height:480px) and (orientation:landscape){#firstFlight aside{max-width:54vw}}
+#firstFlight i{position:absolute;border-radius:14px;outline:3px solid #ffdf65;animation:ffPulse 1.45s infinite}
+#firstFlight em{position:absolute;color:#ffdf65;font:inherit;font-size:1.6em;filter:drop-shadow(0 2px 2px #06102e);transform:translate(-50%,-50%) rotate(var(--turn,0deg))}
+#firstFlight em:after{content:'▼';display:block;animation:ffBob .82s ease-in-out infinite alternate}
+#firstFlight span{position:absolute;transform:translate(-50%,-50%);background:#081831ed;color:#fff;border:2px solid #ffe780;border-radius:18px;padding:2px 9px;font-size:.88em}
+#firstFlightDone[open]{animation:ffWin .42s ease-out}
+#firstFlightDone::backdrop{background:#020a20b8}
+@keyframes ffWin{from{opacity:0;transform:translateY(16px) scale(.92)}}
+@keyframes ffPulse{50%{box-shadow:0 0 0 6px #ffdb5450,0 0 24px #ffca37}}
+@keyframes ffBob{to{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#firstFlight *,#firstFlightDone{animation:none!important}}
+`
+const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+export class Instructor{
+ constructor(){
+  if(!document.getElementById('firstFlightStyle')){const style=document.createElement('style');style.id='firstFlightStyle';style.textContent=css;document.head.append(style)}
+  const root=this.root=document.createElement('div');root.id='firstFlight';root.hidden=true
+  root.setAttribute('translate','no')
+  if(root.showPopover)root.popover='manual'
+  root.innerHTML='<aside role="status"><b></b><div></div></aside><i hidden></i><em hidden></em><span hidden></span>'
+  document.body.append(root)
+  ;[this.note,this.ring,this.arrow,this.range]=root.children
+ }
+ hide(){if(this.root.matches(':popover-open'))this.root.hidePopover();this.root.hidden=true;if(this.dialog){this.dialog.remove();this.dialog=null}}
+ destroy(){this.hide();this.dialog?.remove();this.root.remove()}
+ show(i,key,language,mobile,button,point,camera,distance){
+  const {root,note,ring,arrow,range}=this
+  root.hidden=false
+  const modal=document.querySelector('dialog:modal')
+  if(root.showPopover&&(!root.matches(':popover-open')||modal!==this.modal)){
+   this.modal=modal
+   if(root.matches(':popover-open'))root.hidePopover()
+   root.showPopover()
+  }
+  const w=innerWidth,h=innerHeight,msg=instruction(i,language,mobile,key)
+  if(this.msg!==msg||this.index!==i){
+   this.msg=msg;this.index=i
+   note.firstChild.textContent=messages(language)[0];note.firstChild.dataset.count=(i+1)+' / '+route.length
+   note.lastChild.textContent=msg
+   note.animate?.([{opacity:.3},{opacity:1}],{duration:220})
+  }
+  if(button!==this.button){this.button=button;button?.scrollIntoView?.({block:'nearest',inline:'nearest'})}
+  const r=button?.getBoundingClientRect()
+  let x,y,turn=0
+  ring.hidden=!(r?.width&&r.height)
+  range.hidden=true
+  if(!ring.hidden){
+   Object.assign(ring.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px'})
+   x=r.left+r.width/2;y=r.top-26
+   if(y<25){turn=180;y=r.bottom+26}
+   if(r.left>w*.84&&r.top>h*.65){turn=-90;x=r.left-26;y=r.top+r.height/2}
+  }else if(point){
+   const p=point.clone().project(camera),behind=p.z>1
+   const dx=p.x*(behind?-1:1),dy=-p.y*(behind?-1:1)
+   x=w*(1+dx)/2;y=h*(1+dy)/2-22
+   if(behind||x<30||x>w-30||y<40||y>h-30){
+    turn=Math.atan2(-dx*w,dy*h)*180/Math.PI
+    const scale=Math.max(Math.abs(dx),Math.abs(dy),.001)
+    x=w*(.5+dx/scale*.43);y=h*(.5+dy/scale*.38)
+    if(behind&&Math.abs(dx)+Math.abs(dy)<.001){x=w-42;turn=-90}
+   }
+   range.hidden=false;range.textContent=distance
+   range.style.left=clamp(x,55,w-55)+'px';range.style.top=clamp(y-33,20,h-20)+'px'
+  }
+  arrow.hidden=!Number.isFinite(x+y)
+  if(!arrow.hidden){arrow.style.left=clamp(x,18,w-18)+'px';arrow.style.top=clamp(y,22,h-22)+'px';arrow.style.setProperty('--turn',turn+'deg')}
+  const height=note.offsetHeight,top=[6,11,14,17,22,33,40,45,55,62].includes(i)?8:Math.min(h*.16,98)
+  let pos=top
+  if((r&&r.top<top+height+50&&r.bottom>top-50)||Math.abs(y-top-height/2)<height/2+60)pos=h-height-Math.min(102,h*.2)
+  note.style.top=Math.max(5,pos)+'px'
+ }
+ complete(language,amount,claim){
+  if(this.dialog?.open&&this.locale===language)return;this.locale=language
+  this.hide()
+  const d=this.dialog=document.createElement('dialog');d.id='firstFlightDone'
+  d.translate=false;d.innerHTML='<h2>'+messages(language)[1]+'</h2><p>'+messages(language)[2]+'<br>'+messages(language)[3]+'</p><div><img alt="FP" src="icons/currency/fp.png?v=96">'+Number(amount.fp)+' &nbsp; <img alt="RC" src="icons/currency/rc.png?v=96">'+Number(amount.rc)+'</div><button>'+instruction(63,language,false)+'</button><small></small>'
+  d.oncancel=e=>e.preventDefault()
+  d.querySelector('button').onclick=async e=>{const b=e.currentTarget;b.disabled=true;try{await claim()}catch{b.disabled=false;d.querySelector('small').textContent=messages(language)[4]}}
+  document.body.append(d);d.showModal()
+ }
+}

@@ -16,7 +16,7 @@ export class CloudSave{
  this.externalRunning=true;clearTimeout(this.timer);
  try{
   if(!this.externalPending){await this.flush();this.externalPending={name,args:{...args,p_expected_revision:this.revision,p_mutation:crypto.randomUUID()},before:structuredClone(this.snapshot())};}
-  const p=this.externalPending;if(p.name!==name||p.args.p_system!==args.p_system||p.args.p_kind!==args.p_kind||p.args.p_body!==args.p_body||p.args.p_username!==args.p_username||p.args.p_date!==args.p_date||p.args.p_expected_date!==args.p_expected_date||(name==='tzg_customization_save_paid'&&['p_section','p_paint','p_face','p_order','p_cost'].some(key=>JSON.stringify(p.args[key])!==JSON.stringify(args[key]))))throw Error('Retry the pending account action first.');
+  const p=this.externalPending;if(p.name!==name||p.args.p_step!==args.p_step||p.args.p_system!==args.p_system||p.args.p_kind!==args.p_kind||p.args.p_body!==args.p_body||p.args.p_username!==args.p_username||p.args.p_date!==args.p_date||p.args.p_expected_date!==args.p_expected_date||(name==='tzg_customization_save_paid'&&['p_section','p_paint','p_face','p_order','p_cost'].some(key=>JSON.stringify(p.args[key])!==JSON.stringify(args[key]))))throw Error('Retry the pending account action first.');
   const result=await this.rpc(p.name,p.args);
   if(!this.ready)throw Error('Account changed while confirming reward.');
   if(!Number.isSafeInteger(result?.revision)||result.revision<this.revision||!result.state||!Number.isSafeInteger(result.state.fp)||!Number.isSafeInteger(result.state.rc))throw Error('Server did not confirm this reward.');

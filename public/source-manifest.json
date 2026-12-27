@@ -628,7 +628,9 @@
     "models/TZG-Mining-Elevator.glb",
     "images/game-start.png",
     "sounds/launch-beat.mp3",
-    "sounds/message-chime.mp3"
+    "sounds/message-chime.mp3",
+    "first-flight.js",
+    "first-flight-ui.js"
   ],
   "versionedFiles": [
     "multiplayer.css",
@@ -966,7 +968,7 @@
     "atlas-sky.js": 91,
     "auth-first.js": "321.17",
     "avatar-crop.js": 187,
-    "building.js": "329.15",
+    "building.js": "330.1",
     "catalog.js": 327,
     "chat-dialog.js": "325.1",
     "chat-lifetime.js": 223,
@@ -974,7 +976,7 @@
     "chat-phrase-templates.js": 91,
     "chat-phrasebook.js": 91,
     "chat-translation.js": 187,
-    "cloud-save.js": 310,
+    "cloud-save.js": "330.1",
     "compatibility.js": "329.10",
     "control-sizes.js": 109,
     "crew.js": "329.1",
@@ -993,7 +995,7 @@
     "flight.js": 327,
     "forestry.js": 323,
     "friends-ui.js": "329.15",
-    "game.js": "329.16",
+    "game.js": "330.1",
     "gif-gallery.js": 96,
     "ground-weather.js": "327.2",
     "identity-ui.js": 91,
@@ -1129,7 +1131,7 @@
     "graphics-controls.js": 313,
     "guest-access.js": 240,
     "player-activity.js": 291,
-    "player-journey.js": 317,
+    "player-journey.js": "330.1",
     "journey.css": 325,
     "menu-sizes.js": 144,
     "responsive-ui.css": 311,
@@ -1294,7 +1296,9 @@
     "flight-colors.js": "329.9",
     "flight-landscape.js": "329.13",
     "flight-warning.js": "329.11",
-    "flight-warning.css": "329.11"
+    "flight-warning.css": "329.11",
+    "first-flight.js": "330.1",
+    "first-flight-ui.js": "330.2"
   },
   "publicReleaseVersion": 329,
   "clientVersion": "v0.0.329"

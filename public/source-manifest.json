@@ -1297,8 +1297,8 @@
     "flight-landscape.js": "329.13",
     "flight-warning.js": "329.11",
     "flight-warning.css": "329.11",
-    "first-flight.js": "330.5",
-    "first-flight-ui.js": "330.5"
+    "first-flight.js": "330.7",
+    "first-flight-ui.js": "330.7"
   },
   "publicReleaseVersion": 329,
   "clientVersion": "v0.0.329"

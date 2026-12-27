@@ -30,6 +30,7 @@ export function installTraining(g){
  const {crew,surface,flight,economy:e,lift,building,camera,bodies}=g
  let marker,session,epoch=0,view,ore,warp,chosen,waiting=false
  const who=()=>g.account()?.guest?'guest':g.account()?.loadedId
+ const maySkip=s=>!!s&&s.step<63&&rank(s.step)>=s.skipAfter&&rank(s.stored)>=s.skipAfter
  const current=()=>session&&who()===session.id&&session.step<64
  const active=()=>!!current()||waiting
  // Track movement at render speed. Re-evaluate the route on input or state changes.
@@ -50,8 +51,10 @@ export function installTraining(g){
    if(ticket!==epoch||id!==who())return
    waiting=false
    if(!state||!Number.isInteger(state.step)||state.step>=64)return
-   session={id,canSkip:state.canSkip===true&&state.step>0&&state.step<63,baseline:state.baseline||{},cargo:state.cargo,step:state.step,stored:state.step,reward:state.reward||reward,key:'tzg-first-flight-1:'+id}
-   view=new Instructor(session.canSkip?skip:null)
+   // Keep the milestone across transitions, even when connecting at Play.
+   const skipAfter=id==='guest'?(state.canSkip?5:rank(28)):(state.skipAfter===5?5:rank(28))
+   session={id,skipAfter,baseline:state.baseline||{},cargo:state.cargo,step:state.step,stored:state.step,reward:state.reward||reward,key:'tzg-first-flight-1:'+id}
+   view=new Instructor(skip)
    if(id==='guest'&&state.proxima)g.unlock()
    const cached=read(session.key)
    if(cached?.step===state.step&&cached.pose)g.restore(cached.pose)
@@ -79,7 +82,7 @@ export function installTraining(g){
  }
  function persist(s=session){
   if(!s||s.id!==who())return
-  const data={routeVersion:2,canSkip:s.canSkip,baseline:s.baseline,cargo:s.cargo,step:s.step,pose:s.step<64?g.pose():null}
+  const data={routeVersion:2,canSkip:s.skipAfter===5,baseline:s.baseline,cargo:s.cargo,step:s.step,pose:s.step<64?g.pose():null}
   if(s.id==='guest'&&rank(read(guestKey)?.step)>rank(s.step)){reset();return}
   if(s.id==='guest')Object.assign(data,{save:e.serialize(),proxima:g.owned()})
   try{localStorage.setItem(s.key,JSON.stringify(data))}
@@ -129,7 +132,7 @@ export function installTraining(g){
   persist();sync(s)
  }
  async function skip(){
-  if(!current()||!session.canSkip||rank(session.step)<5||session.step>=63||session.skipping)throw Error('Skip unavailable')
+  if(!current()||!maySkip(session)||session.skipping)throw Error('Skip unavailable')
   const s=session
   s.skipping=true
   try{
@@ -138,13 +141,13 @@ export function installTraining(g){
      if(session!==s||who()!==s.id)return
      const saved=read(guestKey)
      if(saved?.step===64)return
-     if(!saved?.canSkip||rank(saved.step)<5||saved.step>=63)throw Error('Skip unavailable')
+     if(!saved||rank(saved.step)<s.skipAfter||saved.step>=63)throw Error('Skip unavailable')
      localStorage.setItem(guestKey,JSON.stringify({step:64,routeVersion:2,skipped:true,canSkip:false,save:e.serialize(),proxima:g.owned()}))
     }
     if(navigator.locks)await navigator.locks.request(guestKey,commit);else commit()
    }else{
     const a=g.account()
-    if(rank(s.stored)<5||a.cloud.externalPending?.name==='tzg_training_advance'||a.cloud.externalRunning)throw Error('Save pending')
+    if(a.cloud.externalPending?.name==='tzg_training_advance'||a.cloud.externalRunning)throw Error('Save pending')
     const result=await a.rpc('tzg_training_skip')
     if(!result?.skipped||result.step!==64)throw Error('Skip not saved')
    }
@@ -254,7 +257,7 @@ export function installTraining(g){
    const button=typeof el==='string'?$(el):el
    hint={button,point,world,body,foot,phase:surface.phase,nav:flight.nav,cave:crew.inCave}
    refreshAt=now+100
-   view.show(i,key,language,touch,button)
+   view.show(i,key,language,touch,button,maySkip(session))
    if(hint)track(now)
   }
   const world=(key,p)=>{

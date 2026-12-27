@@ -205,7 +205,7 @@ export class Instructor{
   d?.remove()
  }
  askSkip(skip){
-  if(this.skipDialog||rank(this.index)<5||this.index>=63)return
+  if(this.skipDialog||!this.canSkip||this.index>=63)return
   this.hide()
   const d=this.skipDialog=document.createElement('dialog')
   d.id='firstFlightSkip';d.translate=false
@@ -232,7 +232,7 @@ export class Instructor{
  }
  hide(){if(this.root.hidePopover&&this.root.matches(':popover-open'))this.root.hidePopover();this.root.hidden=true;if(this.dialog){this.dialog.remove();this.dialog=null}}
  destroy(){this.closeSkip();this.hide();this.dialog?.remove();this.root.remove()}
- show(i,key,language,mobile,button){
+ show(i,key,language,mobile,button,canSkip=false){
   const {root,note,ring,arrow,range}=this
   if(root.hidden)root.hidden=false
   const modal=document.querySelector('dialog:modal')
@@ -245,10 +245,11 @@ export class Instructor{
    root.showPopover()
   }
   const msg=instruction(i,language,mobile,key)
-  if(this.msg!==msg||this.index!==i){
+  if(this.msg!==msg||this.index!==i||this.canSkip!==canSkip){
+   this.canSkip=canSkip
    this.msg=msg;this.index=i
    note.firstChild.textContent=messages(language)[0];note.firstChild.dataset.count=(rank(i)+1)+' / '+route.length
-   if(this.skipButton&&rank(i)>=5&&i<63){
+   if(this.skipButton&&canSkip&&i<63){
     this.skipLang=lang(language)
     this.skipText=skipCopy[this.skipLang]
     this.skipButton.textContent=this.skipText[0]

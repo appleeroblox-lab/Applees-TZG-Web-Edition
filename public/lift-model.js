@@ -63,22 +63,21 @@ export function assemble(template,limit){
  root.position.set(X,-.35,Z);
  base.position.y=-limit;
  shaft.removeFromParent();copy.removeFromParent();
- // Cull distant repeats in 10 m groups instead of submitting the whole shaft.
+ // Reuse one pair of rail segments at the current landing. The solid
+ // shaft walls remain behind the car during the enclosed ride.
  const batches=[];
- const repeats=limit/2.5+2;
  const matrix=new T.Matrix4();
  shaft.traverse(o=>{
   if(!o.isMesh)return;
-  for(let first=0;first<repeats;first+=4){
-   const rails=new T.InstancedMesh(o.geometry,o.material,Math.min(4,repeats-first));
-   for(let i=0;i<rails.count;i++)rails.setMatrixAt(i,matrix.makeTranslation(0,2.5*(first+i)-limit,0));
-   batches.push({rails,low:2.5*first-limit,high:2.5*(first+rails.count)-limit});
-   root.add(rails);
-  }
+  const rails=new T.InstancedMesh(o.geometry,o.material,2);
+  for(let i=0;i<2;i++)rails.setMatrixAt(i,matrix.makeTranslation(0,2.5*i,0));
+  rails.userData.labelNonSolid=true;
+  batches.push(rails);root.add(rails);
  });
+ const trim=[];
  const box=new T.BoxGeometry(),steel=new T.MeshStandardMaterial({color:0x364357,metalness:.48,roughness:.6});
  function beam(x,y,z,w,h,l){
-  const m=new T.Mesh(box,steel);m.position.set(x,y,z);m.scale.set(w,h,l);root.add(m);return m;
+  const m=new T.Mesh(box,steel);m.position.set(x,y,z);m.scale.set(w,h,l);root.add(m);trim.push({m,y,h});return m;
  }
  beam(0,.35-limit/2,-2.16,5.6,limit,.15);
  for(const s of [-1,1])beam(s*2.72,.35-limit/2,0,.15,limit,4.4);
@@ -94,7 +93,7 @@ export function assemble(template,limit){
   }
   const part=g.clone();part.setIndex(keep);
   const beacon=new T.Mesh(part,o.material);beacon.position.y=.395;
-  root.add(beacon);beacons.push(part);
+  root.add(beacon);beacon.userData.surfaceBeacon=true;beacons.push(part);
  });
  // Cover the open front at passing landings. One draw for all overlapping
  // steel slats, mounted inside the shaft and outside the passenger bounds.
@@ -127,20 +126,30 @@ export function assemble(template,limit){
  cable.geometry=cable.geometry.clone();
  const attr=cable.geometry.attributes.position;
  const original=attr.array.slice();
+ const markers=root.children.filter(o=>o.userData.surfaceBeacon);
+ // Thin decorative details need no triangle tests for HUD occlusion.
+ for(const part of [lines,drum,sign])part.traverse(o=>o.userData.labelNonSolid=true);
  const lamp=new T.PointLight(0xd7ebff,5,5,2);lamp.position.y=2.7;car.add(lamp);
  return {root,car,lines,drum,dispose(){
   root.removeFromParent();box.dispose();steel.dispose();beacons.forEach(g=>g.dispose());cable.geometry.dispose();root.traverse(o=>{if(o.isInstancedMesh)o.dispose()});
  },move(depth,travelling,eyeY=0,riding=false){
   const y=Math.min(0,eyeY);
-  for(const {rails,low,high} of batches)rails.visible=low<y+8&&high>y-8;
+  const landingY=Math.max(-limit,Math.min(0,Math.round(y/50)*50));
+  for(const rails of batches){
+   rails.visible=!riding;
+   rails.position.y=landingY;
+  }
+  for(const {m,y:mid,h} of trim)m.visible=Math.abs(mid-y-.35)<h/2+7;
   for(const {panel,d} of landings)panel.visible=!riding&&Math.abs(y+d)<20;
-  head.visible=drum.visible=sign.visible=y> -10;
-  base.visible=y<30-limit;
+  for(const marker of markers)marker.visible=!riding&&y> -10;
+  head.visible=drum.visible=sign.visible=!riding&&y> -10;
+  base.visible=!riding&&y<30-limit;
+  lines.visible=!riding;
   shutter.visible=travelling;
   car.visible=Math.abs(y+depth)<28;
   lamp.intensity=car.visible?5:0;
   car.position.y=.29-depth;lines.position.y=4.07-depth;
-  if(lines.userData.depth!==depth){
+  if(lines.visible&&lines.userData.depth!==depth){
    lines.userData.depth=depth;
    for(let i=0;i<attr.count;i++)if(original[i*3+1]>1)attr.setY(i,original[i*3+1]+depth);
    attr.needsUpdate=true;cable.geometry.computeBoundingSphere();drum.rotation.x=depth/.32;

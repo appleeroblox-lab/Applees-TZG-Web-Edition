@@ -15,17 +15,18 @@ export function liftUI(clear,request){
   e.preventDefault();e.stopImmediatePropagation();
   if(!e.repeat)menu.open?menu.close():prompt.click();
  },true);
- let key='';
+ const coarse=matchMedia('(pointer: coarse)');
+ let key='',display='';
  return (info)=>{
-  if(!info){prompt.hidden=true;if(menu.open)menu.close();return}
+  if(!info){if(!prompt.hidden)prompt.hidden=true;if(menu.open)menu.close();return}
   const {inside,here,depth,to,moving,levels,ready}=info;
-  prompt.hidden=menu.open;
+  if(prompt.hidden!==menu.open)prompt.hidden=menu.open;
   const label=inside?'Mining Elevator':here===depth&&!moving?'Elevator here · Walk in':'Call Elevator';
-  const hint=matchMedia('(pointer: coarse)').matches?label:'E  ·  '+label;
+  const hint=coarse.matches?label:'E  ·  '+label;
   if(prompt.textContent!==hint)prompt.textContent=hint;
   const signature=[inside,here,levels.at(-1)].join('/');
   if(signature!==key){
-   key=signature;list.replaceChildren();
+   key=signature;display="";list.replaceChildren();
    menu.querySelector('h3').textContent=inside?'Destinations':'Landing · '+metres(here);
    for(const d of inside?levels:[here]){
     const button=document.createElement('button');
@@ -36,6 +37,9 @@ export function liftUI(clear,request){
    }
   }
   if(!menu.open)return;
+  const state=[signature,Math.round(depth),ready,moving,to].join('/');
+  if(display===state)return;
+  display=state;
   alt.textContent='Car · '+metres(depth);
   status.textContent=!ready?'Connecting':moving?(to>depth?'Descending':'Ascending'):'Stopped';
   target.textContent='To · '+metres(to);

@@ -627,7 +627,6 @@
     "lift.css",
     "models/TZG-Mining-Elevator.glb",
     "images/game-start.png",
-    "sounds/alert-pop.mp3",
     "sounds/launch-beat.mp3",
     "sounds/message-chime.mp3"
   ],
@@ -1017,7 +1016,7 @@
     "ship-destruction.js": "325.12",
     "ship-respawn.js": "329.15",
     "social-ui.js": "329.15",
-    "sound.js": "329.15",
+    "sound.js": "329.17",
     "sounds/ambience-home.m4a": 272,
     "stellar-glare.js": 196,
     "supabase-config.js": 61,

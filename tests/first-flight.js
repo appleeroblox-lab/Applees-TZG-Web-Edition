@@ -89,6 +89,8 @@ export async function run(touch=false,member=false){
  assert(btn&&btn.textContent===(touch?'ကျော်ရန်':'Skip'),'skip locale')
  btn.click()
  assert($('#firstFlightSkip')?.open&&$('#flightSkipWarning').textContent,'missing skip menu')
+ const dialog=$('#firstFlightSkip'),actions=dialog.querySelector('.flightSkipActions')
+ assert(dialog.clientHeight<=actions.offsetTop+actions.offsetHeight+2,'skip dialog stretched below actions')
  $('#firstFlightSkip [data-keep]').click()
  assert(t.active()&&!$('#firstFlightSkip'),'cancel skipped training')
  t.tick(true);btn.click();$('#firstFlightSkip [data-dismiss]').click()

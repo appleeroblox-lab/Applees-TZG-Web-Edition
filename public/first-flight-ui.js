@@ -160,7 +160,7 @@ body :is(#firstFlightDone,#firstFlightSkip) small:not(:empty){display:block;padd
 :is(#firstFlightDone,#firstFlightSkip)::backdrop{background:#020a20b8}
 /* The global flight HUD positions footer absolutely. Keep these actions in normal flow. */
 body.referenceHUD dialog#firstFlightSkip[open],body dialog#firstFlightSkip[open]{
- display:block;box-sizing:border-box;height:auto;max-height:calc(100dvh - 24px);overflow:auto;
+ display:block;box-sizing:border-box;min-height:0;height:fit-content;max-height:calc(100dvh - 24px);overflow:auto;
 }
 body dialog#firstFlightSkip h2{box-sizing:border-box;min-height:42px;padding:5px 7px}
 body dialog#firstFlightSkip h2 strong{min-width:0;overflow-wrap:anywhere;font-weight:400}

@@ -131,7 +131,7 @@ try {
  }, value);
 
  await page.evaluate(() => {fixture.guest();fixture.show('settingsDialog');});
- await experiments.click();
+ assert.equal(await experiments.count(),0);
  assert.equal(await toggle.count(),0);
  assert.ok(!(await hud.isVisible()));
  assert.ok(!(await hud.isVisible()));

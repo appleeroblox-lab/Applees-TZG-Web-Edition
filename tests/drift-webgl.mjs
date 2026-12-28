@@ -336,7 +336,7 @@ try {
       const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
       const el=document.getElementById('exitShipBtn')
       const settings=document.getElementById('settingsDialog')
-      const label=document.getElementById('newGuisExperiment').parentElement
+      const label=document.getElementById('adaptiveGraphics').parentElement
       const preset=document.getElementById('graphicsPreset')
       const initial=preset.value
       const late=document.createElement('button')
@@ -345,7 +345,7 @@ try {
       for(const lang of ['my','ja','fr','th','my','en']){
         ui.setLanguage(lang)
         const expected=systemText('Board ship · F',lang)
-        if(el.textContent!==expected || label.textContent.trim()!==systemText('New Guis',lang))
+        if(el.textContent!==expected || label.textContent.trim()!==systemText('Adaptive resolution',lang))
           throw Error('stale locale '+lang+' '+el.textContent+' '+label.textContent)
         if(preset.value!==initial||preset.nextElementSibling.textContent!==systemText(initial,lang))
           throw Error('stale select '+lang+' '+preset.nextElementSibling.textContent)

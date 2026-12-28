@@ -137,7 +137,7 @@ export const css=`
 #firstFlight aside>div{padding:10px 13px;overflow-wrap:anywhere}
 body :is(#firstFlightDone,#firstFlightSkip){position:fixed;inset:0;margin:auto;width:min(410px,88vw);height:fit-content;max-height:90dvh;overflow:auto;text-align:center}
 body :is(#firstFlightDone,#firstFlightSkip) p{font:inherit;line-height:1.6;margin:15px 12px 12px;color:white}
-body :is(#firstFlightDone,#firstFlightSkip) div{display:flex;justify-content:center;align-items:center;gap:9px;font-size:21px;margin:0 12px 13px;padding:10px;border:1px solid #fff;border-radius:6px;background:#001a2ca6}
+body #firstFlightDone div{display:flex;justify-content:center;align-items:center;gap:9px;font-size:21px;margin:0 12px 13px;padding:10px;border:1px solid #fff;border-radius:6px;background:#001a2ca6}
 body :is(#firstFlightDone,#firstFlightSkip) img{width:32px;height:32px;object-fit:contain}
 body :is(#firstFlightDone,#firstFlightSkip) button{font:inherit;background:linear-gradient(#086e9e,#005583);padding:9px 20px;border-radius:7px;border:1px solid #00aaff;color:white;box-shadow:inset 0 2px #ffffff24;margin:0 0 14px;cursor:pointer}
 body :is(#firstFlightDone,#firstFlightSkip) button:enabled:hover{filter:brightness(1.15)}
@@ -158,11 +158,29 @@ body :is(#firstFlightDone,#firstFlightSkip) small:not(:empty){display:block;padd
 #firstFlight span{position:absolute;transform:translate(-50%,-50%);background:#081831ed;color:#fff;border:2px solid #ffe780;border-radius:18px;padding:2px 9px;font-size:.88em}
 :is(#firstFlightDone,#firstFlightSkip)[open]{animation:ffWin .42s ease-out}
 :is(#firstFlightDone,#firstFlightSkip)::backdrop{background:#020a20b8}
-body #firstFlightSkip h2 button{margin:0 0 0 auto;min-width:32px;width:32px;height:32px;min-height:32px;padding:0;border-radius:6px;border:1px solid #ff9292;background:linear-gradient(#e5454d,#b31f30);font-size:18px}
-body #firstFlightSkip p{margin:18px 20px}
-body #firstFlightSkip footer{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 12px}
-body #firstFlightSkip footer button{min-width:110px;min-height:42px}
-body #firstFlightSkip button[data-confirm]{background:linear-gradient(#ce3e4b,#9d2339);border-color:#ff939b}
+/* The global flight HUD positions footer absolutely. Keep these actions in normal flow. */
+body.referenceHUD dialog#firstFlightSkip[open],body dialog#firstFlightSkip[open]{
+ display:block;box-sizing:border-box;height:auto;max-height:calc(100dvh - 24px);overflow:auto;
+}
+body dialog#firstFlightSkip h2{box-sizing:border-box;min-height:42px;padding:5px 7px}
+body dialog#firstFlightSkip h2 strong{min-width:0;overflow-wrap:anywhere;font-weight:400}
+body dialog#firstFlightSkip button[data-dismiss]{
+ box-sizing:border-box;flex:0 0 32px;margin:0 0 0 auto!important;min-width:32px!important;width:32px!important;height:32px!important;min-height:32px!important;
+ padding:0!important;border-radius:6px;border:1px solid #ff9292;background:linear-gradient(#e5454d,#b31f30)!important;font-size:18px;line-height:1
+}
+body dialog#firstFlightSkip #flightSkipWarning{margin:16px 18px;line-height:1.5;overflow-wrap:anywhere}
+body dialog#firstFlightSkip .flightSkipActions{
+ position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+ margin:0;padding:0 16px 16px;box-sizing:border-box;
+}
+body dialog#firstFlightSkip .flightSkipActions button{
+ position:static;box-sizing:border-box;width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;
+ margin:0!important;padding:9px 6px!important;white-space:normal;overflow-wrap:anywhere;font:inherit;line-height:1.4;
+}
+body dialog#firstFlightSkip .flightSkipActions [data-keep]{background:linear-gradient(#1296ce,#005d95)!important}
+body dialog#firstFlightSkip .flightSkipActions [data-confirm]{background:linear-gradient(#ce3e4b,#9d2339)!important;border-color:#ff939b!important}
+@media(max-width:335px){body dialog#firstFlightSkip .flightSkipActions{grid-template-columns:1fr;gap:8px}}
+@media(max-height:350px){body dialog#firstFlightSkip #flightSkipWarning{margin:10px 14px}body dialog#firstFlightSkip .flightSkipActions{padding-bottom:10px}}
 body #firstFlightSkip button:disabled{opacity:.58;cursor:wait}
 body #firstFlightSkip small{color:#ffd189}
 @keyframes ffWin{from{opacity:0;transform:translateY(16px) scale(.92)}}
@@ -210,7 +228,7 @@ export class Instructor{
   const d=this.skipDialog=document.createElement('dialog')
   d.id='firstFlightSkip';d.translate=false
   d.setAttribute('aria-labelledby','flightSkipTitle');d.setAttribute('aria-describedby','flightSkipWarning')
-  d.innerHTML='<h2><strong id="flightSkipTitle"></strong><button type="button" data-dismiss>✕</button></h2><p id="flightSkipWarning"></p><footer><button type="button" autofocus data-keep></button><button type="button" data-confirm></button></footer><small role="alert"></small>'
+  d.innerHTML='<h2><strong id="flightSkipTitle"></strong><button type="button" data-dismiss>✕</button></h2><p id="flightSkipWarning"></p><div class="flightSkipActions"><button type="button" autofocus data-keep></button><button type="button" data-confirm></button></div><small role="alert"></small>'
   const [title,keep]=skipTitles[this.skipLang]
   const [close,cancel,confirm]=d.querySelectorAll('button')
   d.querySelector('strong').textContent=title

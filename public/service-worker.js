@@ -10,8 +10,8 @@ self.addEventListener('push',event=>event.waitUntil((async()=>{
  const scope=self.registration.scope;
  await self.registration.showNotification(String(payload.title||'The Zero Gravity').slice(0,120),{
   body:String(payload.body||'New activity in the game').slice(0,200),
-  icon:new URL('images/app-icon.png',scope).href,
-  badge:new URL('images/favicon.png',scope).href,
+  icon:new URL('images/app-icon.png?v=330.11',scope).href,
+  badge:new URL('images/favicon.png?v=330.11',scope).href,
   tag:'tzg-'+String(payload.tag||payload.kind).slice(0,100),
   data:{kind:payload.kind,room:payload.room||null}
  });

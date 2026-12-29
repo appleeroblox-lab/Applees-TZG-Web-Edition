@@ -123,7 +123,7 @@ export class MobileNotifications{
   if(!this.prefs[kind]||this.active||!this.doc.hidden||this.win.Notification?.permission!=='granted')return;
   try{
    this.registration??=await this.win.navigator.serviceWorker.register(WORKER,WORKER_OPTIONS);
-   await this.registration.showNotification(title,{body,tag:'tzg-'+tag,icon:'./images/app-icon.png',data:{kind}});
+   await this.registration.showNotification(title,{body,tag:'tzg-'+tag,icon:'./images/app-icon.png?v=330.11',data:{kind}});
   }catch{}
  }
  async disconnect(){

@@ -1,3 +1,4 @@
+import {ACCESS_TIMEOUT,SOCKET_TIMEOUT,boundedToken} from './network-reliability.js?v=331';
 import {motionIssue} from './singularity-motion.js';
 import {isPaintHex,paintGradient} from './paint-gradient.js';
 export const SPACE_RANGE=30000;
@@ -72,12 +73,17 @@ export class MultiplayerNetwork {
   this.flightFailures=0;this.sequence=0;this.status='Offline';this.retryDelay=700;
  }
  async authorize(){
+  this.accessFailure='network';
   if(!this.endpoint)return false;
-  const jwt=await this.token();
-  if(!jwt)return false;
-  const response=await fetch(this.endpoint+'/access',{headers:{Authorization:'Bearer '+jwt},signal:AbortSignal.timeout(7000)});
-  if(!response.ok)return false;
-  this.version=(await response.json()).version;return true;
+  try{
+   const jwt=await boundedToken(this.token);
+   if(!jwt){this.accessFailure='session';return false}
+   const response=await fetch(this.endpoint+'/access',{headers:{Authorization:'Bearer '+jwt},signal:AbortSignal.timeout(ACCESS_TIMEOUT)});
+   if(!response.ok){this.accessFailure=response.status===401?'session':response.status===403?'denied':response.status===429?'rate':'network';return false}
+   const body=await response.json();
+   if(body.authorized!==true)return false;
+   this.version=body.version;this.accessFailure=null;return true;
+  }catch{return false}
  }
  send(message){
   if(this.socket?.readyState!==1)return false;
@@ -88,7 +94,7 @@ export class MultiplayerNetwork {
   if(this.connecting)return this.connecting;
   const generation=this.generation||0;
   const run=async()=>{
-   const jwt=await this.token();
+   const jwt=await boundedToken(this.token);
    if(!jwt)throw Error('Sign in to an authorized tester account.');
    if(generation!==(this.generation||0))throw Error('Connection cancelled.');
    this.status=this.room?'Reconnecting…':'Connecting…';this.onChange();
@@ -96,8 +102,8 @@ export class MultiplayerNetwork {
    const sentAt=clock();
    const socket=this.socket=new WebSocket(url,['tzg-beta',jwt]);
    await new Promise((resolve,reject)=>{
-    const fail=()=>{clearTimeout(timer);reject(Error('Could not connect to multiplayer signaling.'))};
-    const timer=setTimeout(()=>{socket.close();fail()},8000);
+    const fail=()=>{clearTimeout(timer);reject(Error('Could not connect to multiplayer signaling. Check your connection and retry.'));if(socket.readyState<2)socket.close()};
+    const timer=setTimeout(()=>{socket.close();fail()},SOCKET_TIMEOUT);
     socket.onmessage=e=>{
      if(this.socket!==socket)return;
      let m;try{m=JSON.parse(e.data)}catch{return}
@@ -384,3 +390,4 @@ export class MultiplayerNetwork {
  }
  leave(){this.send({type:'leave'});this.close()}
 }
+

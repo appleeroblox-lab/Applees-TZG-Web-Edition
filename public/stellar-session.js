@@ -1,3 +1,4 @@
+import {AUTH_TIMEOUT,SOCKET_TIMEOUT} from './network-reliability.js?v=331';
 // Solo sockets are isolated by the Worker. Multiplayer uses the existing room socket.
 class Solo {
  constructor(){this.failures=0;this.retry=0;this.generation=0}
@@ -16,7 +17,7 @@ class Solo {
   try{
    let deadline,jwt;
    try{
-    jwt=guest?'guest':await Promise.race([network?.token(),new Promise(resolve=>{deadline=setTimeout(()=>resolve(null),10000)})]);
+    jwt=guest?'guest':await Promise.race([network?.token(),new Promise(resolve=>{deadline=setTimeout(()=>resolve(null),AUTH_TIMEOUT)})]);
    }finally{clearTimeout(deadline)}
    if(generation!==this.generation)return;
    if(!jwt){this.failures++;return}
@@ -30,9 +31,9 @@ class Solo {
     if(this.socket!==ws)return;
     clearTimeout(timeout);
     if(!this.live)this.failures++;
-    this.live=false;this.socket=null;this.room=null;this.retry=performance.now()+2000;
+    this.live=false;this.socket=null;this.room=null;this.retry=performance.now()+Math.min(12000,2000*Math.max(1,this.failures));
    };
-   const timeout=setTimeout(()=>{if(this.socket===ws&&!this.live){failed();ws.close()}},10000);
+   const timeout=setTimeout(()=>{if(this.socket===ws&&!this.live){failed();ws.close()}},SOCKET_TIMEOUT);
    ws.onerror=()=>{failed();ws.close()};
    ws.onmessage=e=>{
     if(this.socket!==ws)return;
@@ -50,7 +51,7 @@ class Solo {
   }catch{
    if(generation===this.generation)this.failures++;
   }finally{
-   if(this.generation===generation){this.pending=false;this.retry=performance.now()+2000}
+   if(this.generation===generation){this.pending=false;this.retry=performance.now()+Math.min(12000,2000*Math.max(1,this.failures))}
   }
  }
 }
@@ -157,3 +158,4 @@ export function stellarSession({flight,surface,crew,hud,notice,temporal,correct,
     group:body?'body:'+surface.body.id:'space:'+flight.system,pos:(body?surface.pos:flight.pos).toArray(),q:flight.q.toArray(),parked:body&&surface.onGround});
   }};
 }
+

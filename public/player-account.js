@@ -1,3 +1,4 @@
+import {accountFetch} from './network-reliability.js?v=331';
 import {checkResponse,validateSnapshot} from './singularity.js';
 import {askGuestName,storedGuestName} from './guest-profile.js?v=223';
 import {ProfileBanner} from './profile-banner.js?v=187';
@@ -33,7 +34,7 @@ export class PlayerAccount{
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.cloud?.ready&&this.cloud.dirty)this.cloud.flush().catch(()=>{})});
  }
  setMode(mode){this.mode=mode;this.authFlow?.setMode(mode)}
- async init(){try{const {createClient}=await this.requestSDK();this.createClient=createClient;this.client=takePreAuthClient()||createClient(this.config.url,this.config.publishableKey,{auth:{storageKey:'tzg-player-session-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:async(url,options={})=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);const cancel=()=>controller.abort();options.signal?.addEventListener('abort',cancel,{once:true});try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer);options.signal?.removeEventListener('abort',cancel)}}}});
+ async init(){try{const {createClient}=await this.requestSDK();this.createClient=createClient;this.client=takePreAuthClient()||createClient(this.config.url,this.config.publishableKey,{auth:{storageKey:'tzg-player-session-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:accountFetch(this.config)}});
  this.client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){this.recovery=true;this.ready=false;this.setMode('recovery');if(!window.__loadingSources)this.show()}
  if(this.loadedId&&session?.user?.id!==this.loadedId)setTimeout(()=>this.accountChanged(),0)});
  if(globalThis.__tzgGuest){await this.enterGuest();return}
@@ -154,5 +155,6 @@ export class PlayerAccount{
  accountChanged(){this.notifications?.disconnect();this.ready=false;this.needsReload=true;this.cloud?.dispose();this.chat.stop();this.loadedId=null;this.error(Error('Account changed in another tab. Reload to load the correct account.'))}
  async logout(){if(this.busy)return;this.busy=true;try{if(this.cloud?.ready&&!this.needsReload)await this.cloud.flush();await this.onLogout?.();try{await this.rpc('tzg_player_session_end')}catch{}await this.notifications?.disconnect();this.loadedId=null;const {error}=await this.client.auth.signOut({scope:'local'});if(error)throw error;this.cloud?.dispose();this.chat.stop();this.ready=false;this.user=null;this.profile=null;this.loadedId=null;this.moderation=null;this.duplicate=false;this.needsReload=false;window.dispatchEvent(new window.Event('tzg-signed-out'));this.setMode('login');this.gate.dataset.entry='welcome';this.show();this.gate.dataset.entry='welcome'}catch(e){this.error(e)}finally{this.busy=false}}
 }
+
 
 

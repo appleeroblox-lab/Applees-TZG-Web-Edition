@@ -1,3 +1,4 @@
+import {accountFetch} from './network-reliability.js?v=331';
 import {askGuestName,storedGuestName} from './guest-profile.js?v=223';
 import {AccountAuthFlow,verifiedEmail} from './account-auth-flow.js?v=187';
 import {accountGate,renderAccountWarning} from './account-gate.js?v=163';
@@ -60,7 +61,7 @@ export async function authenticateFirst({doc=document,config=supabaseConfig,requ
   return true;
  }
  status.textContent='Connecting to your account…';
- try{const sdk=await Promise.race([requestSDK(),done.then(()=>null)]);if(selected)return done;const{createClient}=sdk;client=createClient(config.url,config.publishableKey,{auth:{storageKey:'tzg-player-session-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:async(url,options={})=>{const controller=new AbortController();let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort()},15000),cancel=()=>controller.abort();options.signal?.addEventListener('abort',cancel,{once:true});if(options.signal?.aborted)cancel();try{return await fetch(url,{...options,signal:controller.signal})}catch(error){if(!timedOut)throw error;const endpoint=new URL(url,config.url);throw Error((options.method||'GET')+' '+endpoint.origin+endpoint.pathname+' — The account request timed out after 15 seconds.',{cause:error});}finally{clearTimeout(timer);options.signal?.removeEventListener('abort',cancel)}}}});try{const storage=doc.defaultView?.localStorage||globalThis.localStorage;const visitor=storage?.getItem('tzg-visitor-id')||crypto.randomUUID();storage?.setItem('tzg-visitor-id',visitor);Promise.resolve(client.rpc('tzg_visit',{p_visitor:visitor})).catch(()=>{})}catch{}const sessionResult=await Promise.race([client.auth.getSession(),done.then(()=>null)]);if(selected)return done;const{data,error}=sessionResult;if(error)throw error;
+ try{const sdk=await Promise.race([requestSDK(),done.then(()=>null)]);if(selected)return done;const{createClient}=sdk;client=createClient(config.url,config.publishableKey,{auth:{storageKey:'tzg-player-session-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:accountFetch(config)}});try{const storage=doc.defaultView?.localStorage||globalThis.localStorage;const visitor=storage?.getItem('tzg-visitor-id')||crypto.randomUUID();storage?.setItem('tzg-visitor-id',visitor);Promise.resolve(client.rpc('tzg_visit',{p_visitor:visitor})).catch(()=>{})}catch{}const sessionResult=await Promise.race([client.auth.getSession(),done.then(()=>null)]);if(selected)return done;const{data,error}=sessionResult;if(error)throw error;
   if(authLinkError||(recoveryRequested&&data?.session?.access_token!==authLink.get('access_token'))){
    if(authLinkError)doc.defaultView?.history?.replaceState(null,'',location.pathname+(location.search||''));
    root.dataset.entry='form';setMode('login');
@@ -82,4 +83,5 @@ export async function authenticateFirst({doc=document,config=supabaseConfig,requ
    submit.disabled=!client;}}
  return done;
 }
+
 

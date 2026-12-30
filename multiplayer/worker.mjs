@@ -1,7 +1,7 @@
 import {recordFoot,requestLift} from './lifts.mjs';
 import {advance,MAX_HP,reset,sample,zones} from './thermal.mjs';
 import {motionIssue} from '../public/singularity-motion.js';
-export const BACKEND_VERSION = 'multiplayer-v9';
+export const BACKEND_VERSION = 'multiplayer-v10';
 const HOUR=3600000, LEASE=100000, GRACE=45000, MAX_MESSAGE=20000;
 const limits=(value,maximum,fallback)=>Math.max(1,Math.min(maximum,Number.parseInt(value)||fallback));
 const short=(value,max)=>typeof value==='string'&&value.length>0&&value.length<=max;
@@ -109,19 +109,23 @@ const origins=env=>(env.ALLOWED_ORIGINS||'').split(',').map(x=>x.trim());
 const json=(body,status=200,origin='')=>Response.json(body,{status,headers:{'Cache-Control':'no-store',...(origin?{'Access-Control-Allow-Origin':origin,Vary:'Origin'}:{})}});
 async function authenticate(token,env){
  if(!short(token,8192)||!env.SUPABASE_URL||!env.SUPABASE_PUBLIC_KEY)return null;
- const response=await fetch(new URL('/auth/v1/user',env.SUPABASE_URL),{headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(6000)});
- if(!response.ok)return null;
+ const response=await fetch(new URL('/auth/v1/user',env.SUPABASE_URL),{headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLIC_KEY},signal:AbortSignal.timeout(8000)});
+ if(response.status===401)throw Object.assign(Error('Session expired'),{status:401});
+ if(response.status===403)return null;
+ if(!response.ok)throw Error('Authentication service unavailable');
  const u=await response.json();
  if(!short(u.id,80)||u.is_anonymous===true)return null;
  let profile;
  try{
   const result=await fetch(new URL('/rest/v1/rpc/tzg_player_profile',env.SUPABASE_URL),{
-   method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLIC_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(2500)
+   method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLIC_KEY,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(6000)
   });
-  if(!result.ok)return null;
+  if(result.status===401)throw Object.assign(Error('Session expired'),{status:401});
+  if(result.status===403)return null;
+  if(!result.ok)throw Error('Profile service unavailable');
   profile=await result.json();
   if(!profile||typeof profile!=='object'||Array.isArray(profile))return null;
- }catch{return null}
+ }catch(error){throw error}
  const name=String(profile?.display_name||u.user_metadata?.display_name||u.user_metadata?.full_name||u.user_metadata?.name||'Pilot').replace(/[\p{C}]/gu,'').trim().slice(0,40)||'Pilot';
  let expiry=Date.now()+HOUR;
  try{const payload=token.split('.')[1].replaceAll('-','+').replaceAll('_','/');const exp=JSON.parse(atob(payload)).exp;if(Number.isFinite(exp))expiry=Math.min(exp*1000,expiry)}catch{}
@@ -130,7 +134,7 @@ async function authenticate(token,env){
 export default {
  async fetch(request,env){
   const url=new URL(request.url),origin=request.headers.get('Origin')||'';
-  if(url.pathname==='/health')return json({version:BACKEND_VERSION,enabled:env.BETA_ENABLED==='true'});
+  if(url.pathname==='/health')return json({version:BACKEND_VERSION,enabled:env.BETA_ENABLED==='true'},200,origins(env).includes(origin)?origin:'');
   if(!origins(env).includes(origin)||!origin)return json({error:'Origin unavailable.'},403);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization',Vary:'Origin'}});
   const solo=url.pathname==='/solo';
@@ -148,7 +152,7 @@ export default {
    if(url.pathname==='/access')return json({version:BACKEND_VERSION,authorized:true},200,origin);
    const relay=new Request('https://internal/socket',{headers:{Upgrade:'websocket','X-Beta-User':encodeURIComponent(JSON.stringify(user))}});
    return await env.LOBBY.getByName(solo?'solo:'+user.id:'experimental-beta').fetch(relay);
-  }catch{return json({error:'Multiplayer signaling is temporarily unavailable.'},503,origin)}
+  }catch(error){return error?.status===401?json({error:'Sign in again to verify multiplayer access.'},401,origin):json({error:'Multiplayer signaling is temporarily unavailable.'},503,origin)}
  }
 };
 
@@ -444,3 +448,4 @@ export class MultiplayerLobby {
   await this.persist();this.broadcast();
  }
 }
+

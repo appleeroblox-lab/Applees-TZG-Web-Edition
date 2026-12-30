@@ -1,4 +1,5 @@
 import {travelScanner,endTravel} from './singularity.js';
+import {installEventBroadcast} from './event-broadcast.js?v=332';
 import {menuMotion,menuVisible} from './menu-motion.js?v=187';
 import {gameLifecycle,afterPaint} from './game-lifecycle.js?v=290';
 import {chatDialog} from './chat-dialog.js?v=282';
@@ -269,7 +270,7 @@ export class HomeExperiment{
   const end=e=>{if(this.drag?.id===e.pointerId)this.drag=null};
   for(const type of ['pointerup','pointercancel','lostpointercapture'])this.host.addEventListener(type,end);
   this.sensor=deviceGyro();this.unsubscribe=this.sensor.subscribe(sample=>{if(!this.active)return;if(!this.gyroOrigin)this.gyroOrigin=sample;const axes=this.sensor.axes(this.gyroOrigin,sample);this.gyro={x:T.MathUtils.clamp(axes.roll,-.08,.08),y:T.MathUtils.clamp(axes.pitch,-.06,.06)}});
-  this.onKey=e=>{if(!this.active||e.target.closest?.('#debugWindow,#debugAuthorization,.customizationPurchase,#newUpdateDialog'))return;if(e.code==='Escape'&&this.picker&&!this.picker.hidden){e.preventDefault();e.stopImmediatePropagation();this.closePicker();return}if(e.target.closest?.('input,textarea,select'))return;if(e.code==='Escape'&&this.gradientEditor&&!this.gradientEditor.hidden){e.preventDefault();this.closeGradientEditor();return}if(e.code==='Escape'&&this.playChoiceOpen&&this.root.querySelector('#multiplayerLobby')?.hidden!==false){e.preventDefault();this.setPlayChoices(false);return}if(e.code==='Escape'&&this.customizing){e.preventDefault();this.customize(false)}if(!e.target.closest?.('dialog,[role="dialog"],#friendsPanel,#globalChat'))e.stopImmediatePropagation()};window.addEventListener('keydown',this.onKey,true);this.upgradeLayout();this.installCustomization();this.installShipCustomization();this.installColorPicker();this.refresh();
+  this.onKey=e=>{if(!this.active||e.target.closest?.('#debugWindow,#debugAuthorization,.customizationPurchase,#newUpdateDialog'))return;if(e.code==='Escape'&&this.picker&&!this.picker.hidden){e.preventDefault();e.stopImmediatePropagation();this.closePicker();return}if(e.target.closest?.('input,textarea,select'))return;if(e.code==='Escape'&&this.gradientEditor&&!this.gradientEditor.hidden){e.preventDefault();this.closeGradientEditor();return}if(e.code==='Escape'&&this.playChoiceOpen&&this.root.querySelector('#multiplayerLobby')?.hidden!==false){e.preventDefault();this.setPlayChoices(false);return}if(e.code==='Escape'&&this.customizing){e.preventDefault();this.customize(false)}if(!e.target.closest?.('dialog,[role="dialog"],#friendsPanel,#globalChat'))e.stopImmediatePropagation()};window.addEventListener('keydown',this.onKey,true);this.upgradeLayout();this.eventBroadcast=installEventBroadcast(this);this.installCustomization();this.installShipCustomization();this.installColorPicker();this.refresh();
   if(this.accountCustomization){
    window.addEventListener('tzg-signed-in',()=>this.loadCustomization().catch(()=>{}));
    for(const event of ['tzg-guest-start','tzg-signed-out'])window.addEventListener(event,()=>this.clearAccountCustomization());
@@ -1052,7 +1053,7 @@ export class HomeExperiment{
  }
  close(){
   if(!this.active)return;
-  this.customize(false);this.closeMore(true);this.active=false;this.dockChat(false);this.dockBrand();this.dockWallet(false);this.restoreCanvas();
+  this.eventBroadcast?.close(true);this.customize(false);this.closeMore(true);this.active=false;this.dockChat(false);this.dockBrand();this.dockWallet(false);this.restoreCanvas();
   for(const id of ['homeMoreHelp','homeMoreMenu']){
    const element=document.getElementById(id);if(element)element.hidden=true;
   }

@@ -8,6 +8,15 @@ import {extendCompactTranslations} from './ui-v86-translations.js?v=91';
 extendCompactTranslations(MYANMAR_UI,OFFLINE_UI);
 import {extendPreviewTranslations} from './ui-v87-translations.js?v=91';
 extendPreviewTranslations(MYANMAR_UI,OFFLINE_UI);
+Object.assign(MYANMAR_UI,{
+ "Event Broadcast": "ဖြစ်ရပ် ကြေညာချက်",
+ "Download Instantly": "တိုက်ရိုက် ဒေါင်းလုဒ်လုပ်ရန်",
+ "Download from Website": "ဝက်ဘ်ဆိုက်မှ ဒေါင်းလုဒ်လုပ်ရန်",
+ "The Zero Gravity Mobile Edition development build is now available for Android!": "The Zero Gravity Mobile Edition စမ်းသပ်ဗားရှင်းကို Android အတွက် ယခု ရယူနိုင်ပါပြီ!",
+ "Download the app and experience The Zero Gravity on mobile. Please note that the game is still in early development, and some features may be incomplete or contain bugs.": "အက်ပ်ကို ဒေါင်းလုဒ်လုပ်ပြီး The Zero Gravity ကို မိုဘိုင်းဖုန်းပေါ်တွင် ကစားကြည့်ပါ။ ဂိမ်းသည် ဖွံ့ဖြိုးတိုးတက်ရေး အစပိုင်းတွင်သာ ရှိသေးသောကြောင့် အချို့လုပ်ဆောင်ချက်များ မပြည့်စုံသေးခြင်း သို့မဟုတ် ချို့ယွင်းချက်များ ရှိနိုင်ပါသည်။",
+ "Checking the latest Android build…": "နောက်ဆုံးထွက် Android ဗားရှင်းကို စစ်ဆေးနေသည်…",
+ "The Android download is currently unavailable. Please try again or visit the official website.": "Android အက်ပ်ကို လက်ရှိ ဒေါင်းလုဒ်လုပ်၍ မရသေးပါ။ ထပ်စမ်းကြည့်ပါ သို့မဟုတ် တရားဝင် ဝက်ဘ်ဆိုက်သို့ သွားပါ။"
+});
 // Source phrases stay in English. Only rendered labels use the selected locale.
 for (const row of `
 Close connection warning|ချိတ်ဆက်မှု သတိပေးချက်ကို ပိတ်ရန်|Fermer l’alerte de connexion|接続の警告を閉じる|ปิดคำเตือนการเชื่อมต่อ

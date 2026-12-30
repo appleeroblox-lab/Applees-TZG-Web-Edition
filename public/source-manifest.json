@@ -633,7 +633,11 @@
     "first-flight-ui.js",
     "exploration-destinations.js",
     "network-diagnostics.js",
-    "network-reliability.js"
+    "network-reliability.js",
+    "event-broadcast.js",
+    "event-broadcast.css",
+    "event-broadcast-download.js",
+    "images/event-broadcast-venus.webp"
   ],
   "versionedFiles": [
     "multiplayer.css",
@@ -963,7 +967,11 @@
     "images/game-start.png",
     "exploration-destinations.js",
     "network-diagnostics.js",
-    "network-reliability.js"
+    "network-reliability.js",
+    "event-broadcast.js",
+    "event-broadcast.css",
+    "event-broadcast-download.js",
+    "images/event-broadcast-venus.webp"
   ],
   "fileVersions": {
     "announcement-inbox.css": 325,
@@ -1012,7 +1020,7 @@
     "identity-ui.js": 91,
     "image-viewer.js": 184,
     "inventory-ui.js": 91,
-    "localization.js": "329.11",
+    "localization.js": "332",
     "message-content.js": 91,
     "message-editor.js": "325.1",
     "message-options.js": 182,
@@ -1271,7 +1279,7 @@
     "guest-profile.js": 232,
     "connection-warning.js": "331",
     "social-refresh.css": "329.15",
-    "home-experiment.js": "329.15",
+    "home-experiment.js": "332",
     "home-experiment.css": "329.15",
     "home-world.js": 324,
     "panel-drag.js": 325,
@@ -1317,7 +1325,11 @@
     "images/game-start.png": "330.11",
     "exploration-destinations.js": "331",
     "network-diagnostics.js": "331",
-    "network-reliability.js": "331"
+    "network-reliability.js": "331",
+    "event-broadcast.js": "332",
+    "event-broadcast.css": "332",
+    "event-broadcast-download.js": "332",
+    "images/event-broadcast-venus.webp": "332"
   },
   "publicReleaseVersion": 329,
   "clientVersion": "v0.0.329"

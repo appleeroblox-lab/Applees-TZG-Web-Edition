@@ -1,0 +1,73 @@
+/* Home panel inherits the Inventory button's dimensions, theme and spacing. */
+#homeExperiment .homeLinks button.eventBroadcastPanel {
+ display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;height:auto;
+ box-sizing:border-box;padding:4px!important;gap:4px;text-align:left;overflow:hidden;
+}
+.eventBroadcastPanelTitle{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px;line-height:1.3}
+.eventBroadcastChevron{font-size:1.45em;line-height:.8;flex:none}
+.eventBroadcastArtwork{position:relative;display:block;min-width:0;width:100%;aspect-ratio:1536/691;overflow:hidden;border-radius:6px;background:#634c3f}
+#homeExperiment .eventBroadcastArtwork img,.eventBroadcastArtwork img{display:block;width:100%;height:100%;margin:0;object-fit:cover}
+.eventBroadcastArtworkText{position:absolute;inset:5% 4% auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:white;font-family:'Fredoka One',sans-serif!important;font-size:clamp(10px,1.6vw,17px);line-height:1.05;text-shadow:0 1px 3px #0008;pointer-events:none}
+#eventBroadcastDialog {
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(590px,calc(100dvw - 24px));max-width:calc(100dvw - 24px);max-height:calc(100dvh - 24px);height:auto;
+ padding:0!important;overflow:hidden;border:1px solid #00aaff!important;border-radius:12px!important;
+ background:#000c14f5!important;box-shadow:0 0 44px #00aaff38!important;color:#eefaff;isolation:isolate;
+ font-size:15px;text-align:center;
+}
+#eventBroadcastDialog[open]{display:flex;flex-direction:column}
+#eventBroadcastDialog::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:url('./textures/multiplayer-rocket-bg.webp') center top/100% auto repeat-y;opacity:.18}
+#eventBroadcastDialog::backdrop{background:#010b17a6;backdrop-filter:blur(5px)}
+#eventBroadcastDialog .eventBroadcastHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;background:#086994;margin:0;padding:5px 9px;box-shadow:inset 0 -1px #00aaff}
+#eventBroadcastDialog .eventBroadcastHead h2{margin:0;font-size:23px;line-height:1.3;text-align:left}
+#eventBroadcastDialog .eventBroadcastClose{display:grid;place-items:center;flex:none;background:#ff000066 url('./icons/close.svg') center/76% no-repeat!important;border:1px solid red!important;border-radius:4px!important;width:32px!important;height:32px!important;min-height:0!important;padding:0!important;box-shadow:none!important;box-sizing:border-box!important;color:transparent!important;text-shadow:none!important}
+#eventBroadcastDialog .eventBroadcastBody{display:flex;flex-direction:column;gap:9px;padding:10px;min-height:0;overflow:auto;overscroll-behavior:contain}
+#eventBroadcastDialog .eventBroadcastArtwork{flex:none;border:1px solid #3388b5;border-radius:8px}
+#eventBroadcastDialog .eventBroadcastArtworkText{font-size:clamp(17px,4vw,32px);line-height:1.04}
+#eventBroadcastDialog p{margin:0;overflow-wrap:anywhere;line-height:1.5}
+#eventBroadcastDialog .eventBroadcastAnnouncement{font-size:1.13em;color:#fff}
+#eventBroadcastDialog .eventBroadcastDescription{color:#d4e8f5}
+#eventBroadcastDialog .eventBroadcastFooter{flex:none;padding:0 10px 10px}
+#eventBroadcastDialog .eventBroadcastActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#eventBroadcastDialog .eventBroadcastActions button{min-width:0;min-height:40px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding:6px!important;background:#056895!important;border:1px solid #00aaff!important;border-radius:7px!important;box-shadow:none!important;color:#fff;font-size:inherit}
+#eventBroadcastDialog .eventBroadcastActions button:disabled{opacity:.65}
+#eventBroadcastDialog .eventBroadcastStatus{font-size:.85em;padding:4px 0 8px}
+@media(max-height:550px){
+ #homeExperiment .eventBroadcastArtworkText{font-size:clamp(10px,2.6vh,14px)}
+ #eventBroadcastDialog{width:min(500px,calc(100dvw - 24px));font-size:12px}
+ #eventBroadcastDialog .eventBroadcastHead h2{font-size:17px}
+ #eventBroadcastDialog .eventBroadcastBody{padding:7px;gap:5px}
+ #eventBroadcastDialog .eventBroadcastArtwork{aspect-ratio:auto;height:clamp(85px,31dvh,155px)}
+ #eventBroadcastDialog .eventBroadcastArtworkText{font-size:clamp(14px,5dvh,23px)}
+ #eventBroadcastDialog .eventBroadcastFooter{padding:0 7px 7px}
+ #eventBroadcastDialog .eventBroadcastActions button{min-height:33px}
+}
+@media(max-height:340px){
+ #homeExperiment .eventBroadcastArtwork{aspect-ratio:auto;height:clamp(38px,17dvh,66px)}
+ #homeExperiment .eventBroadcastArtworkText{font-size:10px}
+}
+@media(max-width:600px) and (min-height:551px){
+ #homeExperiment .eventBroadcastArtworkText{font-size:12px}
+ #eventBroadcastDialog{font-size:13px}
+ #eventBroadcastDialog .eventBroadcastHead h2{font-size:19px}
+}
+/* The game has multiple global font resets; retain the actual Fredoka One face
+   and its existing Myanmar fallback inside this feature. */
+body.referenceHUD #homeExperiment .eventBroadcastPanel,
+body.referenceHUD #homeExperiment .eventBroadcastPanel *,
+body.referenceHUD #eventBroadcastDialog,
+body.referenceHUD #eventBroadcastDialog * {
+ font-family:'Fredoka One','Noto Sans Myanmar',sans-serif!important;font-weight:400;
+}
+#eventBroadcastDialog .eventBroadcastHead{position:static!important;width:auto!important;height:auto;min-height:0;box-sizing:border-box}
+#eventBroadcastDialog .eventBroadcastStatus[hidden]{display:none!important}
+#eventBroadcastDialog{height:fit-content!important;min-height:0!important}
+#homeExperiment .eventBroadcastPanelTitle{display:flex!important}
+#homeExperiment .eventBroadcastPanelTitle>span,.eventBroadcastArtworkText>span{display:block!important}
+#homeExperiment .eventBroadcastArtworkText{display:flex!important}
+@media(max-height:400px) and (max-width:750px){
+ #homeExperiment .eventBroadcastArtwork{aspect-ratio:auto;height:56px}
+ #homeExperiment .eventBroadcastArtworkText{font-size:10px}
+}
+@media(max-height:550px){
+ #eventBroadcastDialog .eventBroadcastArtworkText{inset:3% 4% auto;font-size:clamp(13px,4.3dvh,20px)}
+}

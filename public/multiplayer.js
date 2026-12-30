@@ -1,3 +1,4 @@
+import {accessMessage} from './network-reliability.js?v=331';
 import {travelScanner,endTravel} from './singularity.js';
 import {writeUI} from './localization.js?v=187';
 import {WormholeVisual} from './proto-visuals.js?v=195';
@@ -224,7 +225,7 @@ export function installMultiplayer({surface,home,account,bodies,pose,enter,leave
    approved=ok?user:null;
    launch.textContent=ok?'Multiplayer':'Retry Multiplayer';
    if(ok){attempt=retryAt=0}
-   else retryAt=Date.now()+([2000,5000,15000][attempt++]??Infinity);
+   else retryAt=network.accessFailure==='network'?Date.now()+([2000,5000,15000][attempt++]??Infinity):Infinity;
    return !!ok;
   });
   checking=request;
@@ -237,7 +238,7 @@ export function installMultiplayer({surface,home,account,bodies,pose,enter,leave
    const user=memberId();
    const ok=approved===user||await checkAccess(true);
    if(memberId()!==user||!home.active||home.leaving||!home.playChoiceOpen)return;
-   if(!ok||approved!==user){notify('Multiplayer access could not be verified. Tap Retry Multiplayer.');return}
+   if(!ok||approved!==user){notify(accessMessage(network.accessFailure));return}
    openPanel(menu);refreshList();
   }finally{opening=false}
  }
@@ -600,7 +601,7 @@ export function installMultiplayer({surface,home,account,bodies,pose,enter,leave
    sample={...counts};statsTime=now;
   }
  };
- inspect.onclick=async()=>{await checkAccess(true);diagnostic();notify(approved?'Multiplayer beta access verified.':'This account has no multiplayer beta access, or signaling is unavailable.')};
+ inspect.onclick=async()=>{await checkAccess(true);diagnostic();notify(approved?'Multiplayer beta access verified.':accessMessage(network.accessFailure))};
  const diagnosticTimer=setInterval(()=>{if(debug.offsetParent)diagnostic()},1000);diagnosticTimer.unref?.();
  return {requestShipLoss:developer=>entered&&network.requestShipLoss(pose(),developer),update,network,disconnect,returnHome,checkAccess,get entered(){return entered}};
 }
@@ -639,3 +640,4 @@ export function resolveShipTraffic(surface,players,self,peers,now){
  const site=surface.collisions.safeLanding(pos.x,pos.z,(x,z)=>occupied.some(p=>(p[0]-x)**2+(p[2]-z)**2<100));
  if(site)pos.copy(site);
 }
+
